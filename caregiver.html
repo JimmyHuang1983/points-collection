@@ -176,6 +176,22 @@
     <!-- 主內容區 -->
     <main class="max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4 sm:space-y-6">
 
+        <!-- 頂部分頁切換：看護收支帳本 / 媽媽寄放零用金 -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <button onclick="switchMainTab('caregiver')" id="tabBtnCaregiver" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <ion-icon name="heart-outline" class="text-base"></ion-icon>
+                <span>看護收支帳本</span>
+            </button>
+            <button onclick="switchMainTab('momCash')" id="tabBtnMomCash" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 transition cursor-pointer">
+                <ion-icon name="cash-outline" class="text-base text-amber-500"></ion-icon>
+                <span>媽媽寄放金</span>
+                <span id="momCashTabBadge" class="px-1.5 py-0.5 rounded-md text-[10px] sm:text-xs font-mono bg-amber-500/15 text-amber-600 dark:text-amber-400">$96,400</span>
+            </button>
+        </div>
+
+        <!-- 分頁一：看護收支帳本 -->
+        <div id="caregiverTabPanel" class="space-y-4 sm:space-y-6">
+
         <!-- 1. 發薪與結算雷達 KPI（手機 2×2 緊湊排列 / 電腦 4 欄） -->
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
             <!-- 最新理論餘額 -->
@@ -257,7 +273,119 @@
             <!-- 由 JS 動態渲染 -->
         </section>
 
+        </div>
+
+        <!-- 分頁二：媽媽寄放零用金（原 mon tab 獨立小帳本） -->
+        <div id="momCashTabPanel" class="hidden space-y-4 sm:space-y-6">
+            <!-- 媽媽寄放金 KPI -->
+            <section class="grid grid-cols-3 gap-2.5 sm:gap-4">
+                <div class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">目前寄放結餘</div>
+                    <div class="text-lg sm:text-2xl font-bold font-mono text-amber-500 dark:text-amber-400 truncate" id="momKpiBalance">$96,400</div>
+                </div>
+                <div class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">累計存入</div>
+                    <div class="text-lg sm:text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 truncate" id="momKpiDeposit">$0</div>
+                </div>
+                <div class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">累計領出</div>
+                    <div class="text-lg sm:text-2xl font-bold font-mono text-rose-500 dark:text-rose-400 truncate" id="momKpiWithdraw">$0</div>
+                </div>
+            </section>
+
+            <!-- 操作列 -->
+            <section class="flex flex-wrap items-center justify-between gap-2.5 bg-white dark:bg-slate-900 p-3 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+                    媽媽寄放於老婆處的零用金明細（獨立於看護郵局專戶）
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="copyMomCashReport()" class="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+                        <ion-icon name="copy-outline" class="text-sm"></ion-icon>
+                        <span>複製明細</span>
+                    </button>
+                    <button onclick="openAddMomCashModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-sm transition cursor-pointer">
+                        <ion-icon name="add-circle-outline" class="text-lg"></ion-icon>
+                        <span>新增存／領</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- 媽媽寄放金流水帳清單 -->
+            <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                <th class="py-3 px-4">日期</th>
+                                <th class="py-3 px-3 text-right">存入 (+)</th>
+                                <th class="py-3 px-3 text-right">領出 (-)</th>
+                                <th class="py-3 px-3 text-right">累計結餘</th>
+                                <th class="py-3 px-3">備註</th>
+                                <th class="py-3 px-3 text-center">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="momCashTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs sm:text-sm">
+                            <!-- 由 JS 動態渲染 -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
     </main>
+
+    <!-- ========================================================= -->
+    <!-- Modal 6：新增媽媽寄放金（存 / 領）                         -->
+    <!-- ========================================================= -->
+    <div id="momCashModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold">新增媽媽寄放金紀錄</h3>
+                <button onclick="closeModal('momCashModal')" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer">
+                    <ion-icon name="close-outline" class="text-xl block"></ion-icon>
+                </button>
+            </div>
+
+            <form onsubmit="saveMomCashEntry(event)" class="space-y-3.5">
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <button type="button" id="btnMomTypeDeposit" onclick="setMomCashType('deposit')" class="py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition cursor-pointer">＋ 存入</button>
+                    <button type="button" id="btnMomTypeWithdraw" onclick="setMomCashType('withdraw')" class="py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition cursor-pointer">－ 領出</button>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">日期</label>
+                    <input type="date" id="momDateInput" required class="w-full px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 font-mono" />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">金額 (TWD)</label>
+                    <input type="number" id="momAmountInput" required min="1" placeholder="例如：10000" class="w-full px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800 font-mono" />
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">備註（選填）</label>
+                    <input type="text" id="momNoteInput" placeholder="例如：紅包、買生活用品..." class="w-full px-3 py-2 rounded-xl text-sm bg-slate-100 dark:bg-slate-800" />
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('momCashModal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">取消</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer">儲存並同步</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 7：刪除媽媽寄放金確認視窗 -->
+    <div id="momCashDeleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+            <h3 class="text-base font-bold">確認刪除紀錄</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" id="momDeleteDesc">確定要刪除這筆寄放金紀錄嗎？</p>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('momCashDeleteModal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">取消</button>
+                <button onclick="confirmDeleteMomCash()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">確定刪除</button>
+            </div>
+        </div>
+    </div>
 
     <!-- ========================================================= -->
     <!-- Modal 1：新增 / 編輯月份明細                               -->
@@ -592,12 +720,27 @@
             ]
         };
 
+        // 媽媽寄放零用金初始歷史資料（對應原 mon tab，目前結餘 $96,400）
+        const INITIAL_MOM_CASH = [
+            { row: 2, date: "2024 結餘", deposit: 55000, withdraw: 0, note: "初始結餘" },
+            { row: 3, date: "2024/02/12", deposit: 20400, withdraw: 0, note: "" },
+            { row: 4, date: "2024/05/18", deposit: 6000, withdraw: 0, note: "" },
+            { row: 5, date: "2024/05/28", deposit: 0, withdraw: 1000, note: "" },
+            { row: 6, date: "2024/05/30", deposit: 0, withdraw: 3000, note: "" },
+            { row: 7, date: "2025/02", deposit: 17000, withdraw: 0, note: "" },
+            { row: 8, date: "2026/02/04", deposit: 0, withdraw: 12000, note: "" },
+            { row: 9, date: "2026/02/27", deposit: 14000, withdraw: 0, note: "" }
+        ];
+
         // 全域狀態
         let settings = { ...DEFAULT_SETTINGS };
         let ledger = JSON.parse(JSON.stringify(INITIAL_LEDGER));
+        let momCashRecords = JSON.parse(JSON.stringify(INITIAL_MOM_CASH));
         let computedRows = [];
         let listFilter = "ALL";
         let activePaymentContext = null; // { month, siblingKey }
+        let momCashEntryType = "deposit"; // 'deposit' | 'withdraw'
+        let pendingDeleteMomIdx = -1;
         let toastTimer = null;
         let isSyncing = false;
 
@@ -742,6 +885,193 @@
         function saveLocalCache() {
             localStorage.setItem("caregiver_ledger_data", JSON.stringify(ledger));
             localStorage.setItem("caregiver_settings", JSON.stringify(settings));
+            localStorage.setItem("caregiver_mom_cash_data", JSON.stringify(momCashRecords));
+        }
+
+        // ==========================================
+        // 3.5 主分頁切換與媽媽寄放金管理邏輯
+        // ==========================================
+        function switchMainTab(tab) {
+            const cPanel = document.getElementById("caregiverTabPanel");
+            const mPanel = document.getElementById("momCashTabPanel");
+            const cBtn = document.getElementById("tabBtnCaregiver");
+            const mBtn = document.getElementById("tabBtnMomCash");
+
+            if (tab === "momCash") {
+                cPanel.classList.add("hidden");
+                mPanel.classList.remove("hidden");
+                mBtn.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-slate-950 shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer";
+                cBtn.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 transition cursor-pointer";
+                renderMomCash();
+            } else {
+                mPanel.classList.add("hidden");
+                cPanel.classList.remove("hidden");
+                cBtn.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow-sm flex items-center justify-center gap-1.5 transition cursor-pointer";
+                mBtn.className = "py-2.5 px-3 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 transition cursor-pointer";
+            }
+        }
+
+        function renderMomCash() {
+            let balance = 0;
+            let totalDep = 0;
+            let totalWdr = 0;
+
+            const enriched = momCashRecords.map((item, idx) => {
+                const dep = Number(item.deposit) || 0;
+                const wdr = Number(item.withdraw) || 0;
+                totalDep += dep;
+                totalWdr += wdr;
+                balance += dep - wdr;
+                return { ...item, idx, dep, wdr, balance };
+            });
+
+            document.getElementById("momCashTabBadge").textContent = fmt(balance);
+            document.getElementById("momKpiBalance").textContent = fmt(balance);
+            document.getElementById("momKpiDeposit").textContent = fmt(totalDep);
+            document.getElementById("momKpiWithdraw").textContent = fmt(totalWdr);
+
+            const tbody = document.getElementById("momCashTableBody");
+            if (enriched.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400">尚無寄放金紀錄</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = [...enriched].reverse().map(r => `
+                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                    <td class="py-3 px-4 font-mono font-semibold text-slate-800 dark:text-slate-200 whitespace-nowrap">${r.date}</td>
+                    <td class="py-3 px-3 text-right font-mono whitespace-nowrap ${r.dep > 0 ? "text-emerald-600 dark:text-emerald-400 font-bold" : "text-slate-400"}">${r.dep > 0 ? `+${fmt(r.dep)}` : "-"}</td>
+                    <td class="py-3 px-3 text-right font-mono whitespace-nowrap ${r.wdr > 0 ? "text-rose-500 dark:text-rose-400 font-bold" : "text-slate-400"}">${r.wdr > 0 ? `-${fmt(r.wdr)}` : "-"}</td>
+                    <td class="py-3 px-3 text-right font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">${fmt(r.balance)}</td>
+                    <td class="py-3 px-3 text-xs text-slate-500 dark:text-slate-400">${r.note || "-"}</td>
+                    <td class="py-3 px-3 text-center">
+                        <button onclick="requestDeleteMomCash(${r.idx})" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1 rounded cursor-pointer">刪除</button>
+                    </td>
+                </tr>
+            `).join("");
+        }
+
+        function setMomCashType(type) {
+            momCashEntryType = type;
+            const depBtn = document.getElementById("btnMomTypeDeposit");
+            const wdrBtn = document.getElementById("btnMomTypeWithdraw");
+            if (type === "deposit") {
+                depBtn.className = "py-2 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-sm transition cursor-pointer";
+                wdrBtn.className = "py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition cursor-pointer";
+            } else {
+                wdrBtn.className = "py-2 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition cursor-pointer";
+                depBtn.className = "py-2 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 transition cursor-pointer";
+            }
+        }
+
+        function openAddMomCashModal() {
+            setMomCashType("deposit");
+            document.getElementById("momDateInput").value = getTodayIso();
+            document.getElementById("momAmountInput").value = "";
+            document.getElementById("momNoteInput").value = "";
+            openModal("momCashModal");
+        }
+
+        async function saveMomCashEntry(event) {
+            event.preventDefault();
+            const rawDate = document.getElementById("momDateInput").value;
+            const amount = Number(document.getElementById("momAmountInput").value) || 0;
+            const note = document.getElementById("momNoteInput").value.trim();
+
+            if (!rawDate || amount <= 0) {
+                showToast("請輸入正確日期與金額", false);
+                return;
+            }
+
+            const entry = {
+                row: momCashRecords.length + 2,
+                date: rawDate.replace(/-/g, "/"),
+                deposit: momCashEntryType === "deposit" ? amount : 0,
+                withdraw: momCashEntryType === "withdraw" ? amount : 0,
+                note: note
+            };
+
+            momCashRecords.push(entry);
+            saveLocalCache();
+            renderMomCash();
+            closeModal("momCashModal");
+            await pushMomCashAction("addMomCash", { entry });
+        }
+
+        function requestDeleteMomCash(idx) {
+            const item = momCashRecords[idx];
+            if (!item) return;
+            pendingDeleteMomIdx = idx;
+            const label = item.deposit > 0 ? `存入 ${fmt(item.deposit)}` : `領出 ${fmt(item.withdraw)}`;
+            document.getElementById("momDeleteDesc").textContent = `確定要刪除「${item.date} ${label}」這筆紀錄嗎？`;
+            openModal("momCashDeleteModal");
+        }
+
+        async function confirmDeleteMomCash() {
+            if (pendingDeleteMomIdx < 0 || pendingDeleteMomIdx >= momCashRecords.length) return;
+            const target = momCashRecords[pendingDeleteMomIdx];
+            const sheetRow = target.row || (pendingDeleteMomIdx + 2);
+
+            momCashRecords.splice(pendingDeleteMomIdx, 1);
+            pendingDeleteMomIdx = -1;
+            saveLocalCache();
+            renderMomCash();
+            closeModal("momCashDeleteModal");
+            await pushMomCashAction("deleteMomCash", { row: sheetRow });
+        }
+
+        async function pushMomCashAction(action, extraPayload) {
+            const url = localStorage.getItem("caregiver_gas_url");
+            if (!url) {
+                showToast("已儲存在本機（綁定 Sheet 網址後即可自動寫回雲端）");
+                return;
+            }
+            setSyncIndicator("正在同步媽媽寄放金...", true);
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    body: JSON.stringify({ action, ...extraPayload })
+                });
+                const result = await res.json();
+                if (result && result.status === "ok") {
+                    if (Array.isArray(result.momCash)) {
+                        momCashRecords = result.momCash;
+                        saveLocalCache();
+                        renderMomCash();
+                    }
+                    const nowStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+                    setSyncIndicator(`已寫回 Sheet（${nowStr}）`, false);
+                    showToast("媽媽寄放金已同步至 Google Sheet！");
+                } else {
+                    setSyncIndicator("寫回失敗", false);
+                    showToast(result?.message || "寫回 Sheet 失敗", false);
+                }
+            } catch (err) {
+                console.error(err);
+                setSyncIndicator("寫回失敗（已先存本機）", false);
+                showToast("已存本機，但寫回 Google Sheet 失敗", false);
+            }
+        }
+
+        function copyMomCashReport() {
+            let balance = 0;
+            const lines = ["【媽媽寄放零用金明細】"];
+            momCashRecords.forEach(r => {
+                const dep = Number(r.deposit) || 0;
+                const wdr = Number(r.withdraw) || 0;
+                balance += dep - wdr;
+                const act = dep > 0 ? `存 +${fmt(dep)}` : `領 -${fmt(wdr)}`;
+                lines.push(`・${r.date}：${act} → 結餘 ${fmt(balance)}${r.note ? `（${r.note}）` : ""}`);
+            });
+            lines.push("");
+            lines.push(`💰 目前寄放結餘：${fmt(balance)}`);
+
+            const ta = document.createElement("textarea");
+            ta.value = lines.join("\n");
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast("已複製媽媽寄放金明細！");
         }
 
         // ==========================================
@@ -1295,7 +1625,11 @@
                     if (data.carryOverMonth) ledger.carryOverMonth = data.carryOverMonth;
                     if (data.carryOverNote) ledger.carryOverNote = data.carryOverNote;
                     ledger.records = data.records;
+                    if (Array.isArray(data.momCash)) {
+                        momCashRecords = data.momCash;
+                    }
                     recalculateAndRender();
+                    renderMomCash();
                     const nowStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
                     setSyncIndicator(`已與 Sheet 同步（${nowStr}）`, false);
                     if (!isAuto) showToast(`同步成功！已載入 ${data.records.length} 個月資料`);
@@ -1368,8 +1702,11 @@
 
         function resetToInitialData() {
             localStorage.removeItem("caregiver_ledger_data");
+            localStorage.removeItem("caregiver_mom_cash_data");
             ledger = JSON.parse(JSON.stringify(INITIAL_LEDGER));
+            momCashRecords = JSON.parse(JSON.stringify(INITIAL_MOM_CASH));
             recalculateAndRender();
+            renderMomCash();
             closeModal("syncModal");
             showToast("已還原為初始資料");
         }
@@ -1383,11 +1720,15 @@
                 if (savedSettings) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(savedSettings) };
                 const savedLedger = localStorage.getItem("caregiver_ledger_data");
                 if (savedLedger) ledger = JSON.parse(savedLedger);
+                const savedMomCash = localStorage.getItem("caregiver_mom_cash_data");
+                if (savedMomCash) momCashRecords = JSON.parse(savedMomCash);
             } catch {
                 ledger = JSON.parse(JSON.stringify(INITIAL_LEDGER));
+                momCashRecords = JSON.parse(JSON.stringify(INITIAL_MOM_CASH));
             }
 
             recalculateAndRender();
+            renderMomCash();
 
             if (localStorage.getItem("caregiver_gas_url")) {
                 fetchFromSheet(true);

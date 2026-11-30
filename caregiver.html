@@ -245,9 +245,16 @@
 
         <!-- 2. 四兄弟姊妹繳費狀態總覽 -->
         <section class="space-y-2">
-            <div class="flex items-center justify-between px-1">
-                <h2 class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">共同繳費追蹤（每位每月預設 <span id="defaultContribLabel">$5,000</span>）</h2>
-                <span class="text-[11px] text-slate-400">點下方月份卡片即可快速登記日期</span>
+            <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+                <div>
+                    <h2 class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">共同繳費總累計（自 2024/06 起 · 每期預設 <span id="defaultContribLabel">$5,000</span>）</h2>
+                    <span class="text-[11px] text-slate-400">點下方月份卡片或右側按鈕即可登記補繳日期</span>
+                </div>
+                <button onclick="openHistoryContribModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-400 border border-amber-500/30 transition cursor-pointer">
+                    <ion-icon name="time-outline" class="text-base"></ion-icon>
+                    <span>歷史欠繳 / 補繳登記</span>
+                    <span id="histUnpaidBadge" class="px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-amber-500 text-slate-950 font-bold">18期</span>
+                </button>
             </div>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3" id="siblingsSummaryGrid">
                 <!-- 由 JS 動態生成 4 位兄弟姊妹卡片 -->
@@ -383,6 +390,59 @@
             <div class="flex justify-end gap-2">
                 <button onclick="closeModal('momCashDeleteModal')" class="px-4 py-2 rounded-xl text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 cursor-pointer">取消</button>
                 <button onclick="confirmDeleteMomCash()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-500 text-white cursor-pointer">確定刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- Modal 8：歷史共同繳費與補繳登記 (2024/06 ~ 2026/05)        -->
+    <!-- ========================================================= -->
+    <div id="historyContribModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/75 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900 shrink-0">
+                <div>
+                    <h3 class="text-base sm:text-lg font-bold">歷史共同繳費與補繳登記 (2024/06 ~ 2026/05)</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">點任一未繳標籤可單筆補登，或使用下方批次補繳一次登記多期</p>
+                </div>
+                <button onclick="closeModal('historyContribModal')" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 cursor-pointer">
+                    <ion-icon name="close-outline" class="text-xl block"></ion-icon>
+                </button>
+            </div>
+
+            <!-- 篩選與快速批次補繳列 -->
+            <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950/60 border-b border-slate-200 dark:border-slate-800 space-y-3 shrink-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="inline-flex p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs">
+                        <button onclick="setHistFilter('UNPAID')" id="btnHistFilterUnpaid" class="px-3 py-1 rounded-lg font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">只看未繳</button>
+                        <button onclick="setHistFilter('ALL')" id="btnHistFilterAll" class="px-3 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">全部 24 期</button>
+                    </div>
+                    <span id="histModalSummaryText" class="text-xs font-semibold text-amber-600 dark:text-amber-400">-</span>
+                </div>
+
+                <!-- 一鍵批次補繳工具 -->
+                <div class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-2 text-xs">
+                    <span class="font-bold text-slate-600 dark:text-slate-300">⚡ 批次補繳：</span>
+                    <select id="batchHistSibling" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-semibold">
+                        <option value="bro3">三哥</option>
+                        <option value="bro1">大哥</option>
+                        <option value="bro2">二哥</option>
+                        <option value="sis">芳芯</option>
+                    </select>
+                    <div class="flex items-center gap-1">
+                        <span>補繳</span>
+                        <input type="number" id="batchHistCount" min="1" max="24" value="1" class="w-14 px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-center" />
+                        <span>期</span>
+                    </div>
+                    <input type="date" id="batchHistDate" class="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono" />
+                    <button onclick="applyBatchHistPayment()" class="ml-auto px-3 py-1.5 rounded-lg font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer">
+                        一鍵依序補登
+                    </button>
+                </div>
+            </div>
+
+            <!-- 歷史月份列表 -->
+            <div id="histContribListContainer" class="p-3.5 sm:p-4 overflow-y-auto space-y-2.5 flex-1">
+                <!-- 由 JS 動態渲染 -->
             </div>
         </div>
     </div>
@@ -732,13 +792,34 @@
             { row: 9, date: "2026/02/27", deposit: 14000, withdraw: 0, note: "" }
         ];
 
+        // 2024/06 ~ 2026/05 歷史共同繳費初始資料（共 24 期，其中三哥 2024/08 ~ 2026/01 欠 18 期共 $90,000）
+        function buildInitialHistContrib() {
+            const months = [
+                "2024/06", "2024/07", "2024/08", "2024/09", "2024/10", "2024/11", "2024/12",
+                "2025/01", "2025/02", "2025/03", "2025/04", "2025/05", "2025/06", "2025/07",
+                "2025/08", "2025/09", "2025/10", "2025/11", "2025/12",
+                "2026/01", "2026/02", "2026/03", "2026/04", "2026/05"
+            ];
+            return months.map(ym => {
+                const isBro3Unpaid = ym >= "2024/08" && ym <= "2026/01";
+                return {
+                    month: ym,
+                    contrib: { bro1: 5000, bro2: 5000, bro3: isBro3Unpaid ? 0 : 5000, sis: 5000 },
+                    payDates: { bro1: "", bro2: "", bro3: "", sis: "" },
+                    note: isBro3Unpaid ? "三哥未入帳" : ""
+                };
+            });
+        }
+
         // 全域狀態
         let settings = { ...DEFAULT_SETTINGS };
         let ledger = JSON.parse(JSON.stringify(INITIAL_LEDGER));
         let momCashRecords = JSON.parse(JSON.stringify(INITIAL_MOM_CASH));
+        let histContribRecords = buildInitialHistContrib();
         let computedRows = [];
         let listFilter = "ALL";
-        let activePaymentContext = null; // { month, siblingKey }
+        let histFilterMode = "UNPAID"; // 'UNPAID' | 'ALL'
+        let activePaymentContext = null; // { month, siblingKey, isHist }
         let momCashEntryType = "deposit"; // 'deposit' | 'withdraw'
         let pendingDeleteMomIdx = -1;
         let toastTimer = null;
@@ -886,6 +967,20 @@
             localStorage.setItem("caregiver_ledger_data", JSON.stringify(ledger));
             localStorage.setItem("caregiver_settings", JSON.stringify(settings));
             localStorage.setItem("caregiver_mom_cash_data", JSON.stringify(momCashRecords));
+            localStorage.setItem("caregiver_hist_contrib_data", JSON.stringify(histContribRecords));
+        }
+
+        // 計算 2026/05 結轉之後「新補繳入帳」的歷史金額（有填補繳日代表為結轉後新入帳）
+        function getHistoricalMakeupTotal() {
+            let sum = 0;
+            histContribRecords.forEach(r => {
+                SIBLINGS.forEach(sib => {
+                    const amt = Number(r.contrib?.[sib.key]) || 0;
+                    const dt = (r.payDates?.[sib.key] || "").trim();
+                    if (amt > 0 && dt) sum += amt;
+                });
+            });
+            return sum;
         }
 
         // ==========================================
@@ -1078,9 +1173,11 @@
         // 4. 畫面渲染
         // ==========================================
         function renderKPIs() {
-            const latestBal = computedRows.length > 0
+            const baseLatestBal = computedRows.length > 0
                 ? computedRows[computedRows.length - 1].theoreticalBalance
                 : ledger.carryOverBalance;
+            const histMakeup = getHistoricalMakeupTotal();
+            const latestBal = baseLatestBal + histMakeup;
 
             document.getElementById("kpiBalance").textContent = fmt(latestBal);
 
@@ -1089,9 +1186,13 @@
             if (negMonths.length > 0) {
                 const avgBurn = negMonths.reduce((s, r) => s + Math.abs(r.netChange), 0) / negMonths.length;
                 const runway = avgBurn > 0 ? (latestBal / avgBurn).toFixed(1) : "-";
-                document.getElementById("kpiRunway").textContent = `預估可撐約 ${runway} 個月`;
+                document.getElementById("kpiRunway").textContent = histMakeup > 0
+                    ? `含歷史補繳 +${fmt(histMakeup)} · 約撐 ${runway} 月`
+                    : `預估可撐約 ${runway} 個月`;
             } else {
-                document.getElementById("kpiRunway").textContent = "目前淨流入無消耗";
+                document.getElementById("kpiRunway").textContent = histMakeup > 0
+                    ? `含歷史補繳 +${fmt(histMakeup)}`
+                    : "目前淨流入無消耗";
             }
 
             // 薪水已付至 / 未付提醒
@@ -1120,21 +1221,36 @@
                 ? `尚有 ${unsettledRows.length} 個月未結清`
                 : "全部月份皆已結清 ✔";
 
-            // 共同繳費待補
-            let unpaidContribCount = 0;
+            // 共同繳費待補（合併統計：歷史 2024/06~2026/05 ＋ 近期 2026/06 起）
+            let recentUnpaidCount = 0;
             computedRows.forEach(r => {
                 SIBLINGS.forEach(sib => {
-                    if ((Number(r.contrib?.[sib.key]) || 0) <= 0) {
-                        unpaidContribCount++;
-                    }
+                    if ((Number(r.contrib?.[sib.key]) || 0) <= 0) recentUnpaidCount++;
                 });
             });
-            const unpaidContribTotal = unpaidContribCount * settings.contribAmount;
+            let histUnpaidCount = 0;
+            histContribRecords.forEach(r => {
+                SIBLINGS.forEach(sib => {
+                    if ((Number(r.contrib?.[sib.key]) || 0) <= 0) histUnpaidCount++;
+                });
+            });
+
+            const totalUnpaidCount = recentUnpaidCount + histUnpaidCount;
+            const unpaidContribTotal = totalUnpaidCount * settings.contribAmount;
             document.getElementById("kpiUnpaidContribTotal").textContent = fmt(unpaidContribTotal);
-            document.getElementById("kpiUnpaidContribCount").textContent = unpaidContribCount > 0
-                ? `共 ${unpaidContribCount} 筆待補入帳`
+            document.getElementById("kpiUnpaidContribCount").textContent = totalUnpaidCount > 0
+                ? (histUnpaidCount > 0 ? `歷史 ${histUnpaidCount} 筆 ＋ 近期 ${recentUnpaidCount} 筆` : `共 ${recentUnpaidCount} 筆待補入帳`)
                 : "全員均已入帳 ✔";
             document.getElementById("defaultContribLabel").textContent = fmt(settings.contribAmount);
+
+            const badge = document.getElementById("histUnpaidBadge");
+            if (histUnpaidCount > 0) {
+                badge.textContent = `欠 ${histUnpaidCount} 期`;
+                badge.className = "px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-amber-500 text-slate-950 font-bold";
+            } else {
+                badge.textContent = "已全清 ✔";
+                badge.className = "px-1.5 py-0.5 rounded-md text-[10px] font-mono bg-emerald-500/20 text-emerald-500 font-bold";
+            }
         }
 
         function renderSiblingsSummary() {
@@ -1142,41 +1258,225 @@
             grid.innerHTML = SIBLINGS.map(sib => {
                 let paidTotal = 0;
                 let paidCount = 0;
-                const unpaidMonths = [];
+                const histUnpaidMonths = [];
+                const recentUnpaidMonths = [];
 
+                // 1. 累計歷史期數 (2024/06 ~ 2026/05)
+                histContribRecords.forEach(r => {
+                    const amt = Number(r.contrib?.[sib.key]) || 0;
+                    if (amt > 0) {
+                        paidTotal += amt;
+                        paidCount++;
+                    } else {
+                        histUnpaidMonths.push(r.month);
+                    }
+                });
+
+                // 2. 累計近期期數 (2026/06 起)
                 computedRows.forEach(r => {
                     const amt = Number(r.contrib?.[sib.key]) || 0;
                     if (amt > 0) {
                         paidTotal += amt;
                         paidCount++;
                     } else {
-                        unpaidMonths.push(r.month);
+                        recentUnpaidMonths.push(r.month);
                     }
                 });
 
-                const unpaidAmt = unpaidMonths.length * settings.contribAmount;
-                const statusBadge = unpaidMonths.length === 0
+                const totalUnpaidCount = histUnpaidMonths.length + recentUnpaidMonths.length;
+                const unpaidAmt = totalUnpaidCount * settings.contribAmount;
+                const statusBadge = totalUnpaidCount === 0
                     ? `<span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">全數已繳 ✔</span>`
-                    : `<span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">欠 ${unpaidMonths.length} 期 (${fmt(unpaidAmt)})</span>`;
+                    : `<span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">共欠 ${totalUnpaidCount} 期 (${fmt(unpaidAmt)})</span>`;
 
-                const unpaidListText = unpaidMonths.length === 0
-                    ? "無待補月份"
-                    : `未繳：${unpaidMonths.map(m => parseInt(m.split("/")[1], 10) + "月").join("、")}`;
+                const descParts = [];
+                if (histUnpaidMonths.length > 0) {
+                    const firstH = histUnpaidMonths[0];
+                    const lastH = histUnpaidMonths[histUnpaidMonths.length - 1];
+                    descParts.push(histUnpaidMonths.length === 1
+                        ? `歷史欠 ${firstH}`
+                        : `歷史欠 ${histUnpaidMonths.length} 期 (${firstH}~${lastH})`);
+                }
+                if (recentUnpaidMonths.length > 0) {
+                    descParts.push(`近期未繳：${recentUnpaidMonths.map(m => parseInt(m.split("/")[1], 10) + "月").join("、")}`);
+                }
+                const unpaidListText = descParts.length > 0 ? descParts.join("；") : "自 2024/06 起無欠繳";
 
                 return `
-                    <div class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-                        <div class="flex items-center justify-between mb-1">
+                    <div ${histUnpaidMonths.length > 0 ? `onclick="openHistoryContribModal('${sib.key}')"` : ""} class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm ${histUnpaidMonths.length > 0 ? "cursor-pointer hover:border-amber-500/60 transition" : ""}">
+                        <div class="flex items-center justify-between gap-1 mb-1">
                             <div class="flex items-center gap-1.5">
                                 <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${sib.color};"></span>
                                 <span class="text-xs sm:text-sm font-bold">${sib.label}</span>
                             </div>
                             ${statusBadge}
                         </div>
-                        <div class="text-sm sm:text-base font-bold font-mono text-slate-900 dark:text-white">已繳 ${fmt(paidTotal)} <span class="text-[11px] font-normal text-slate-400">(${paidCount}期)</span></div>
+                        <div class="text-sm sm:text-base font-bold font-mono text-slate-900 dark:text-white">累計已繳 ${fmt(paidTotal)} <span class="text-[11px] font-normal text-slate-400">(${paidCount}期)</span></div>
                         <div class="mt-1 text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate" title="${unpaidListText}">${unpaidListText}</div>
                     </div>
                 `;
             }).join("");
+        }
+
+        // ==========================================
+        // 4.5 歷史共同繳費 / 補繳登記 Modal 邏輯
+        // ==========================================
+        function openHistoryContribModal(focusSiblingKey = "bro3") {
+            document.getElementById("batchHistSibling").value = focusSiblingKey;
+            document.getElementById("batchHistDate").value = getTodayIso();
+            renderHistoryContribList();
+            openModal("historyContribModal");
+        }
+
+        function setHistFilter(mode) {
+            histFilterMode = mode;
+            document.getElementById("btnHistFilterUnpaid").className = mode === "UNPAID"
+                ? "px-3 py-1 rounded-lg font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
+                : "px-3 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer";
+            document.getElementById("btnHistFilterAll").className = mode === "ALL"
+                ? "px-3 py-1 rounded-lg font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
+                : "px-3 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer";
+            renderHistoryContribList();
+        }
+
+        function renderHistoryContribList() {
+            const container = document.getElementById("histContribListContainer");
+            let totalHistUnpaid = 0;
+            histContribRecords.forEach(r => {
+                SIBLINGS.forEach(sib => {
+                    if ((Number(r.contrib?.[sib.key]) || 0) <= 0) totalHistUnpaid++;
+                });
+            });
+
+            document.getElementById("histModalSummaryText").textContent = totalHistUnpaid > 0
+                ? `歷史尚欠 ${totalHistUnpaid} 期（合計 ${fmt(totalHistUnpaid * settings.contribAmount)}）`
+                : "2024/06 ~ 2026/05 歷史帳目已全數結清 ✔";
+
+            let list = [...histContribRecords];
+            if (histFilterMode === "UNPAID") {
+                list = list.filter(r => SIBLINGS.some(sib => (Number(r.contrib?.[sib.key]) || 0) <= 0));
+            }
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="py-10 text-center text-sm text-emerald-500 font-semibold">🎉 2024/06 ~ 2026/05 已無任何未繳紀錄！</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(r => {
+                const pills = SIBLINGS.map(sib => {
+                    const amt = Number(r.contrib?.[sib.key]) || 0;
+                    const dt = formatShortDate(r.payDates?.[sib.key]);
+                    if (amt > 0) {
+                        const isMakeup = Boolean(dt);
+                        return `
+                            <button onclick="openHistPaymentModal('${r.month}', '${sib.key}')" class="px-2.5 py-1 rounded-xl text-[11px] font-medium inline-flex items-center gap-1 border transition cursor-pointer ${
+                                isMakeup
+                                    ? "bg-blue-500/15 hover:bg-blue-500/25 text-blue-600 dark:text-blue-300 border-blue-500/30"
+                                    : "bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/25"
+                            }">
+                                <span>✔ ${sib.label}</span>
+                                <span class="font-mono font-bold">${fmt(amt)}</span>
+                                ${isMakeup ? `<span class="text-[10px]">(補 ${dt})</span>` : ""}
+                            </button>
+                        `;
+                    } else {
+                        return `
+                            <button onclick="openHistPaymentModal('${r.month}', '${sib.key}')" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-600 dark:text-amber-300 border border-dashed border-amber-500/50 inline-flex items-center gap-1 transition cursor-pointer">
+                                <span>＋ ${sib.label} 登記補繳</span>
+                            </button>
+                        `;
+                    }
+                }).join("");
+
+                return `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="font-mono font-bold text-sm text-slate-800 dark:text-slate-200 shrink-0">${r.month}</span>
+                        <div class="flex flex-wrap items-center gap-1.5">${pills}</div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function openHistPaymentModal(monthStr, siblingKey) {
+            const rec = histContribRecords.find(r => r.month === monthStr);
+            const sib = SIBLINGS.find(s => s.key === siblingKey);
+            if (!rec || !sib) return;
+
+            activePaymentContext = { month: monthStr, siblingKey, isHist: true };
+            const curAmt = Number(rec.contrib?.[siblingKey]) || 0;
+            const curDate = rec.payDates?.[siblingKey] || "";
+
+            document.getElementById("payModalTitle").textContent = `${sib.label} · ${monthStr} 歷史補繳`;
+            document.getElementById("payModalSub").textContent = curAmt > 0 ? "修改歷史繳費金額或補繳日期" : "確認補繳後將自動同步至「歷史共同繳費」分頁";
+            document.getElementById("payAmountInput").value = curAmt > 0 ? curAmt : settings.contribAmount;
+            document.getElementById("payDateInput").value = curDate ? curDate.replace(/\//g, "-") : getTodayIso();
+
+            openModal("paymentModal");
+        }
+
+        async function applyBatchHistPayment() {
+            const sibKey = document.getElementById("batchHistSibling").value;
+            const count = Math.max(1, parseInt(document.getElementById("batchHistCount").value, 10) || 1);
+            const rawDate = (document.getElementById("batchHistDate").value || getTodayIso()).replace(/-/g, "/");
+            const sib = SIBLINGS.find(s => s.key === sibKey);
+
+            const unpaidTargets = histContribRecords.filter(r => (Number(r.contrib?.[sibKey]) || 0) <= 0);
+            if (unpaidTargets.length === 0) {
+                showToast(`${sib.label} 在歷史紀錄中已無未繳期數`, false);
+                return;
+            }
+
+            const toUpdate = unpaidTargets.slice(0, count);
+            toUpdate.forEach(r => {
+                if (!r.contrib) r.contrib = { bro1: 0, bro2: 0, bro3: 0, sis: 0 };
+                if (!r.payDates) r.payDates = { bro1: "", bro2: "", bro3: "", sis: "" };
+                r.contrib[sibKey] = settings.contribAmount;
+                r.payDates[sibKey] = rawDate;
+                if (r.note === "三哥未入帳" && sibKey === "bro3") {
+                    r.note = `已補繳 (${rawDate})`;
+                }
+            });
+
+            recalculateAndRender();
+            renderHistoryContribList();
+            showToast(`已批次登記 ${sib.label} 補繳 ${toUpdate.length} 期（${fmt(toUpdate.length * settings.contribAmount)}）`);
+            await pushHistContribToSheet(toUpdate);
+        }
+
+        async function pushHistContribToSheet(recordsToUpdate) {
+            const url = localStorage.getItem("caregiver_gas_url");
+            if (!url) {
+                showToast("已儲存在本機（綁定 Sheet 網址後即可自動寫回雲端）");
+                return;
+            }
+            setSyncIndicator("正在同步歷史共同繳費...", true);
+            try {
+                const res = await fetch(url, {
+                    method: "POST",
+                    body: JSON.stringify({
+                        action: "upsertHistContrib",
+                        records: recordsToUpdate
+                    })
+                });
+                const result = await res.json();
+                if (result && result.status === "ok") {
+                    if (Array.isArray(result.histContrib)) {
+                        histContribRecords = result.histContrib;
+                        recalculateAndRender();
+                        renderHistoryContribList();
+                    }
+                    const nowStr = new Date().toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit" });
+                    setSyncIndicator(`已寫回 Sheet（${nowStr}）`, false);
+                    showToast("歷史補繳紀錄已同步至 Google Sheet！");
+                } else {
+                    setSyncIndicator("寫回失敗", false);
+                    showToast(result?.message || "寫回 Sheet 失敗", false);
+                }
+            } catch (err) {
+                console.error(err);
+                setSyncIndicator("寫回失敗（已先存本機）", false);
+                showToast("已存本機，但寫回 Google Sheet 失敗", false);
+            }
         }
 
         function setListFilter(mode) {
@@ -1465,7 +1765,7 @@
             const sib = SIBLINGS.find(s => s.key === siblingKey);
             if (!rec || !sib) return;
 
-            activePaymentContext = { month: monthStr, siblingKey };
+            activePaymentContext = { month: monthStr, siblingKey, isHist: false };
             const curAmt = Number(rec.contrib?.[siblingKey]) || 0;
             const curDate = rec.payDates?.[siblingKey] || "";
 
@@ -1479,8 +1779,10 @@
 
         async function submitPayment(isPaid) {
             if (!activePaymentContext) return;
-            const { month, siblingKey } = activePaymentContext;
-            const rec = ledger.records.find(r => r.month === month);
+            const { month, siblingKey, isHist } = activePaymentContext;
+            const rec = isHist
+                ? histContribRecords.find(r => r.month === month)
+                : ledger.records.find(r => r.month === month);
             if (!rec) return;
 
             if (!rec.contrib) rec.contrib = { bro1: 0, bro2: 0, bro3: 0, sis: 0 };
@@ -1496,7 +1798,12 @@
 
             recalculateAndRender();
             closeModal("paymentModal");
-            await pushRecordToSheet(rec);
+            if (isHist) {
+                renderHistoryContribList();
+                await pushHistContribToSheet([rec]);
+            } else {
+                await pushRecordToSheet(rec);
+            }
         }
 
         // ==========================================
@@ -1541,36 +1848,45 @@
                 lines.push(`・當月總支出：${fmt(latest.totalExpense)}（含健保 ${fmt(latest.healthIns)}${latest.stabilityFund ? `、安定基金 ${fmt(latest.stabilityFund)}` : ""}${latest.medical ? `、醫療 ${fmt(latest.medical)}` : ""}${latest.misc ? `、雜支 ${fmt(latest.misc)}` : ""}）`);
                 lines.push(`・發薪狀態：${latest.salaryPaid ? "已發放 ✔" : "尚未發放 ⚠"}`);
                 lines.push("");
-                lines.push("【本月共同繳費】");
-                SIBLINGS.forEach(sib => {
-                    const amt = Number(latest.contrib?.[sib.key]) || 0;
-                    const dt = formatShortDate(latest.payDates?.[sib.key]);
-                    lines.push(`・${sib.label}：${amt > 0 ? `已繳 ${fmt(amt)}${dt ? ` (${dt})` : ""}` : "未入帳"}`);
-                });
             } else {
                 const unsettled = computedRows.filter(r => !r.settled);
-                lines.push(`【看護專戶未結清總整理】`);
-                lines.push(`・起始餘額（${ledger.carryOverMonth}）：${fmt(ledger.carryOverBalance)}`);
-                unsettled.forEach(r => {
-                    lines.push(`・${r.month}：支出 ${fmt(r.totalExpense)} / 存入 ${fmt(r.totalIncome)} → 餘額 ${fmt(r.theoreticalBalance)}`);
-                });
+                lines.push(`【未結清月份總整理（共 ${unsettled.length} 期）】`);
+                if (unsettled.length === 0) {
+                    lines.push("・目前所有月份皆已結清 ✔");
+                } else {
+                    const totalExp = unsettled.reduce((s, r) => s + r.totalExpense, 0);
+                    const totalInc = unsettled.reduce((s, r) => s + r.totalIncome, 0);
+                    unsettled.forEach(r => {
+                        lines.push(`・${r.month}：支出 ${fmt(r.totalExpense)} / 存入 ${fmt(r.totalIncome)}（${r.salaryPaid ? "薪已付" : "薪未付"}）`);
+                    });
+                    lines.push(`・區間小計：支出 ${fmt(totalExp)} / 存入 ${fmt(totalInc)}`);
+                }
+                lines.push("");
             }
 
-            lines.push("");
-            lines.push("【截至目前尚未入帳統計】");
+            lines.push("【截至目前尚未入帳統計（自 2024/06 起）】");
             let hasAnyUnpaid = false;
             SIBLINGS.forEach(sib => {
-                const unpaid = computedRows.filter(r => (Number(r.contrib?.[sib.key]) || 0) <= 0);
-                if (unpaid.length > 0) {
+                const histUnpaid = histContribRecords.filter(r => (Number(r.contrib?.[sib.key]) || 0) <= 0);
+                const recentUnpaid = computedRows.filter(r => (Number(r.contrib?.[sib.key]) || 0) <= 0);
+                const totalCnt = histUnpaid.length + recentUnpaid.length;
+                if (totalCnt > 0) {
                     hasAnyUnpaid = true;
-                    const mStr = unpaid.map(u => parseInt(u.month.split("/")[1], 10) + "月").join("、");
-                    lines.push(`・${sib.label}：${mStr}（共 ${unpaid.length} 期 ${fmt(unpaid.length * settings.contribAmount)}）`);
+                    const parts = [];
+                    if (histUnpaid.length > 0) {
+                        parts.push(`歷史 ${histUnpaid.length} 期 (${histUnpaid[0].month}~${histUnpaid[histUnpaid.length - 1].month})`);
+                    }
+                    if (recentUnpaid.length > 0) {
+                        parts.push(`近期 ${recentUnpaid.map(u => parseInt(u.month.split("/")[1], 10) + "月").join("、")}`);
+                    }
+                    lines.push(`・${sib.label}：${parts.join(" ＋ ")}，共 ${totalCnt} 期 ${fmt(totalCnt * settings.contribAmount)}`);
                 }
             });
             if (!hasAnyUnpaid) lines.push("・全員均已入帳完畢 ✔");
 
+            const histMakeup = getHistoricalMakeupTotal();
             lines.push("");
-            lines.push(`💰 目前專戶理論餘額：${fmt(latest.theoreticalBalance)}`);
+            lines.push(`💰 目前專戶理論餘額：${fmt(latest.theoreticalBalance + histMakeup)}${histMakeup > 0 ? `（含歷史補繳 +${fmt(histMakeup)}）` : ""}`);
             document.getElementById("lineReportTextarea").value = lines.join("\n");
         }
 
@@ -1627,6 +1943,9 @@
                     ledger.records = data.records;
                     if (Array.isArray(data.momCash)) {
                         momCashRecords = data.momCash;
+                    }
+                    if (Array.isArray(data.histContrib) && data.histContrib.length > 0) {
+                        histContribRecords = data.histContrib;
                     }
                     recalculateAndRender();
                     renderMomCash();
@@ -1703,8 +2022,10 @@
         function resetToInitialData() {
             localStorage.removeItem("caregiver_ledger_data");
             localStorage.removeItem("caregiver_mom_cash_data");
+            localStorage.removeItem("caregiver_hist_contrib_data");
             ledger = JSON.parse(JSON.stringify(INITIAL_LEDGER));
             momCashRecords = JSON.parse(JSON.stringify(INITIAL_MOM_CASH));
+            histContribRecords = buildInitialHistContrib();
             recalculateAndRender();
             renderMomCash();
             closeModal("syncModal");
@@ -1722,9 +2043,12 @@
                 if (savedLedger) ledger = JSON.parse(savedLedger);
                 const savedMomCash = localStorage.getItem("caregiver_mom_cash_data");
                 if (savedMomCash) momCashRecords = JSON.parse(savedMomCash);
+                const savedHist = localStorage.getItem("caregiver_hist_contrib_data");
+                if (savedHist) histContribRecords = JSON.parse(savedHist);
             } catch {
                 ledger = JSON.parse(JSON.stringify(INITIAL_LEDGER));
                 momCashRecords = JSON.parse(JSON.stringify(INITIAL_MOM_CASH));
+                histContribRecords = buildInitialHistContrib();
             }
 
             recalculateAndRender();

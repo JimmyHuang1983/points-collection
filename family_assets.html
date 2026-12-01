@@ -285,6 +285,68 @@
             </div>
         </section>
 
+        <!-- 1.5 區間存入統計（本月存入加總 / 今年以來 YTD / 自訂區間） -->
+        <section class="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">區間存入統計（本月存入加總）</h2>
+                        <span id="savingsRangeTitle" class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">全家 · 今年以來</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">加總選定區間內各月「本月存入（當月資產 − 上月資產）」數值</p>
+                </div>
+
+                <!-- 快捷區間按鈕 + 自訂起迄月份 -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex flex-wrap p-0.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-[11px] sm:text-xs">
+                        <button onclick="setSavingsPreset('THIS_MONTH')" id="btnSavMonth" class="px-2.5 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">本月</button>
+                        <button onclick="setSavingsPreset('YTD')" id="btnSavYTD" class="px-2.5 py-1 rounded-lg font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">今年以來</button>
+                        <button onclick="setSavingsPreset('3M')" id="btnSav3M" class="px-2.5 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">近3月</button>
+                        <button onclick="setSavingsPreset('6M')" id="btnSav6M" class="px-2.5 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">近6月</button>
+                        <button onclick="setSavingsPreset('1Y')" id="btnSav1Y" class="px-2.5 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">近1年</button>
+                        <button onclick="setSavingsPreset('ALL')" id="btnSavALL" class="px-2.5 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">全部</button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 text-xs">
+                        <select id="savingsStartSelector" onchange="onSavingsRangeChange()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-mono text-xs border-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"></select>
+                        <span class="text-slate-400">~</span>
+                        <select id="savingsEndSelector" onchange="onSavingsRangeChange()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-mono text-xs border-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"></select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 項存入統計卡片 -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+                <!-- 1. 區間累計存入 -->
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/80">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">區間累計存入</div>
+                    <div id="savRangeTotal" class="text-base sm:text-xl font-bold font-mono mt-0.5 truncate">-</div>
+                    <div id="savRangeMonthsCount" class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">-</div>
+                </div>
+
+                <!-- 2. 平均每月存入 -->
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/80">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">平均每月存入</div>
+                    <div id="savRangeAvg" class="text-base sm:text-xl font-bold font-mono mt-0.5 truncate">-</div>
+                    <div id="savRangeStartEnd" class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">-</div>
+                </div>
+
+                <!-- 3. 區間現金 / 投資增減拆分 -->
+                <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/80">
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400">區間結構增減</div>
+                    <div id="savRangeCashInvest" class="text-xs sm:text-sm font-bold font-mono mt-1 space-y-0.5">-</div>
+                    <div id="savRangePositiveRatio" class="text-[10px] sm:text-[11px] text-slate-400 mt-0.5 truncate">-</div>
+                </div>
+
+                <!-- 4. 檢視月份的「本月存入」 -->
+                <div class="p-3 rounded-xl bg-emerald-500/5 dark:bg-emerald-950/30 border border-emerald-500/20">
+                    <div id="savSelectedMonthLabel" class="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 truncate">當月存入</div>
+                    <div id="savSelectedMonthVal" class="text-base sm:text-xl font-bold font-mono mt-0.5 truncate">-</div>
+                    <div id="savSelectedMonthPct" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate">-</div>
+                </div>
+            </div>
+        </section>
+
         <!-- 2. 圖表分析區：左側 FIRE 風格圓環圖 + 右側長期資產趨勢圖 -->
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
             <!-- FIRE 風格資產配置圓環圖 -->
@@ -296,9 +358,9 @@
                     </div>
                     <!-- 一鍵切換圓餅圖維度 -->
                     <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800/90 text-[11px]">
-                        <button onclick="setPieMode('category')" id="btnPieCategory" class="px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">現金/投資</button>
-                        <button onclick="setPieMode('owner')" id="btnPieOwner" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">成員</button>
-                        <button onclick="setPieMode('account')" id="btnPieAccount" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">帳戶</button>
+                        <button onclick="setPieMode('category')" id="btnPieCategory" class="px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">現金/投資</button>
+                        <button onclick="setPieMode('owner')" id="btnPieOwner" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">成員</button>
+                        <button onclick="setPieMode('account')" id="btnPieAccount" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">帳戶</button>
                     </div>
                 </div>
                 <div class="relative flex-1 min-h-[370px] sm:min-h-[410px] flex items-center justify-center">
@@ -316,16 +378,16 @@
                     <div class="flex flex-wrap items-center gap-1.5">
                         <!-- 趨勢圖視角切換 -->
                         <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px]">
-                            <button onclick="setTrendMode('stacked')" id="btnTrendStacked" class="px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">現金+投資</button>
-                            <button onclick="setTrendMode('owners')" id="btnTrendOwners" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">各成員</button>
-                            <button onclick="setTrendMode('total')" id="btnTrendTotal" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">總資產</button>
+                            <button onclick="setTrendMode('stacked')" id="btnTrendStacked" class="px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">現金+投資</button>
+                            <button onclick="setTrendMode('owners')" id="btnTrendOwners" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">各成員</button>
+                            <button onclick="setTrendMode('total')" id="btnTrendTotal" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer">總資產</button>
                         </div>
                         <!-- 時間區間切換 -->
                         <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[11px]">
-                            <button onclick="setTrendRange('1Y')" id="btnRange1Y" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition">1年</button>
-                            <button onclick="setTrendRange('3Y')" id="btnRange3Y" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition">3年</button>
-                            <button onclick="setTrendRange('5Y')" id="btnRange5Y" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition">5年</button>
-                            <button onclick="setTrendRange('ALL')" id="btnRangeALL" class="px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">全部</button>
+                            <button onclick="setTrendRange('1Y')" id="btnRange1Y" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">1年</button>
+                            <button onclick="setTrendRange('3Y')" id="btnRange3Y" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">3年</button>
+                            <button onclick="setTrendRange('5Y')" id="btnRange5Y" class="px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">5年</button>
+                            <button onclick="setTrendRange('ALL')" id="btnRangeALL" class="px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">全部</button>
                         </div>
                     </div>
                 </div>
@@ -335,7 +397,7 @@
             </div>
         </section>
 
-        <!-- 3. 成員快速對照卡片列（多人時顯示，方便一眼比較各人資產與活錢） -->
+        <!-- 3. 成員快速對照卡片列（方便一眼比較各人資產與活錢） -->
         <section id="memberSummarySection" class="space-y-2.5">
             <div class="flex items-center justify-between px-1">
                 <h2 class="text-sm font-bold text-slate-700 dark:text-slate-200">各成員資產快照（點擊卡片快速切換篩選）</h2>
@@ -353,9 +415,9 @@
                     <h2 class="text-sm sm:text-base font-bold">帳戶明細</h2>
                     <!-- 類別篩選 -->
                     <div class="inline-flex p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs">
-                        <button onclick="setTableCatFilter('ALL')" id="btnCatAll" class="px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">全部</button>
-                        <button onclick="setTableCatFilter('現金')" id="btnCatCash" class="px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition">現金</button>
-                        <button onclick="setTableCatFilter('投資')" id="btnCatInvest" class="px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition">投資</button>
+                        <button onclick="setTableCatFilter('ALL')" id="btnCatAll" class="px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer">全部</button>
+                        <button onclick="setTableCatFilter('現金')" id="btnCatCash" class="px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">現金</button>
+                        <button onclick="setTableCatFilter('投資')" id="btnCatInvest" class="px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer">投資</button>
                     </div>
                 </div>
 
@@ -527,6 +589,9 @@
         let allOwners = [];
         let selectedOwners = new Set(); // 空集合或全選代表「全家」
         let selectedMonthIdx = 0;
+        let savingsPreset = "YTD"; // 'THIS_MONTH' | 'YTD' | '3M' | '6M' | '1Y' | 'ALL' | 'CUSTOM'
+        let savingsStartIdx = 0;
+        let savingsEndIdx = 0;
         let pieMode = "category"; // 'category' | 'owner' | 'account'
         let trendMode = "stacked"; // 'stacked' | 'owners' | 'total'
         let trendRange = "ALL"; // '1Y' | '3Y' | '5Y' | 'ALL'
@@ -539,13 +604,12 @@
         let isCloudSyncing = false;
 
         // ==========================================
-        // 2. 側邊選單與介面工具
+        // 2. 側邊選單 & 主題切換 & 提示訊息
         // ==========================================
         function toggleSideMenu() {
             const overlay = document.getElementById("sideMenuOverlay");
             const drawer = document.getElementById("sideMenuDrawer");
             const isOpen = !drawer.classList.contains("-translate-x-full");
-
             if (isOpen) {
                 drawer.classList.add("-translate-x-full");
                 overlay.classList.add("opacity-0");
@@ -561,7 +625,8 @@
 
         function toggleTheme() {
             document.documentElement.classList.toggle("dark");
-            renderAll();
+            renderPieChart();
+            renderTrendChart();
         }
 
         function showToast(msg, success = true) {
@@ -571,52 +636,49 @@
             text.textContent = msg;
             icon.textContent = success ? "✔" : "⚠";
             icon.className = success ? "text-emerald-400" : "text-amber-400";
-
             banner.classList.remove("translate-y-20", "opacity-0");
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                banner.classList.add("translate-y-20", "opacity-0");
-            }, 3200);
+            toastTimer = setTimeout(() => banner.classList.add("translate-y-20", "opacity-0"), 3200);
         }
 
-        function formatMoney(val) {
-            return `$${Math.round(val).toLocaleString("en-US")}`;
+        function fmtMoney(num) {
+            return `$${Math.round(Number(num) || 0).toLocaleString("en-US")}`;
         }
 
-        function formatDelta(diff, prevVal) {
-            if (prevVal === null || prevVal === undefined) {
-                return { text: "無前期資料", cls: "text-slate-400" };
+        function formatSignedMoney(val) {
+            const sign = val > 0 ? "+" : val < 0 ? "-" : "";
+            return `${sign}$${Math.abs(Math.round(val)).toLocaleString("en-US")}`;
+        }
+
+        function formatDeltaHtml(diff, baseVal) {
+            if (diff === null || diff === undefined) {
+                return `<span class="text-slate-400">無資料</span>`;
             }
-            const sign = diff > 0 ? "+" : diff < 0 ? "-" : "";
-            const absDiff = Math.abs(Math.round(diff)).toLocaleString("en-US");
-            let pctStr = "";
-            if (prevVal > 0) {
-                const pct = (diff / prevVal) * 100;
-                pctStr = ` (${diff > 0 ? "+" : ""}${pct.toFixed(1)}%)`;
+            const pctStr = (baseVal && baseVal !== 0)
+                ? ` (${diff > 0 ? "+" : ""}${((diff / baseVal) * 100).toFixed(1)}%)`
+                : "";
+            if (diff > 0) {
+                return `<span class="text-emerald-600 dark:text-emerald-400">+${fmtMoney(diff)}${pctStr}</span>`;
+            } else if (diff < 0) {
+                return `<span class="text-rose-500 dark:text-rose-400">-${fmtMoney(Math.abs(diff))}${pctStr}</span>`;
             }
-            const cls = diff > 0
-                ? "text-emerald-600 dark:text-emerald-400"
-                : diff < 0
-                    ? "text-rose-500 dark:text-rose-400"
-                    : "text-slate-400";
-            return { text: `${sign}$${absDiff}${pctStr}`, cls };
+            return `<span class="text-slate-400">$0 (0.0%)</span>`;
         }
 
         // ==========================================
-        // 3. 資料初始化與成員/月份選單
+        // 3. 資料初始化與成員多選控制
         // ==========================================
         function loadDataset(newData, keepMonth = false) {
             dataset = newData;
-            // 取得所有出現過的成員順序
-            const ownerOrder = ["文", "芯", "媽媽", "晴", "菲"];
+            const preferredOrder = ["芯", "文", "媽媽", "晴", "菲"];
             const foundOwners = [...new Set(dataset.accounts.map(a => a.owner).filter(Boolean))];
             allOwners = [
-                ...ownerOrder.filter(o => foundOwners.includes(o)),
-                ...foundOwners.filter(o => !ownerOrder.includes(o))
+                ...preferredOrder.filter(o => foundOwners.includes(o)),
+                ...foundOwners.filter(o => !preferredOrder.includes(o))
             ];
 
-            // 預設全選（全家）
-            selectedOwners = new Set(allOwners);
+            // 預設為「全家」（空集合代表未限縮成員）
+            selectedOwners.clear();
 
             // 更新月份下拉選單（由最新到最舊）
             const selector = document.getElementById("monthSelector");
@@ -625,36 +687,60 @@
                 .reverse()
                 .join("");
 
+            // 更新區間存入統計的起迄月份下拉選單（由舊到新）
+            const ascOptions = dataset.months
+                .map((m, idx) => `<option value="${idx}">${m}</option>`)
+                .join("");
+            document.getElementById("savingsStartSelector").innerHTML = ascOptions;
+            document.getElementById("savingsEndSelector").innerHTML = ascOptions;
+
             if (!keepMonth || selectedMonthIdx >= dataset.months.length) {
                 selectedMonthIdx = Math.max(0, dataset.months.length - 1);
             }
             selector.value = String(selectedMonthIdx);
 
+            // 套用預設區間（今年以來 YTD）
+            applySavingsPresetRange(savingsPreset === "CUSTOM" ? "YTD" : savingsPreset);
+
             renderOwnerBar();
             renderAll();
         }
 
+        function isAllOwnersSelected() {
+            return selectedOwners.size === 0 || selectedOwners.size >= allOwners.length;
+        }
+
+        function getActiveAccounts() {
+            if (isAllOwnersSelected()) return dataset.accounts;
+            return dataset.accounts.filter(a => selectedOwners.has(a.owner));
+        }
+
+        function getSelectedTitle() {
+            if (isAllOwnersSelected()) return "全家";
+            return allOwners.filter(o => selectedOwners.has(o)).join(" ＋ ");
+        }
+
         function renderOwnerBar() {
             const bar = document.getElementById("ownerFilterBar");
-            const isAllSelected = selectedOwners.size === allOwners.length;
+            const isFamily = isAllOwnersSelected();
 
-            const allBtn = `
+            const familyBtn = `
                 <button onclick="selectAllOwners()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
-                    isAllSelected
-                        ? "bg-emerald-600 text-white shadow-sm shadow-emerald-600/30"
+                    isFamily
+                        ? "bg-emerald-600 text-white shadow-sm"
                         : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                 }">
                     全家總計
                 </button>
             `;
 
-            const ownerBtns = allOwners.map(owner => {
-                const active = selectedOwners.has(owner) && !isAllSelected;
+            const memberBtns = allOwners.map(owner => {
+                const active = !isFamily && selectedOwners.has(owner);
                 const dotColor = OWNER_COLORS[owner] || "#10b981";
                 return `
-                    <button onclick="toggleOwner('${owner}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+                    <button onclick="toggleOwner('${owner}')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 transition cursor-pointer ${
                         active
-                            ? "bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-sm ring-2 ring-emerald-500/60"
+                            ? "bg-slate-800 dark:bg-slate-100 text-white dark:text-slate-900 shadow-sm ring-2 ring-emerald-500/60"
                             : "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700"
                     }">
                         <span class="w-2 h-2 rounded-full" style="background-color: ${dotColor};"></span>
@@ -663,38 +749,27 @@
                 `;
             }).join("");
 
-            bar.innerHTML = allBtn + ownerBtns;
+            bar.innerHTML = familyBtn + memberBtns;
         }
 
         function selectAllOwners() {
-            selectedOwners = new Set(allOwners);
+            selectedOwners.clear();
             renderOwnerBar();
             renderAll();
         }
 
         function toggleOwner(owner) {
-            const isCurrentlyAll = selectedOwners.size === allOwners.length;
-            if (isCurrentlyAll) {
-                // 從「全家」點某一個人時，直接切換為單選該人（最直覺）
-                selectedOwners = new Set([owner]);
+            if (isAllOwnersSelected()) {
+                // 從「全家」切換為單選該成員
+                selectedOwners.clear();
+                selectedOwners.add(owner);
             } else if (selectedOwners.has(owner)) {
                 selectedOwners.delete(owner);
-                // 若全部取消則回到「全家」
-                if (selectedOwners.size === 0) {
-                    selectedOwners = new Set(allOwners);
-                }
+                // 若全部取消則自動回到「全家」
+                if (selectedOwners.size === 0) selectedOwners.clear();
             } else {
                 selectedOwners.add(owner);
-            }
-            renderOwnerBar();
-            renderAll();
-        }
-
-        function focusSingleOwner(owner) {
-            if (selectedOwners.size === 1 && selectedOwners.has(owner)) {
-                selectedOwners = new Set(allOwners);
-            } else {
-                selectedOwners = new Set([owner]);
+                if (selectedOwners.size >= allOwners.length) selectedOwners.clear();
             }
             renderOwnerBar();
             renderAll();
@@ -702,34 +777,35 @@
 
         function onMonthChange() {
             selectedMonthIdx = parseInt(document.getElementById("monthSelector").value, 10);
+            if (savingsPreset === "THIS_MONTH") {
+                applySavingsPresetRange("THIS_MONTH");
+            }
             renderAll();
         }
 
-        function getSelectedTitle() {
-            if (selectedOwners.size === allOwners.length) return "全家";
-            return [...selectedOwners].join("＋");
-        }
-
-        // 計算指定月份與篩選條件的彙總數字
         function getTotalsAtMonth(mIdx, ownerSet = selectedOwners) {
             if (mIdx < 0 || mIdx >= dataset.months.length) return null;
-            let total = 0, cash = 0, invest = 0;
+            const useAll = ownerSet.size === 0 || ownerSet.size >= allOwners.length;
+            let cash = 0;
+            let invest = 0;
+
             dataset.accounts.forEach(acc => {
-                if (!ownerSet.has(acc.owner)) return;
+                if (!useAll && !ownerSet.has(acc.owner)) return;
                 const val = Number(acc.values[mIdx]) || 0;
-                total += val;
                 if (acc.category === "投資") invest += val;
                 else cash += val;
             });
-            return { total, cash, invest };
+
+            return { cash, invest, total: cash + invest };
         }
 
         // ==========================================
-        // 4. 畫面渲染（KPI + 圓餅圖 + 趨勢圖 + 成員卡片 + 明細表）
+        // 4. 畫面渲染（KPI + 區間存入統計 + 圓餅圖 + 趨勢圖 + 成員卡片 + 明細表）
         // ==========================================
         function renderAll() {
             if (!dataset.months.length) return;
             renderKPIs();
+            renderSavingsSummary();
             renderPieChart();
             renderTrendChart();
             renderMemberCards();
@@ -738,101 +814,273 @@
 
         function renderKPIs() {
             const title = getSelectedTitle();
-            const cur = getTotalsAtMonth(selectedMonthIdx);
-            const prevM = getTotalsAtMonth(selectedMonthIdx - 1);
-            const prevY = getTotalsAtMonth(selectedMonthIdx - 12);
+            const cur = getTotalsAtMonth(selectedMonthIdx) || { cash: 0, invest: 0, total: 0 };
+            const prev = getTotalsAtMonth(selectedMonthIdx - 1);
+            const yoy = getTotalsAtMonth(selectedMonthIdx - 12);
 
             document.getElementById("kpiTotalLabel").textContent = `${title}總資產 (TWD)`;
-            document.getElementById("kpiTotalAssets").textContent = formatMoney(cur.total);
+            document.getElementById("kpiTotalAssets").textContent = fmtMoney(cur.total);
+            document.getElementById("kpiMoM").innerHTML = prev ? formatDeltaHtml(cur.total - prev.total, prev.total) : `<span class="text-slate-400">首月無前期</span>`;
+            document.getElementById("kpiYoY").innerHTML = yoy ? formatDeltaHtml(cur.total - yoy.total, yoy.total) : `<span class="text-slate-400">未滿一年</span>`;
 
-            const mom = formatDelta(prevM ? cur.total - prevM.total : 0, prevM ? prevM.total : null);
-            const yoy = formatDelta(prevY ? cur.total - prevY.total : 0, prevY ? prevY.total : null);
-            const momEl = document.getElementById("kpiMoM");
-            const yoyEl = document.getElementById("kpiYoY");
-            momEl.textContent = mom.text;
-            momEl.className = `font-semibold truncate ${mom.cls}`;
-            yoyEl.textContent = yoy.text;
-            yoyEl.className = `font-semibold truncate ${yoy.cls}`;
+            document.getElementById("kpiCashTotal").textContent = fmtMoney(cur.cash);
+            const cashPct = cur.total > 0 ? ((cur.cash / cur.total) * 100).toFixed(1) : "0.0";
+            document.getElementById("kpiCashRatio").textContent = `${cashPct}%`;
+            document.getElementById("kpiCashMoM").innerHTML = prev ? formatDeltaHtml(cur.cash - prev.cash, prev.cash) : `<span class="text-slate-400">-</span>`;
 
-            // 現金
-            const cashRatio = cur.total > 0 ? (cur.cash / cur.total) * 100 : 0;
-            document.getElementById("kpiCashTotal").textContent = formatMoney(cur.cash);
-            document.getElementById("kpiCashRatio").textContent = `${cashRatio.toFixed(1)}%`;
-            const cashMom = formatDelta(prevM ? cur.cash - prevM.cash : 0, prevM ? prevM.cash : null);
-            const cashMomEl = document.getElementById("kpiCashMoM");
-            cashMomEl.textContent = cashMom.text;
-            cashMomEl.className = `font-semibold truncate ${cashMom.cls}`;
+            document.getElementById("kpiInvestTotal").textContent = fmtMoney(cur.invest);
+            document.getElementById("kpiInvestMoM").innerHTML = prev ? formatDeltaHtml(cur.invest - prev.invest, prev.invest) : `<span class="text-slate-400">-</span>`;
+            document.getElementById("kpiInvestYoY").innerHTML = yoy ? formatDeltaHtml(cur.invest - yoy.invest, yoy.invest) : `<span class="text-slate-400">-</span>`;
 
-            // 投資
-            const invRatio = cur.total > 0 ? (cur.invest / cur.total) * 100 : 0;
-            document.getElementById("kpiInvestTotal").textContent = formatMoney(cur.invest);
-            const invMom = formatDelta(prevM ? cur.invest - prevM.invest : 0, prevM ? prevM.invest : null);
-            const invYoy = formatDelta(prevY ? cur.invest - prevY.invest : 0, prevY ? prevY.invest : null);
-            const invMomEl = document.getElementById("kpiInvestMoM");
-            const invYoyEl = document.getElementById("kpiInvestYoY");
-            invMomEl.textContent = invMom.text;
-            invMomEl.className = `font-semibold truncate ${invMom.cls}`;
-            invYoyEl.textContent = invYoy.text;
-            invYoyEl.className = `font-semibold truncate ${invYoy.cls}`;
-
-            // 投資佔比
-            document.getElementById("kpiInvestRatio").textContent = `${invRatio.toFixed(1)}%`;
-            document.getElementById("kpiInvestBar").style.width = `${Math.min(100, Math.max(0, invRatio))}%`;
+            const investPct = cur.total > 0 ? (cur.invest / cur.total) * 100 : 0;
+            document.getElementById("kpiInvestRatio").textContent = `${investPct.toFixed(1)}%`;
+            document.getElementById("kpiInvestBar").style.width = `${Math.min(100, Math.max(0, investPct))}%`;
         }
 
+        // 計算指定月份的「本月存入」（當月資產 − 上月資產）
+        function getMonthlyDepositAt(mIdx, ownerSet = selectedOwners) {
+            if (mIdx <= 0 || mIdx >= dataset.months.length) return null;
+            const cur = getTotalsAtMonth(mIdx, ownerSet);
+            const prev = getTotalsAtMonth(mIdx - 1, ownerSet);
+            if (!cur || !prev) return null;
+            return {
+                total: cur.total - prev.total,
+                cash: cur.cash - prev.cash,
+                invest: cur.invest - prev.invest,
+                prevTotal: prev.total
+            };
+        }
+
+        function applySavingsPresetRange(preset) {
+            savingsPreset = preset;
+            const lastIdx = Math.max(0, dataset.months.length - 1);
+            let start = 0;
+            let end = lastIdx;
+
+            if (preset === "THIS_MONTH") {
+                start = selectedMonthIdx;
+                end = selectedMonthIdx;
+            } else if (preset === "YTD") {
+                // 取得最新月份所屬年度（例如 "115/10" -> "115/"），找到該年度第一個月
+                const latestLabel = dataset.months[lastIdx] || "";
+                const yearPrefix = latestLabel.includes("/") ? latestLabel.split("/")[0] + "/" : "";
+                const firstOfYear = yearPrefix
+                    ? dataset.months.findIndex(m => m.startsWith(yearPrefix))
+                    : -1;
+                start = firstOfYear !== -1 ? firstOfYear : 0;
+                end = lastIdx;
+            } else if (preset === "3M") {
+                start = Math.max(0, lastIdx - 2);
+            } else if (preset === "6M") {
+                start = Math.max(0, lastIdx - 5);
+            } else if (preset === "1Y") {
+                start = Math.max(0, lastIdx - 11);
+            } else if (preset === "ALL") {
+                start = dataset.months.length > 1 ? 1 : 0;
+            }
+
+            savingsStartIdx = start;
+            savingsEndIdx = end;
+            document.getElementById("savingsStartSelector").value = String(savingsStartIdx);
+            document.getElementById("savingsEndSelector").value = String(savingsEndIdx);
+            updateSavingsPresetButtons();
+        }
+
+        function setSavingsPreset(preset) {
+            applySavingsPresetRange(preset);
+            renderSavingsSummary();
+        }
+
+        function onSavingsRangeChange() {
+            let s = parseInt(document.getElementById("savingsStartSelector").value, 10);
+            let e = parseInt(document.getElementById("savingsEndSelector").value, 10);
+            if (s > e) {
+                e = s;
+                document.getElementById("savingsEndSelector").value = String(e);
+            }
+            savingsStartIdx = s;
+            savingsEndIdx = e;
+            savingsPreset = "CUSTOM";
+            updateSavingsPresetButtons();
+            renderSavingsSummary();
+        }
+
+        function updateSavingsPresetButtons() {
+            const btnMap = {
+                THIS_MONTH: "btnSavMonth",
+                YTD: "btnSavYTD",
+                "3M": "btnSav3M",
+                "6M": "btnSav6M",
+                "1Y": "btnSav1Y",
+                ALL: "btnSavALL"
+            };
+            Object.entries(btnMap).forEach(([key, id]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.className = savingsPreset === key
+                    ? "px-2.5 py-1 rounded-lg font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
+                    : "px-2.5 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer";
+            });
+        }
+
+        function renderSavingsSummary() {
+            const title = getSelectedTitle();
+            const startLabel = dataset.months[savingsStartIdx] || "";
+            const endLabel = dataset.months[savingsEndIdx] || "";
+            const presetNames = {
+                THIS_MONTH: "檢視當月",
+                YTD: "今年以來",
+                "3M": "近3個月",
+                "6M": "近6個月",
+                "1Y": "近1年",
+                ALL: "全部期間",
+                CUSTOM: "自訂區間"
+            };
+            document.getElementById("savingsRangeTitle").textContent =
+                `${title} · ${presetNames[savingsPreset] || ""} (${startLabel === endLabel ? startLabel : `${startLabel} ~ ${endLabel}`})`;
+
+            // 加總區間內每個月的「本月存入」
+            let sumTotal = 0;
+            let sumCash = 0;
+            let sumInvest = 0;
+            let validMonths = 0;
+            let positiveMonths = 0;
+
+            for (let i = savingsStartIdx; i <= savingsEndIdx; i++) {
+                const dep = getMonthlyDepositAt(i);
+                if (!dep) continue; // 起始首月無上個月可供相減
+                sumTotal += dep.total;
+                sumCash += dep.cash;
+                sumInvest += dep.invest;
+                validMonths++;
+                if (dep.total > 0) positiveMonths++;
+            }
+
+            // 1. 區間累計存入
+            const totalEl = document.getElementById("savRangeTotal");
+            if (validMonths === 0) {
+                totalEl.textContent = "無前期可比";
+                totalEl.className = "text-base sm:text-xl font-bold font-mono mt-0.5 text-slate-400 truncate";
+                document.getElementById("savRangeMonthsCount").textContent = "起始首月無上月基準";
+            } else {
+                totalEl.textContent = formatSignedMoney(sumTotal);
+                totalEl.className = `text-base sm:text-xl font-bold font-mono mt-0.5 truncate ${
+                    sumTotal > 0 ? "text-emerald-600 dark:text-emerald-400" : sumTotal < 0 ? "text-rose-500 dark:text-rose-400" : "text-slate-400"
+                }`;
+                const baseIdx = Math.max(0, savingsStartIdx - 1);
+                const baseVal = getTotalsAtMonth(baseIdx)?.total || 0;
+                const growthPct = baseVal > 0 ? ` (${sumTotal > 0 ? "+" : ""}${((sumTotal / baseVal) * 100).toFixed(1)}%)` : "";
+                document.getElementById("savRangeMonthsCount").textContent = `共加總 ${validMonths} 個月${growthPct}`;
+            }
+
+            // 2. 平均每月存入
+            const avgEl = document.getElementById("savRangeAvg");
+            if (validMonths === 0) {
+                avgEl.textContent = "-";
+                avgEl.className = "text-base sm:text-xl font-bold font-mono mt-0.5 text-slate-400 truncate";
+                document.getElementById("savRangeStartEnd").textContent = "-";
+            } else {
+                const avg = sumTotal / validMonths;
+                avgEl.textContent = formatSignedMoney(avg);
+                avgEl.className = `text-base sm:text-xl font-bold font-mono mt-0.5 truncate ${
+                    avg > 0 ? "text-slate-900 dark:text-white" : avg < 0 ? "text-rose-500 dark:text-rose-400" : "text-slate-400"
+                }`;
+                const baseVal = getTotalsAtMonth(Math.max(0, savingsStartIdx - 1))?.total || 0;
+                const endVal = getTotalsAtMonth(savingsEndIdx)?.total || 0;
+                document.getElementById("savRangeStartEnd").textContent =
+                    `${(baseVal / 10000).toFixed(0)}萬 → ${(endVal / 10000).toFixed(0)}萬`;
+            }
+
+            // 3. 區間結構增減（現金 vs 投資）
+            const ciEl = document.getElementById("savRangeCashInvest");
+            if (validMonths === 0) {
+                ciEl.innerHTML = `<div class="text-slate-400">-</div>`;
+                document.getElementById("savRangePositiveRatio").textContent = "-";
+            } else {
+                ciEl.innerHTML = `
+                    <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                        <span class="text-cyan-600 dark:text-cyan-400">現金</span>
+                        <span class="${sumCash >= 0 ? "text-cyan-600 dark:text-cyan-400" : "text-rose-500 dark:text-rose-400"}">${formatSignedMoney(sumCash)}</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-1 text-[11px] sm:text-xs">
+                        <span class="text-orange-500 dark:text-orange-400">投資</span>
+                        <span class="${sumInvest >= 0 ? "text-orange-500 dark:text-orange-400" : "text-rose-500 dark:text-rose-400"}">${formatSignedMoney(sumInvest)}</span>
+                    </div>
+                `;
+                document.getElementById("savRangePositiveRatio").textContent =
+                    `${positiveMonths} / ${validMonths} 個月為正存入`;
+            }
+
+            // 4. 檢視月份的「本月存入」
+            const curMonthLabel = dataset.months[selectedMonthIdx] || "";
+            const curDep = getMonthlyDepositAt(selectedMonthIdx);
+            document.getElementById("savSelectedMonthLabel").textContent = `${curMonthLabel} 本月存入`;
+            const curDepEl = document.getElementById("savSelectedMonthVal");
+            const curPctEl = document.getElementById("savSelectedMonthPct");
+
+            if (!curDep) {
+                curDepEl.textContent = "首月無資料";
+                curDepEl.className = "text-base sm:text-xl font-bold font-mono mt-0.5 text-slate-400 truncate";
+                curPctEl.textContent = "無上個月基準";
+            } else {
+                curDepEl.textContent = formatSignedMoney(curDep.total);
+                curDepEl.className = `text-base sm:text-xl font-bold font-mono mt-0.5 truncate ${
+                    curDep.total > 0 ? "text-emerald-600 dark:text-emerald-400" : curDep.total < 0 ? "text-rose-500 dark:text-rose-400" : "text-slate-400"
+                }`;
+                const pctText = curDep.prevTotal > 0
+                    ? `月成長 ${curDep.total > 0 ? "+" : ""}${((curDep.total / curDep.prevTotal) * 100).toFixed(2)}%`
+                    : "較上月變動";
+                curPctEl.textContent = `${pctText}（現金 ${formatSignedMoney(curDep.cash)}）`;
+            }
+        }
+
+        // 切換圓餅圖維度
         function setPieMode(mode) {
             pieMode = mode;
-            const btns = {
-                category: document.getElementById("btnPieCategory"),
-                owner: document.getElementById("btnPieOwner"),
-                account: document.getElementById("btnPieAccount")
-            };
-            Object.entries(btns).forEach(([k, el]) => {
-                el.className = k === mode
-                    ? "px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition"
-                    : "px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
+            const map = { category: "btnPieCategory", owner: "btnPieOwner", account: "btnPieAccount" };
+            Object.entries(map).forEach(([k, id]) => {
+                document.getElementById(id).className = k === mode
+                    ? "px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
+                    : "px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer";
             });
             renderPieChart();
         }
 
+        // FIRE 風格資產配置圓環圖
         function renderPieChart() {
             const isDark = document.documentElement.classList.contains("dark");
             const textColor = isDark ? "#cbd5e1" : "#475569";
-            const isMobile = window.innerWidth < 640;
-            const title = getSelectedTitle();
             const monthLabel = dataset.months[selectedMonthIdx] || "";
-            document.getElementById("pieSubtitle").textContent = `${title} · ${monthLabel}`;
+            const title = getSelectedTitle();
+            const accounts = getActiveAccounts();
 
-            const filteredAccounts = dataset.accounts.filter(a => selectedOwners.has(a.owner));
-            let entries = [];
-            let colors = [];
+            const groups = {};
+            let totalSum = 0;
 
-            if (pieMode === "category") {
-                const cur = getTotalsAtMonth(selectedMonthIdx);
-                if (cur.invest > 0) { entries.push(["投資", cur.invest]); colors.push("#F97316"); }
-                if (cur.cash > 0) { entries.push(["現金", cur.cash]); colors.push("#06B6D4"); }
-            } else if (pieMode === "owner") {
-                const map = {};
-                filteredAccounts.forEach(a => {
-                    const v = Number(a.values[selectedMonthIdx]) || 0;
-                    if (v > 0) map[a.owner] = (map[a.owner] || 0) + v;
-                });
-                entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-                colors = entries.map(([owner], idx) => OWNER_COLORS[owner] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length]);
-            } else {
-                const map = {};
-                filteredAccounts.forEach(a => {
-                    const v = Number(a.values[selectedMonthIdx]) || 0;
-                    if (v > 0) {
-                        const key = selectedOwners.size > 1 ? `${a.name}` : a.name;
-                        map[key] = (map[key] || 0) + v;
-                    }
-                });
-                entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
-                colors = entries.map((_, idx) => FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length]);
-            }
+            accounts.forEach(acc => {
+                const val = Number(acc.values[selectedMonthIdx]) || 0;
+                if (val <= 0) return;
+                totalSum += val;
 
-            const totalVal = entries.reduce((sum, [, v]) => sum + v, 0);
+                let key = acc.category || "現金";
+                if (pieMode === "owner") key = acc.owner || "未指定";
+                else if (pieMode === "account") key = acc.name;
+
+                groups[key] = (groups[key] || 0) + val;
+            });
+
+            const sortedEntries = Object.entries(groups).sort((a, b) => b[1] - a[1]);
+            document.getElementById("pieSubtitle").textContent = `${title} · ${monthLabel} · 共 ${fmtMoney(totalSum)}`;
+
+            const sliceColors = sortedEntries.map(([label], idx) => {
+                if (pieMode === "category") {
+                    return label === "投資" ? "#F97316" : "#06B6D4";
+                }
+                if (pieMode === "owner" && OWNER_COLORS[label]) {
+                    return OWNER_COLORS[label];
+                }
+                return FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
+            });
 
             const isLightColor = (hex) => {
                 const c = hex.replace("#", "");
@@ -842,9 +1090,8 @@
                 return (r * 299 + g * 587 + b * 114) / 1000 > 165;
             };
 
-            // FIRE 風格中央標誌 + 扇形內標籤外掛
             const fireDoughnutPlugin = {
-                id: "familyFireDoughnutPlugin",
+                id: "familyFireDoughnut",
                 afterDatasetsDraw(chart) {
                     const meta = chart.getDatasetMeta(0);
                     if (!meta || !meta.data || meta.data.length === 0) return;
@@ -859,7 +1106,7 @@
 
                     ctx.save();
 
-                    // 中央深藍底圓與橘色發光內環
+                    // 中央深藍圓底與橘色發光內環
                     ctx.beginPath();
                     ctx.arc(centerX, centerY, innerRadius, 0, Math.PI * 2);
                     ctx.fillStyle = "#0B1930";
@@ -872,9 +1119,9 @@
                     ctx.lineWidth = ringWidth;
                     ctx.stroke();
 
-                    // 中央漸層 FIRE 與所選成員總額
-                    const fireSize = Math.max(18, Math.round(innerRadius * 0.50));
-                    const subSize = Math.max(9, Math.round(innerRadius * 0.15));
+                    // 中央 FIRE 字樣與副標
+                    const fireSize = Math.max(18, Math.round(innerRadius * 0.56));
+                    const subSize = Math.max(8, Math.round(innerRadius * 0.135));
 
                     const fireGrad = ctx.createLinearGradient(
                         centerX, centerY - fireSize * 0.6,
@@ -888,25 +1135,22 @@
                     ctx.textBaseline = "middle";
                     ctx.font = `800 ${fireSize}px 'Inter', sans-serif`;
                     ctx.fillStyle = fireGrad;
-                    ctx.fillText("FIRE", centerX, centerY - innerRadius * 0.16);
+                    ctx.fillText("FIRE", centerX, centerY - innerRadius * 0.08);
 
-                    ctx.font = `600 ${subSize}px 'Noto Sans TC', 'Inter', sans-serif`;
+                    ctx.font = `500 ${subSize}px 'Inter', sans-serif`;
                     ctx.fillStyle = "#93B4E8";
-                    const shortTitle = title.length > 8 ? title.slice(0, 8) + "…" : title;
-                    ctx.fillText(shortTitle, centerX, centerY + innerRadius * 0.22);
+                    ctx.fillText("Financial Independence", centerX, centerY + innerRadius * 0.30);
+                    ctx.fillText("Retire Early", centerX, centerY + innerRadius * 0.48);
 
-                    ctx.font = `700 ${Math.max(10, Math.round(innerRadius * 0.17))}px 'Inter', sans-serif`;
-                    ctx.fillStyle = "#F8FAFC";
-                    ctx.fillText(`${(totalVal / 10000).toFixed(0)} 萬`, centerX, centerY + innerRadius * 0.48);
-
-                    // 各區塊內嵌類別與百分比（小於 6.5% 略過）
+                    // 區塊內文字（小於 6.5% 自動略過避免擁擠）
                     const nameSize = Math.max(10, Math.min(13, Math.round(ringThickness * 0.20)));
                     const pctSize = Math.max(12, Math.min(17, Math.round(ringThickness * 0.27)));
 
                     meta.data.forEach((arc, index) => {
-                        const [labelName, val] = entries[index];
-                        const pct = totalVal > 0 ? (val / totalVal) * 100 : 0;
+                        const [name, val] = sortedEntries[index];
+                        const pct = totalSum > 0 ? (val / totalSum) * 100 : 0;
                         const angleSpan = arc.endAngle - arc.startAngle;
+
                         if (pct < 6.5 || angleSpan < 0.38) return;
 
                         const midAngle = (arc.startAngle + arc.endAngle) / 2;
@@ -914,11 +1158,10 @@
                         const x = centerX + Math.cos(midAngle) * midRadius;
                         const y = centerY + Math.sin(midAngle) * midRadius;
 
-                        const bgHex = colors[index % colors.length];
-                        const labelColor = isLightColor(bgHex) ? "#1E293B" : "#FFFFFF";
-                        const displayName = labelName.length > 6 ? labelName.slice(0, 6) : labelName;
+                        const bgHex = sliceColors[index];
+                        ctx.fillStyle = isLightColor(bgHex) ? "#1E293B" : "#FFFFFF";
 
-                        ctx.fillStyle = labelColor;
+                        const displayName = name.length > 6 ? name.slice(0, 6) : name;
                         ctx.font = `700 ${nameSize}px 'Noto Sans TC', 'Inter', sans-serif`;
                         ctx.fillText(displayName, x, y - pctSize * 0.45);
 
@@ -931,14 +1174,15 @@
             };
 
             if (pieChartInstance) pieChartInstance.destroy();
+            const isMobile = window.innerWidth < 640;
             const ctx = document.getElementById("assetPieChart").getContext("2d");
             pieChartInstance = new Chart(ctx, {
                 type: "doughnut",
                 data: {
-                    labels: entries.map(([name, val]) => `${name} (${totalVal > 0 ? ((val / totalVal) * 100).toFixed(1) : "0.0"}%)`),
+                    labels: sortedEntries.map(([k, v]) => `${k} (${totalSum > 0 ? ((v / totalSum) * 100).toFixed(1) : "0.0"}%)`),
                     datasets: [{
-                        data: entries.map(([, val]) => val),
-                        backgroundColor: colors,
+                        data: sortedEntries.map(([, v]) => v),
+                        backgroundColor: sliceColors,
                         borderWidth: 0,
                         hoverOffset: 6
                     }]
@@ -965,8 +1209,8 @@
                             callbacks: {
                                 label: (c) => {
                                     const val = Number(c.raw);
-                                    const pct = totalVal > 0 ? ((val / totalVal) * 100).toFixed(1) : "0.0";
-                                    return ` $${val.toLocaleString()} (${pct}%)`;
+                                    const pct = totalSum > 0 ? ((val / totalSum) * 100).toFixed(1) : "0.0";
+                                    return ` ${fmtMoney(val)} (${pct}%)`;
                                 }
                             }
                         }
@@ -975,33 +1219,25 @@
             });
         }
 
+        // 切換長期趨勢圖視角與區間
         function setTrendMode(mode) {
             trendMode = mode;
-            const btns = {
-                stacked: document.getElementById("btnTrendStacked"),
-                owners: document.getElementById("btnTrendOwners"),
-                total: document.getElementById("btnTrendTotal")
-            };
-            Object.entries(btns).forEach(([k, el]) => {
-                el.className = k === mode
-                    ? "px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition"
-                    : "px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
+            const map = { stacked: "btnTrendStacked", owners: "btnTrendOwners", total: "btnTrendTotal" };
+            Object.entries(map).forEach(([k, id]) => {
+                document.getElementById(id).className = k === mode
+                    ? "px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
+                    : "px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer";
             });
             renderTrendChart();
         }
 
         function setTrendRange(range) {
             trendRange = range;
-            const btns = {
-                "1Y": document.getElementById("btnRange1Y"),
-                "3Y": document.getElementById("btnRange3Y"),
-                "5Y": document.getElementById("btnRange5Y"),
-                "ALL": document.getElementById("btnRangeALL")
-            };
-            Object.entries(btns).forEach(([k, el]) => {
-                el.className = k === range
-                    ? "px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition"
-                    : "px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
+            const map = { "1Y": "btnRange1Y", "3Y": "btnRange3Y", "5Y": "btnRange5Y", ALL: "btnRangeALL" };
+            Object.entries(map).forEach(([k, id]) => {
+                document.getElementById(id).className = k === range
+                    ? "px-2 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
+                    : "px-2 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer";
             });
             renderTrendChart();
         }
@@ -1011,25 +1247,23 @@
             const textColor = isDark ? "#cbd5e1" : "#475569";
             const gridColor = isDark ? "rgba(148, 163, 184, 0.1)" : "rgba(148, 163, 184, 0.2)";
 
-            const totalLen = dataset.months.length;
-            let startIdx = 0;
-            if (trendRange === "1Y") startIdx = Math.max(0, totalLen - 12);
-            else if (trendRange === "3Y") startIdx = Math.max(0, totalLen - 36);
-            else if (trendRange === "5Y") startIdx = Math.max(0, totalLen - 60);
+            const totalMonths = dataset.months.length;
+            let sliceCount = totalMonths;
+            if (trendRange === "1Y") sliceCount = Math.min(totalMonths, 13);
+            else if (trendRange === "3Y") sliceCount = Math.min(totalMonths, 36);
+            else if (trendRange === "5Y") sliceCount = Math.min(totalMonths, 60);
 
+            const startIdx = Math.max(0, totalMonths - sliceCount);
             const labels = dataset.months.slice(startIdx);
+            const indices = labels.map((_, i) => startIdx + i);
+
             let datasets = [];
             let stackedY = false;
 
             if (trendMode === "stacked") {
                 stackedY = true;
-                const cashSeries = [];
-                const investSeries = [];
-                for (let i = startIdx; i < totalLen; i++) {
-                    const t = getTotalsAtMonth(i);
-                    cashSeries.push(t.cash);
-                    investSeries.push(t.invest);
-                }
+                const cashSeries = indices.map(idx => getTotalsAtMonth(idx).cash);
+                const investSeries = indices.map(idx => getTotalsAtMonth(idx).invest);
                 datasets = [
                     {
                         label: "現金 (活錢)",
@@ -1039,61 +1273,54 @@
                         fill: true,
                         tension: 0.2,
                         borderWidth: 2,
-                        pointRadius: labels.length <= 18 ? 2.5 : 0,
+                        pointRadius: sliceCount <= 24 ? 2.5 : 0,
                         pointHoverRadius: 5
                     },
                     {
-                        label: "投資現值",
+                        label: "投資部位",
                         data: investSeries,
                         borderColor: "#F97316",
-                        backgroundColor: "rgba(249, 115, 22, 0.35)",
+                        backgroundColor: "rgba(249, 115, 22, 0.4)",
                         fill: true,
                         tension: 0.2,
                         borderWidth: 2,
-                        pointRadius: labels.length <= 18 ? 2.5 : 0,
+                        pointRadius: sliceCount <= 24 ? 2.5 : 0,
                         pointHoverRadius: 5
                     }
                 ];
             } else if (trendMode === "owners") {
-                const activeOwners = allOwners.filter(o => selectedOwners.has(o));
-                datasets = activeOwners.map((owner, idx) => {
-                    const ownerSet = new Set([owner]);
-                    const series = [];
-                    for (let i = startIdx; i < totalLen; i++) {
-                        series.push(getTotalsAtMonth(i, ownerSet).total);
-                    }
+                const targetOwners = isAllOwnersSelected()
+                    ? allOwners
+                    : allOwners.filter(o => selectedOwners.has(o));
+                datasets = targetOwners.map((owner, idx) => {
+                    const singleSet = new Set([owner]);
                     const color = OWNER_COLORS[owner] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
                     return {
                         label: owner,
-                        data: series,
+                        data: indices.map(mIdx => getTotalsAtMonth(mIdx, singleSet).total),
                         borderColor: color,
                         backgroundColor: color + "22",
                         fill: false,
                         tension: 0.2,
-                        borderWidth: 2,
-                        pointRadius: labels.length <= 18 ? 2 : 0,
+                        borderWidth: 2.2,
+                        pointRadius: sliceCount <= 24 ? 2.5 : 0,
                         pointHoverRadius: 5
                     };
                 });
             } else {
-                const totalSeries = [];
-                for (let i = startIdx; i < totalLen; i++) {
-                    totalSeries.push(getTotalsAtMonth(i).total);
-                }
+                const totalSeries = indices.map(idx => getTotalsAtMonth(idx).total);
                 datasets = [{
                     label: `${getSelectedTitle()}總資產`,
                     data: totalSeries,
                     borderColor: "#10B981",
-                    backgroundColor: "rgba(16, 185, 129, 0.18)",
+                    backgroundColor: "rgba(16, 185, 129, 0.22)",
                     fill: true,
                     tension: 0.2,
                     borderWidth: 2.5,
-                    pointRadius: labels.length <= 18 ? 2.5 : 0,
+                    pointRadius: sliceCount <= 24 ? 3 : 0,
                     pointHoverRadius: 5
                 }];
             }
-
-            document.getElementById("trendSubtitle").textContent = `${getSelectedTitle()} · ${labels[0] || ""} ~ ${labels[labels.length - 1] || ""}`;
 
             if (trendChartInstance) trendChartInstance.destroy();
             const ctx = document.getElementById("assetTrendChart").getContext("2d");
@@ -1106,7 +1333,7 @@
                     interaction: { mode: "index", intersect: false },
                     plugins: {
                         legend: {
-                            position: "bottom",
+                            position: "top",
                             labels: {
                                 color: textColor,
                                 font: { size: 11, family: "Inter, Noto Sans TC" },
@@ -1116,13 +1343,13 @@
                         },
                         tooltip: {
                             callbacks: {
-                                label: (c) => ` ${c.dataset.label}: $${Math.round(c.raw).toLocaleString()}`
+                                label: (c) => ` ${c.dataset.label}: ${fmtMoney(c.raw)}`
                             }
                         }
                     },
                     scales: {
                         x: {
-                            grid: { display: false },
+                            grid: { color: gridColor },
                             ticks: { color: textColor, font: { size: 10 }, maxTicksLimit: 10 }
                         },
                         y: {
@@ -1139,52 +1366,63 @@
             });
         }
 
+        // 各成員資產快照卡片
         function renderMemberCards() {
-            const grid = document.getElementById("memberCardsGrid");
-            document.getElementById("memberSnapshotMonth").textContent = dataset.months[selectedMonthIdx] || "";
-            const familyTotal = getTotalsAtMonth(selectedMonthIdx, new Set(allOwners)).total;
+            const monthLabel = dataset.months[selectedMonthIdx] || "";
+            document.getElementById("memberSnapshotMonth").textContent = `${monthLabel} 快照`;
 
-            grid.innerHTML = allOwners.map((owner, idx) => {
-                const cur = getTotalsAtMonth(selectedMonthIdx, new Set([owner]));
-                const invPct = cur.total > 0 ? (cur.invest / cur.total) * 100 : 0;
-                const shareOfFamily = familyTotal > 0 ? (cur.total / familyTotal) * 100 : 0;
-                const isSelectedSingle = selectedOwners.size === 1 && selectedOwners.has(owner);
-                const dotColor = OWNER_COLORS[owner] || FALLBACK_PALETTE[idx % FALLBACK_PALETTE.length];
+            const grid = document.getElementById("memberCardsGrid");
+            const familyTotal = getTotalsAtMonth(selectedMonthIdx, new Set()).total;
+
+            grid.innerHTML = allOwners.map(owner => {
+                const singleSet = new Set([owner]);
+                const stats = getTotalsAtMonth(selectedMonthIdx, singleSet);
+                const weight = familyTotal > 0 ? ((stats.total / familyTotal) * 100).toFixed(1) : "0.0";
+                const isSelected = !isAllOwnersSelected() && selectedOwners.has(owner);
+                const dotColor = OWNER_COLORS[owner] || "#10b981";
 
                 return `
-                    <button onclick="focusSingleOwner('${owner}')" class="text-left p-3 sm:p-3.5 rounded-2xl border transition cursor-pointer ${
-                        isSelectedSingle
-                            ? "bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-500 ring-1 ring-emerald-500"
-                            : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-emerald-500/50"
+                    <div onclick="quickSelectSingleOwner('${owner}')" class="p-3 rounded-2xl border transition cursor-pointer ${
+                        isSelected
+                            ? "bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-500 shadow-sm"
+                            : "bg-white dark:bg-slate-900 border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 shadow-sm"
                     }">
-                        <div class="flex items-center justify-between mb-1">
+                        <div class="flex items-center justify-between gap-1 mb-1">
                             <div class="flex items-center gap-1.5">
                                 <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${dotColor};"></span>
                                 <span class="text-xs sm:text-sm font-bold">${owner}</span>
                             </div>
-                            <span class="text-[10px] px-1.5 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono">${shareOfFamily.toFixed(1)}%</span>
+                            <span class="text-[11px] font-semibold text-slate-400">${weight}%</span>
                         </div>
-                        <div class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white truncate">${formatMoney(cur.total)}</div>
-                        <div class="mt-1.5 flex items-center justify-between text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
-                            <span>活錢 ${(cur.cash / 10000).toFixed(1)}萬</span>
-                            <span class="text-orange-500 dark:text-orange-400 font-semibold">投資 ${invPct.toFixed(0)}%</span>
+                        <div class="text-sm sm:text-base font-bold font-mono text-slate-900 dark:text-white truncate">${fmtMoney(stats.total)}</div>
+                        <div class="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex justify-between text-[10px] sm:text-[11px]">
+                            <span class="text-cyan-600 dark:text-cyan-400 truncate">現 ${(stats.cash / 10000).toFixed(1)}萬</span>
+                            <span class="text-orange-500 dark:text-orange-400 truncate">投 ${(stats.invest / 10000).toFixed(1)}萬</span>
                         </div>
-                    </button>
+                    </div>
                 `;
             }).join("");
         }
 
+        function quickSelectSingleOwner(owner) {
+            if (selectedOwners.size === 1 && selectedOwners.has(owner)) {
+                selectedOwners.clear(); // 再點一次切回全家
+            } else {
+                selectedOwners.clear();
+                selectedOwners.add(owner);
+            }
+            renderOwnerBar();
+            renderAll();
+        }
+
+        // 帳戶明細表格
         function setTableCatFilter(cat) {
             tableCatFilter = cat;
-            const btns = {
-                ALL: document.getElementById("btnCatAll"),
-                "現金": document.getElementById("btnCatCash"),
-                "投資": document.getElementById("btnCatInvest")
-            };
-            Object.entries(btns).forEach(([k, el]) => {
-                el.className = k === cat
-                    ? "px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition"
-                    : "px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition";
+            const map = { ALL: "btnCatAll", "現金": "btnCatCash", "投資": "btnCatInvest" };
+            Object.entries(map).forEach(([k, id]) => {
+                document.getElementById(id).className = k === cat
+                    ? "px-2.5 py-1 rounded-md font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
+                    : "px-2.5 py-1 rounded-md font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer";
             });
             renderTable();
         }
@@ -1202,36 +1440,39 @@
         function renderTable() {
             const tbody = document.getElementById("accountsTableBody");
             const hideZero = document.getElementById("hideZeroCheckbox").checked;
-            const curTotal = getTotalsAtMonth(selectedMonthIdx).total;
+            const accounts = getActiveAccounts();
+            const groupTotal = getTotalsAtMonth(selectedMonthIdx).total;
 
-            let rows = dataset.accounts
-                .filter(a => selectedOwners.has(a.owner))
-                .filter(a => tableCatFilter === "ALL" || a.category === tableCatFilter)
-                .map(a => {
-                    const val = Number(a.values[selectedMonthIdx]) || 0;
-                    const prevM = selectedMonthIdx > 0 ? (Number(a.values[selectedMonthIdx - 1]) || 0) : null;
-                    const prevY = selectedMonthIdx >= 12 ? (Number(a.values[selectedMonthIdx - 12]) || 0) : null;
-                    return {
-                        name: a.name,
-                        owner: a.owner,
-                        category: a.category,
-                        value: val,
-                        weight: curTotal > 0 ? (val / curTotal) * 100 : 0,
-                        prevM,
-                        prevY,
-                        momDiff: prevM !== null ? val - prevM : -999999999,
-                        yoyDiff: prevY !== null ? val - prevY : -999999999
-                    };
-                });
+            let rows = accounts.map(acc => {
+                const value = Number(acc.values[selectedMonthIdx]) || 0;
+                const prevVal = selectedMonthIdx > 0 ? (Number(acc.values[selectedMonthIdx - 1]) || 0) : null;
+                const yoyVal = selectedMonthIdx >= 12 ? (Number(acc.values[selectedMonthIdx - 12]) || 0) : null;
 
-            if (hideZero) {
-                rows = rows.filter(r => r.value > 0);
-            }
+                return {
+                    name: acc.name,
+                    owner: acc.owner,
+                    category: acc.category || "現金",
+                    value,
+                    weight: groupTotal > 0 ? (value / groupTotal) * 100 : 0,
+                    momDiff: prevVal !== null ? value - prevVal : null,
+                    prevVal,
+                    yoyDiff: yoyVal !== null ? value - yoyVal : null,
+                    yoyVal
+                };
+            }).filter(r => {
+                if (hideZero && r.value === 0) return false;
+                if (tableCatFilter !== "ALL" && r.category !== tableCatFilter) return false;
+                return true;
+            });
 
-            rows.sort((a, b) => tableSortAsc ? a[tableSortField] - b[tableSortField] : b[tableSortField] - a[tableSortField]);
+            rows.sort((a, b) => {
+                const vA = a[tableSortField] ?? -999999999;
+                const vB = b[tableSortField] ?? -999999999;
+                return tableSortAsc ? vA - vB : vB - vA;
+            });
 
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">沒有符合條件的帳戶資料</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-400">沒有符合目前篩選條件的帳戶</td></tr>`;
                 return;
             }
 
@@ -1240,172 +1481,158 @@
                     ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-orange-500/15 text-orange-600 dark:text-orange-400">投資</span>`
                     : `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-cyan-500/15 text-cyan-600 dark:text-cyan-400">現金</span>`;
 
-                const dotColor = OWNER_COLORS[r.owner] || "#10b981";
-                const mom = formatDelta(r.prevM !== null ? r.value - r.prevM : 0, r.prevM);
-                const yoy = formatDelta(r.prevY !== null ? r.value - r.prevY : 0, r.prevY);
-
                 return `
                     <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
                         <td class="py-3 px-4 font-bold text-slate-900 dark:text-white whitespace-nowrap">${r.name}</td>
                         <td class="py-3 px-3 whitespace-nowrap">
-                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-300">
-                                <span class="w-2 h-2 rounded-full" style="background-color: ${dotColor};"></span>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium">
+                                <span class="w-2 h-2 rounded-full" style="background-color: ${OWNER_COLORS[r.owner] || "#10b981"};"></span>
                                 ${r.owner}
                             </span>
                         </td>
                         <td class="py-3 px-3 whitespace-nowrap">${catBadge}</td>
-                        <td class="py-3 px-3 text-right font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">${formatMoney(r.value)}</td>
+                        <td class="py-3 px-3 text-right font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">${fmtMoney(r.value)}</td>
                         <td class="py-3 px-3 text-right font-mono text-emerald-600 dark:text-emerald-400 font-semibold whitespace-nowrap">${r.weight.toFixed(1)}%</td>
-                        <td class="py-3 px-3 text-right font-mono text-xs whitespace-nowrap ${mom.cls}">${mom.text}</td>
-                        <td class="py-3 px-4 text-right font-mono text-xs whitespace-nowrap ${yoy.cls}">${yoy.text}</td>
+                        <td class="py-3 px-3 text-right font-mono text-xs whitespace-nowrap">${formatDeltaHtml(r.momDiff, r.prevVal)}</td>
+                        <td class="py-3 px-4 text-right font-mono text-xs whitespace-nowrap">${formatDeltaHtml(r.yoyDiff, r.yoyVal)}</td>
                     </tr>
                 `;
             }).join("");
         }
 
         // ==========================================
-        // 5. Google Sheet 解析引擎（支援 GAS JSON 與直接貼上 TSV）
+        // 5. Google Sheet 解析器 & GAS 雲端同步引擎
         // ==========================================
+        function openSyncModal() {
+            document.getElementById("syncModal").classList.remove("hidden");
+            document.getElementById("syncModal").classList.add("flex");
+            document.getElementById("gasUrlInput").value = localStorage.getItem("family_assets_gas_url") || "";
+        }
+
+        function closeSyncModal() {
+            document.getElementById("syncModal").classList.add("hidden");
+            document.getElementById("syncModal").classList.remove("flex");
+        }
+
         function parseNumber(val) {
             if (val === undefined || val === null) return 0;
             const cleaned = String(val).replace(/[$,%\s,]/g, "").trim();
-            if (!cleaned || cleaned === "-" || cleaned === "#N/A" || cleaned === "#ERROR!" || cleaned === "#DIV/0!") return 0;
+            if (!cleaned || cleaned === "-" || cleaned === "#N/A" || cleaned === "#ERROR!") return 0;
             const num = parseFloat(cleaned);
             return isNaN(num) ? 0 : Math.round(num);
         }
 
-        const MONTH_MAP = {
-            "一月": "01", "二月": "02", "三月": "03", "四月": "04",
-            "五月": "05", "六月": "06", "七月": "07", "八月": "08",
-            "九月": "09", "十月": "10", "十一月": "11", "十二月": "12"
-        };
+        function parseMonthNumber(str) {
+            const map = {
+                "一月": "01", "二月": "02", "三月": "03", "四月": "04",
+                "五月": "05", "六月": "06", "七月": "07", "八月": "08",
+                "九月": "09", "十月": "10", "十一月": "11", "十二月": "12"
+            };
+            const clean = String(str || "").trim();
+            if (map[clean]) return map[clean];
+            const numMatch = clean.match(/^(\d{1,2})月?$/);
+            if (numMatch) {
+                const m = parseInt(numMatch[1], 10);
+                if (m >= 1 && m <= 12) return String(m).padStart(2, "0");
+            }
+            return null;
+        }
 
+        // 解析 Google Sheet 二維陣列（支援完整 14 年 B1:FP31）
         function parseFamilySheetRows(rows) {
             if (!Array.isArray(rows) || rows.length < 3) return null;
 
-            // 尋找包含「帳戶owner」或「類別」的月份標題列
-            let monthRowIdx = -1;
-            let ownerCol = -1;
-            let catCol = -1;
+            // 尋找包含「帳戶owner」與「類別」的標題列
+            let headerRowIdx = -1;
+            let ownerCol = 2;
+            let catCol = 3;
 
             for (let r = 0; r < Math.min(rows.length, 6); r++) {
-                const row = (rows[r] || []).map(c => String(c || "").trim());
-                const oIdx = row.findIndex(c => c.toLowerCase().includes("owner") || c.includes("主人"));
-                const cIdx = row.findIndex(c => c === "類別");
+                const cols = (rows[r] || []).map(c => String(c || "").trim());
+                const oIdx = cols.findIndex(c => c.includes("owner") || c.includes("主人"));
+                const cIdx = cols.findIndex(c => c === "類別");
                 if (oIdx !== -1 && cIdx !== -1) {
-                    monthRowIdx = r;
+                    headerRowIdx = r;
                     ownerCol = oIdx;
                     catCol = cIdx;
                     break;
                 }
             }
+            if (headerRowIdx === -1) return null;
 
-            if (monthRowIdx === -1) return null;
-
-            const nameCol = ownerCol - 1;
+            const yearRow = headerRowIdx > 0 ? (rows[headerRowIdx - 1] || []) : [];
+            const monthHeaderRow = rows[headerRowIdx] || [];
             const firstMonthCol = catCol + 1;
-            const yearRow = monthRowIdx > 0 ? (rows[monthRowIdx - 1] || []) : [];
-            const monthRow = rows[monthRowIdx] || [];
 
-            // 解析每一個月份欄位（自動追蹤民國年/西元年，避開年份列的年度增減數字）
-            const months = [];
-            const validColIndices = [];
-            let currentYear = null;
+            // 先掃描年份列，取得所有年份標記位置
+            const yearMarkers = [];
+            for (let c = firstMonthCol; c < monthHeaderRow.length; c++) {
+                const yText = String(yearRow[c] || "").trim();
+                const yMatch = yText.match(/^(\d{2,3})\s*年?$/);
+                if (yMatch) {
+                    yearMarkers.push({ col: c, year: parseInt(yMatch[1], 10) });
+                }
+            }
 
-            for (let c = firstMonthCol; c < monthRow.length; c++) {
-                const rawMonth = String(monthRow[c] || "").trim();
-                const rawYear = String(yearRow[c] || "").trim();
+            // 建立月份標籤對照表
+            const monthCols = [];
+            let currentYear = yearMarkers.length > 0
+                ? (yearMarkers[0].col > firstMonthCol ? yearMarkers[0].year - 1 : yearMarkers[0].year)
+                : 101;
+            let markerPtr = 0;
 
-                // 判斷是否為有效年份標記（例如 "101", "102 年", "115年", "2026"）
-                if (rawYear && !rawYear.includes(",")) {
-                    const yMatch = rawYear.match(/^(1\d{2}|20\d{2})\s*年?$/);
-                    if (yMatch) {
-                        currentYear = parseInt(yMatch[1], 10);
-                    }
+            for (let c = firstMonthCol; c < monthHeaderRow.length; c++) {
+                while (markerPtr < yearMarkers.length && yearMarkers[markerPtr].col <= c) {
+                    currentYear = yearMarkers[markerPtr].year;
+                    markerPtr++;
                 }
 
-                if (!rawMonth) continue;
+                const mStr = parseMonthNumber(monthHeaderRow[c]);
+                if (!mStr) continue;
 
-                const mm = MONTH_MAP[rawMonth] || rawMonth.replace("月", "").padStart(2, "0");
-                // 若遇到「一月」且年份列沒重新寫年份，自動進位一年
-                if (rawMonth === "一月" && currentYear !== null && !/^(1\d{2}|20\d{2})\s*年?$/.test(rawYear)) {
+                // 若遇到一月且上方沒寫年份標記，自動年份 +1
+                if (mStr === "01" && monthCols.length > 0 && !String(yearRow[c] || "").trim()) {
                     currentYear += 1;
                 }
 
-                const label = currentYear ? `${currentYear}/${mm}` : rawMonth;
-                months.push(label);
-                validColIndices.push(c);
+                monthCols.push({
+                    col: c,
+                    label: `${currentYear}/${mStr}`
+                });
             }
 
-            if (months.length === 0) return null;
+            if (monthCols.length === 0) return null;
 
-            // 解析各帳戶列（直到遇到「資產現值」等下方彙總列為止）
+            // 讀取各帳戶列
+            const summaryNames = new Set(["資產現值", "本月存入", "現金", "投資", "投資佔比(%)", "總計", "合計"]);
             const accounts = [];
-            const nameCounter = {};
 
-            for (let r = monthRowIdx + 1; r < rows.length; r++) {
+            for (let r = headerRowIdx + 1; r < rows.length; r++) {
                 const cols = rows[r] || [];
-                const accName = String(cols[nameCol] || "").trim();
+                const accName = String(cols[ownerCol - 1] || "").trim();
                 const owner = String(cols[ownerCol] || "").trim();
                 let category = String(cols[catCol] || "").trim();
 
-                // 遇到下方彙總列就停止
-                if (["資產現值", "本月存入", "現金", "投資", "投資佔比(%)"].includes(accName)) {
-                    break;
-                }
-                if (!accName || !owner) continue;
+                if (!accName || summaryNames.has(accName)) continue;
+                // 僅納入有指定帳戶主人（D 欄）的帳戶
+                if (!owner) continue;
+                if (!category) category = "現金";
 
-                // 第 3、14 列等類別空白的銀行帳戶預設歸類為「現金」
-                if (category !== "投資") {
-                    category = "現金";
-                }
-
-                // 若有同名帳戶（例如兩個「股票出借」分屬芯與文），自動加上主人區分
-                const baseKey = accName;
-                nameCounter[baseKey] = (nameCounter[baseKey] || 0) + 1;
-
-                const values = validColIndices.map(cIdx => parseNumber(cols[cIdx]));
-                accounts.push({ name: accName, owner, category, values });
+                const values = monthCols.map(mc => parseNumber(cols[mc.col]));
+                accounts.push({
+                    name: accName,
+                    owner,
+                    category,
+                    values
+                });
             }
 
-            // 針對同名帳戶補上 (主人) 後綴
-            accounts.forEach(acc => {
-                if (nameCounter[acc.name] > 1 && !acc.name.includes(acc.owner)) {
-                    acc.name = `${acc.name}(${acc.owner})`;
-                }
-            });
-
-            // 濾除最右側尚未填入任何數值的空白未來月份
-            let lastNonEmptyIdx = months.length - 1;
-            while (lastNonEmptyIdx > 0) {
-                const colSum = accounts.reduce((s, a) => s + (a.values[lastNonEmptyIdx] || 0), 0);
-                if (colSum > 0) break;
-                lastNonEmptyIdx--;
-            }
+            if (accounts.length === 0) return null;
 
             return {
-                months: months.slice(0, lastNonEmptyIdx + 1),
-                accounts: accounts.map(a => ({
-                    ...a,
-                    values: a.values.slice(0, lastNonEmptyIdx + 1)
-                }))
+                months: monthCols.map(m => m.label),
+                accounts
             };
-        }
-
-        // ==========================================
-        // 6. 同步 Modal 與雲端同步控制
-        // ==========================================
-        function openSyncModal() {
-            const modal = document.getElementById("syncModal");
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-            document.getElementById("gasUrlInput").value = localStorage.getItem("family_assets_gas_url") || "";
-        }
-
-        function closeSyncModal() {
-            const modal = document.getElementById("syncModal");
-            modal.classList.add("hidden");
-            modal.classList.remove("flex");
         }
 
         function importFromTSV() {
@@ -1417,19 +1644,19 @@
             const rows = rawText.split(/\r?\n/).map(line => line.split("\t"));
             const parsed = parseFamilySheetRows(rows);
 
-            if (!parsed || parsed.accounts.length === 0) {
-                showToast("無法解析資料，請確認包含「帳戶owner / 類別 / 月份」標題列", false);
+            if (!parsed) {
+                showToast("無法解析資料，請確認複製範圍包含年份列、帳戶owner與類別", false);
                 return;
             }
 
-            localStorage.setItem("family_assets_data", JSON.stringify(parsed));
+            localStorage.setItem("family_assets_dataset", JSON.stringify(parsed));
             const nowStr = new Date().toLocaleString("zh-TW");
             localStorage.setItem("family_assets_last_sync", nowStr);
-            document.getElementById("lastSyncLabel").textContent = `資料狀態：手動同步於 ${nowStr}`;
+            document.getElementById("lastSyncLabel").textContent = `資料狀態：手動同步於 ${nowStr}（共 ${parsed.months.length} 個月）`;
 
-            loadDataset(parsed);
+            loadDataset(parsed, false);
             closeSyncModal();
-            showToast(`成功匯入 ${parsed.accounts.length} 個帳戶、共 ${parsed.months.length} 個月資料！`);
+            showToast(`成功匯入 ${parsed.accounts.length} 個帳戶、共 ${parsed.months.length} 個月歷史資料！`);
         }
 
         async function saveAndFetchGas() {
@@ -1454,7 +1681,7 @@
             isCloudSyncing = true;
 
             if (!isAuto) {
-                showToast("正在從 Google Sheet 雲端同步家庭資產...");
+                showToast("正在從 Google Sheet 同步最新家庭資產...");
             } else {
                 document.getElementById("lastSyncLabel").textContent = "資料狀態：背景同步 Google Sheet 中...";
             }
@@ -1463,23 +1690,26 @@
                 const res = await fetch(url);
                 const rows = await res.json();
                 const parsed = parseFamilySheetRows(rows);
-                if (parsed && parsed.accounts.length > 0) {
-                    localStorage.setItem("family_assets_data", JSON.stringify(parsed));
+
+                if (parsed && parsed.months.length > 0) {
+                    localStorage.setItem("family_assets_dataset", JSON.stringify(parsed));
                     const nowStr = new Date().toLocaleString("zh-TW");
                     localStorage.setItem("family_assets_last_sync", nowStr);
-                    document.getElementById("lastSyncLabel").textContent = `資料狀態：雲端同步於 ${nowStr}`;
-                    loadDataset(parsed);
+                    const latestM = parsed.months[parsed.months.length - 1];
+                    document.getElementById("lastSyncLabel").textContent = `資料狀態：雲端同步於 ${nowStr}（最新：${latestM}）`;
+
+                    loadDataset(parsed, false);
                     showToast(isAuto
-                        ? `已自動同步最新資產（截至 ${parsed.months[parsed.months.length - 1]}）`
-                        : `雲端同步成功！載入 ${parsed.months.length} 個月資料`
+                        ? `已自動同步最新家庭資產（${latestM}）`
+                        : `雲端同步成功！已載入 ${parsed.months.length} 個月（最新：${latestM}）`
                     );
                 } else if (!isAuto) {
-                    showToast("雲端回傳資料無法解析，請確認 GAS 分頁名稱是否正確", false);
+                    showToast("雲端回傳資料無法解析，請檢查 GAS 分頁範圍", false);
                 }
             } catch (err) {
                 console.error(err);
                 if (!isAuto) {
-                    showToast("雲端同步失敗，請確認 Apps Script 權限是否設為「任何人」", false);
+                    showToast("雲端同步失敗，請確認 Apps Script 權限設為「任何人」", false);
                 }
             } finally {
                 isCloudSyncing = false;
@@ -1498,10 +1728,10 @@
         }
 
         function resetToDefaultData() {
-            localStorage.removeItem("family_assets_data");
+            localStorage.removeItem("family_assets_dataset");
             localStorage.removeItem("family_assets_last_sync");
             document.getElementById("lastSyncLabel").textContent = "資料狀態：已載入內建資產資料";
-            loadDataset(JSON.parse(JSON.stringify(DEFAULT_DATASET)));
+            loadDataset(JSON.parse(JSON.stringify(DEFAULT_DATASET)), false);
             closeSyncModal();
             showToast("已還原為內建初始資料");
         }
@@ -1510,40 +1740,41 @@
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dataset, null, 2));
             const dlAnchor = document.createElement("a");
             dlAnchor.setAttribute("href", dataStr);
-            dlAnchor.setAttribute("download", `family_assets_backup_${new Date().toISOString().slice(0, 10)}.json`);
+            dlAnchor.setAttribute("download", `family_assets_${new Date().toISOString().slice(0, 10)}.json`);
             document.body.appendChild(dlAnchor);
             dlAnchor.click();
             dlAnchor.remove();
         }
 
         // ==========================================
-        // 7. 啟動初始化
+        // 6. 啟動初始化
         // ==========================================
         window.onload = function () {
-            const savedData = localStorage.getItem("family_assets_data");
-            const savedSyncTime = localStorage.getItem("family_assets_last_sync");
-            const savedGasUrl = localStorage.getItem("family_assets_gas_url");
+            const savedData = localStorage.getItem("family_assets_dataset");
+            const savedSync = localStorage.getItem("family_assets_last_sync");
+            const savedUrl = localStorage.getItem("family_assets_gas_url");
 
-            let initial = DEFAULT_DATASET;
             if (savedData) {
                 try {
                     const parsed = JSON.parse(savedData);
-                    if (parsed && Array.isArray(parsed.months) && Array.isArray(parsed.accounts)) {
-                        initial = parsed;
-                        if (savedSyncTime) {
-                            document.getElementById("lastSyncLabel").textContent = `資料狀態：已同步於 ${savedSyncTime}`;
+                    if (parsed && Array.isArray(parsed.months) && parsed.months.length > 0) {
+                        loadDataset(parsed, false);
+                        if (savedSync) {
+                            const latestM = parsed.months[parsed.months.length - 1];
+                            document.getElementById("lastSyncLabel").textContent = `資料狀態：已同步於 ${savedSync}（最新：${latestM}）`;
                         }
+                    } else {
+                        loadDataset(JSON.parse(JSON.stringify(DEFAULT_DATASET)), false);
                     }
                 } catch {
-                    initial = DEFAULT_DATASET;
+                    loadDataset(JSON.parse(JSON.stringify(DEFAULT_DATASET)), false);
                 }
+            } else {
+                loadDataset(JSON.parse(JSON.stringify(DEFAULT_DATASET)), false);
             }
 
-            loadDataset(JSON.parse(JSON.stringify(initial)));
-
-            if (savedGasUrl) {
+            if (savedUrl) {
                 document.getElementById("quickSyncBtn").classList.remove("hidden");
-                // 自動在背景同步一次最新 Google Sheet 數據
                 quickCloudSync(true);
             }
         };

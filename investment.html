@@ -157,11 +157,24 @@
                     </div>
                 </div>
 
-                <!-- 跳轉至持股總覽 (Investment Summary) 按鈕 -->
-                <button @click="openSummaryView" class="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/25 transition shrink-0 cursor-pointer" title="查看資產與持股明細">
-                    <ion-icon name="pie-chart-outline" class="text-lg sm:text-xl"></ion-icon>
-                    <span>持股總覽</span>
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- 隱藏/顯示金額切換（眼睛圖示） -->
+                    <button @click="toggleMoneyVisibility" class="p-2 sm:p-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 transition cursor-pointer" :class="isMoneyHidden ? 'ring-2 ring-amber-500/50 text-amber-400' : ''" title="隱藏/顯示金額數字">
+                        <svg v-if="!isMoneyHidden" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <svg v-else class="w-5 h-5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                        </svg>
+                    </button>
+
+                    <!-- 跳轉至持股總覽 (Investment Summary) 按鈕 -->
+                    <button @click="openSummaryView" class="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-emerald-600/25 transition shrink-0 cursor-pointer" title="查看資產與持股明細">
+                        <ion-icon name="pie-chart-outline" class="text-lg sm:text-xl"></ion-icon>
+                        <span>持股總覽</span>
+                    </button>
+                </div>
             </header>
 
             <!-- Summary Metrics -->
@@ -259,7 +272,7 @@
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-300">{{ record.date }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-300">{{ formatNumber(record.marketValue) }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-right" :class="record.profitLoss >= 0 ? 'text-green-400' : 'text-red-400'">{{ formatNumber(record.profitLoss) }}</td>
-                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-300">{{ record.buySell !== 0 ? record.buySell : '-' }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-right text-gray-300">{{ record.buySell !== 0 ? (isMoneyHidden ? '****' : record.buySell) : '-' }}</td>
                                     <td class="px-6 py-4 whitespace-nowrap text-sm text-center">
                                         <button @click="requestDeleteRecord(record.id)" class="text-red-400 hover:text-red-300 text-sm px-2 py-1 rounded">刪除</button>
                                     </td>
@@ -327,6 +340,17 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
                         </svg>
                         <span>同步資料</span>
+                    </button>
+
+                    <!-- 隱藏/顯示金額切換（眼睛圖示） -->
+                    <button onclick="toggleMoneyVisibility()" id="summaryMoneyToggleBtn" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition cursor-pointer" title="隱藏/顯示金額數字">
+                        <svg id="summaryEyeOpenIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <svg id="summaryEyeClosedIcon" class="w-5 h-5 hidden text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                        </svg>
                     </button>
 
                     <!-- 深淺色模式切換 -->
@@ -437,6 +461,23 @@
                 </div>
             </section>
 
+            <!-- 2.5 歷年股利與股票市值組合圖 (讀取「存股計算」O4:U100) -->
+            <section class="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 sm:mb-4">
+                    <div>
+                        <h2 class="text-sm font-bold">歷年股利與股票市值成長趨勢</h2>
+                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" id="divHistorySubtitle">資料來源：「存股計算」O4:U100（堆疊柱狀：現金／股票股利；折線：股利Total／股票市值）</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold" id="latestYearDivBadge">最新年度股利 --</span>
+                        <span class="text-[11px] px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold" id="accumDivBadge">歷年累計股利 --</span>
+                    </div>
+                </div>
+                <div class="relative w-full h-[300px] sm:h-[360px]">
+                    <canvas id="dividendHistoryChart"></canvas>
+                </div>
+            </section>
+
             <!-- 3. 篩選控制列與明細表格 -->
             <section class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
                 <!-- 控制工具列 -->
@@ -521,9 +562,9 @@
                     <div class="space-y-2.5">
                         <div class="flex items-center justify-between">
                             <label class="text-sm font-bold text-emerald-600 dark:text-emerald-400">方式一：從 Google Sheet 複製貼上（最快速、免設定）</label>
-                            <span class="text-[11px] text-slate-400">支援 A4:Z105 整塊貼上</span>
+                            <span class="text-[11px] text-slate-400">支援 A4:Z105 或 存股計算 O4:U100</span>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">在你的 Google Sheet 選取 <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">A4:Z105</code>（建議包含標題列）按 <kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">Ctrl+C</kbd>，貼到下方並點擊「解析並更新」。</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">在你的 Google Sheet 選取 <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">A4:Z105</code>（或「存股計算」的 <code class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800">O4:U100</code>）複製後貼到下方並點擊「解析並更新」。</p>
                         <textarea id="pasteTsvArea" rows="5" placeholder="在此貼上從 Google Sheet 複製的儲存格內容..." class="w-full p-3 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-emerald-500"></textarea>
                         <div class="flex justify-end">
                             <button onclick="importFromTSV()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">
@@ -539,7 +580,7 @@
                         <div class="flex items-center justify-between">
                             <label class="text-sm font-bold text-blue-600 dark:text-blue-400">方式二：綁定 Google Apps Script 網址（真正全自動一鍵同步）</label>
                         </div>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">將部署好的 Apps Script 網頁應用程式網址貼在這裡（之後按右上角「一鍵雲端同步」即可自動抓最新資料）：</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">將部署好的 Apps Script 網頁應用程式網址貼在這裡（之後按右上角「一鍵雲端同步」即可同時抓取「存股標的」與「存股計算」）：</p>
                         <div class="flex gap-2">
                             <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/..../exec" class="flex-1 px-3 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:ring-2 focus:ring-blue-500" />
                             <button onclick="saveAndFetchGas()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 hover:bg-blue-500 text-white whitespace-nowrap transition">
@@ -551,10 +592,15 @@
                             <summary class="cursor-pointer font-medium text-slate-600 dark:text-slate-300">查看 Google Apps Script 部署程式碼（點此展開與複製）</summary>
                             <div class="mt-2 relative">
                                 <pre id="gasCodeBlock" class="p-3 rounded-lg bg-slate-900 text-slate-200 overflow-x-auto text-[11px] leading-relaxed">function doGet() {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("存股標的");
-  var values = sheet.getRange("A4:Z105").getDisplayValues();
-  return ContentService.createTextOutput(JSON.stringify(values))
-    .setMimeType(ContentService.MimeType.JSON);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheetHoldings = ss.getSheetByName("存股標的");
+  var sheetCalc = ss.getSheetByName("存股計算");
+  var holdingsValues = sheetHoldings ? sheetHoldings.getRange("A4:Z105").getDisplayValues() : [];
+  var calcValues = sheetCalc ? sheetCalc.getRange("O4:U100").getDisplayValues() : [];
+  return ContentService.createTextOutput(JSON.stringify({
+    holdings: holdingsValues,
+    dividendHistory: calcValues
+  })).setMimeType(ContentService.MimeType.JSON);
 }</pre>
                                 <button onclick="copyGasCode()" class="mt-2 px-3 py-1.5 rounded-lg bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium">
                                     複製程式碼
@@ -649,18 +695,71 @@
             { code: "6294", name: "智基", category: "其他", price: 22.8, pe: 8.54, eps: 2.67, cashDiv: 3, stockDiv: 0, status: "便宜價", fair: 60, cheap: 42, shares: 0, high: 27.50 }
         ];
 
+        // 內建歷年股利與市值範例資料（同步「存股計算」O4:U100 後會自動覆蓋為真實數據）
+        const DEFAULT_DIVIDEND_HISTORY = [
+            { year: "2017", cashDiv: 42000, stockDiv: 8000, totalDiv: 50000, marketValue: 1850000 },
+            { year: "2018", cashDiv: 68000, stockDiv: 12000, totalDiv: 80000, marketValue: 2450000 },
+            { year: "2019", cashDiv: 95000, stockDiv: 15000, totalDiv: 110000, marketValue: 3320000 },
+            { year: "2020", cashDiv: 132000, stockDiv: 18000, totalDiv: 150000, marketValue: 4580000 },
+            { year: "2021", cashDiv: 188000, stockDiv: 22000, totalDiv: 210000, marketValue: 6120000 },
+            { year: "2022", cashDiv: 245000, stockDiv: 25000, totalDiv: 270000, marketValue: 6890000 },
+            { year: "2023", cashDiv: 312000, stockDiv: 28000, totalDiv: 340000, marketValue: 8650000 },
+            { year: "2024", cashDiv: 398000, stockDiv: 24000, totalDiv: 422000, marketValue: 10520000 },
+            { year: "2025", cashDiv: 445000, stockDiv: 18000, totalDiv: 463000, marketValue: 11890000 },
+            { year: "2026", cashDiv: 481961, stockDiv: 15180, totalDiv: 497141, marketValue: 12944199 }
+        ];
+
         // 持股總覽全域狀態
         let summaryInitialized = false;
         let rawStocks = [];
         let computedStocks = [];
+        let dividendHistory = [];
+        let isUsingSampleDivHistory = true;
         let filterMode = "holdings"; // 'holdings' | 'all'
         let selectedCategory = "ALL";
         let sortField = "marketValue";
         let sortAsc = false;
         let categoryChartInstance = null;
         let topHoldingsChartInstance = null;
+        let dividendHistoryChartInstance = null;
         let toastTimer = null;
         let isCloudSyncing = false;
+        let isMoneyHidden = localStorage.getItem("investment_hide_money") === "true";
+
+        function fmtMoney(num) {
+            if (isMoneyHidden) return "****";
+            return `$${Math.round(Number(num) || 0).toLocaleString()}`;
+        }
+
+        function updateSummaryMoneyIcon() {
+            const openIcon = document.getElementById("summaryEyeOpenIcon");
+            const closedIcon = document.getElementById("summaryEyeClosedIcon");
+            const btn = document.getElementById("summaryMoneyToggleBtn");
+            if (!openIcon || !closedIcon || !btn) return;
+
+            if (isMoneyHidden) {
+                openIcon.classList.add("hidden");
+                closedIcon.classList.remove("hidden");
+                btn.classList.add("ring-2", "ring-amber-500/40");
+            } else {
+                openIcon.classList.remove("hidden");
+                closedIcon.classList.add("hidden");
+                btn.classList.remove("ring-2", "ring-amber-500/40");
+            }
+        }
+
+        function toggleMoneyVisibility() {
+            isMoneyHidden = !isMoneyHidden;
+            localStorage.setItem("investment_hide_money", String(isMoneyHidden));
+            updateSummaryMoneyIcon();
+            if (window.__syncVueMoneyHidden) {
+                window.__syncVueMoneyHidden(isMoneyHidden);
+            }
+            if (summaryInitialized) {
+                recalculateAll();
+            }
+            showToast(isMoneyHidden ? "已隱藏金額數字" : "已顯示金額數字");
+        }
 
         // 切換「每日投資紀錄」與「持股總覽」視圖
         function switchView(viewName) {
@@ -671,6 +770,7 @@
                 appEl.classList.add("hidden");
                 summaryEl.classList.remove("hidden");
                 window.scrollTo(0, 0);
+                updateSummaryMoneyIcon();
 
                 if (!summaryInitialized) {
                     initSummaryData();
@@ -699,6 +799,7 @@
         // 初始化持股總覽資料（優先讀取本機快取，否則載入內建初始資料）
         function initSummaryData() {
             const savedData = localStorage.getItem("portfolio_stocks_data");
+            const savedDivHistory = localStorage.getItem("portfolio_dividend_history");
             const savedSyncTime = localStorage.getItem("portfolio_last_sync");
             const savedGasUrl = localStorage.getItem("portfolio_gas_url");
 
@@ -713,6 +814,25 @@
                 }
             } else {
                 rawStocks = JSON.parse(JSON.stringify(DEFAULT_RAW_STOCKS));
+            }
+
+            if (savedDivHistory) {
+                try {
+                    const parsedDiv = JSON.parse(savedDivHistory);
+                    if (Array.isArray(parsedDiv) && parsedDiv.length > 0) {
+                        dividendHistory = parsedDiv;
+                        isUsingSampleDivHistory = false;
+                    } else {
+                        dividendHistory = JSON.parse(JSON.stringify(DEFAULT_DIVIDEND_HISTORY));
+                        isUsingSampleDivHistory = true;
+                    }
+                } catch {
+                    dividendHistory = JSON.parse(JSON.stringify(DEFAULT_DIVIDEND_HISTORY));
+                    isUsingSampleDivHistory = true;
+                }
+            } else {
+                dividendHistory = JSON.parse(JSON.stringify(DEFAULT_DIVIDEND_HISTORY));
+                isUsingSampleDivHistory = true;
             }
 
             if (savedGasUrl) {
@@ -737,19 +857,34 @@
 
             try {
                 const res = await fetch(url);
-                const rows = await res.json();
-                const parsed = parseSheetRows(rows);
-                if (parsed.length > 0) {
-                    rawStocks = parsed;
-                    localStorage.setItem("portfolio_stocks_data", JSON.stringify(rawStocks));
+                const payload = await res.json();
+
+                // 相容新版 { holdings, dividendHistory } 與舊版純陣列回傳格式
+                const holdingRows = Array.isArray(payload) ? payload : (payload?.holdings || []);
+                const divRows = Array.isArray(payload) ? [] : (payload?.dividendHistory || []);
+
+                const parsed = parseSheetRows(holdingRows);
+                const parsedDiv = parseDividendHistoryRows(divRows);
+
+                if (parsed.length > 0 || parsedDiv.length > 0) {
+                    if (parsed.length > 0) {
+                        rawStocks = parsed;
+                        localStorage.setItem("portfolio_stocks_data", JSON.stringify(rawStocks));
+                    }
+                    if (parsedDiv.length > 0) {
+                        dividendHistory = parsedDiv;
+                        isUsingSampleDivHistory = false;
+                        localStorage.setItem("portfolio_dividend_history", JSON.stringify(dividendHistory));
+                    }
+
                     const nowStr = new Date().toLocaleString("zh-TW");
                     localStorage.setItem("portfolio_last_sync", nowStr);
                     document.getElementById("lastSyncLabel").textContent = `資料狀態：雲端同步於 ${nowStr}`;
                     recalculateAll();
-                    const holdingCount = parsed.filter(s => s.shares > 0).length;
+                    const holdingCount = rawStocks.filter(s => s.shares > 0).length;
                     showToast(isAuto
-                        ? `已自動同步最新資料（目前持股 ${holdingCount} 檔）`
-                        : `雲端同步成功！更新 ${parsed.length} 筆（目前持股 ${holdingCount} 檔）`
+                        ? `已自動同步最新資料（持股 ${holdingCount} 檔${parsedDiv.length > 0 ? ` / 歷年股利 ${parsedDiv.length} 年` : ""}）`
+                        : `雲端同步成功！更新 ${parsed.length} 筆持股${parsedDiv.length > 0 ? ` 與 ${parsedDiv.length} 年股利紀錄` : ""}`
                     );
                 } else {
                     if (!isAuto) showToast("雲端回傳資料為空，請檢查工作表範圍", false);
@@ -836,11 +971,13 @@
             const totalDivAll = totalCashDiv + totalStockDiv;
             const portfolioYield = totalMV > 0 ? (totalDivAll / totalMV) * 100 : 0;
 
-            document.getElementById("kpiTotalMV").textContent = `$${totalMV.toLocaleString()}`;
+            document.getElementById("kpiTotalMV").textContent = fmtMoney(totalMV);
             document.getElementById("kpiHoldingsCount").textContent = `${holdings.length} 檔`;
             document.getElementById("kpiWatchlistCount").textContent = `/ 觀察名單共 ${computedStocks.length} 檔`;
-            document.getElementById("kpiTotalDiv").textContent = `$${totalDivAll.toLocaleString()}`;
-            document.getElementById("kpiDivBreakdown").textContent = `除息 $${totalCashDiv.toLocaleString()} ＋ 除權 $${totalStockDiv.toLocaleString()}`;
+            document.getElementById("kpiTotalDiv").textContent = fmtMoney(totalDivAll);
+            document.getElementById("kpiDivBreakdown").textContent = isMoneyHidden
+                ? "除息 **** ＋ 除權 ****"
+                : `除息 $${totalCashDiv.toLocaleString()} ＋ 除權 $${totalStockDiv.toLocaleString()}`;
             document.getElementById("kpiYield").textContent = `${portfolioYield.toFixed(2)}%`;
 
             document.getElementById("countHoldingsTab").textContent = holdings.length;
@@ -848,6 +985,7 @@
 
             renderCategoryPills();
             renderCharts(holdings, totalMV);
+            renderDividendHistoryChart();
             renderTable();
         }
 
@@ -1031,7 +1169,9 @@
                                 label: (ctx) => {
                                     const val = Number(ctx.raw);
                                     const pct = totalMV > 0 ? ((val / totalMV) * 100).toFixed(1) : "0.0";
-                                    return ` $${val.toLocaleString()} (${pct}%)`;
+                                    return isMoneyHidden
+                                        ? ` **** (${pct}%)`
+                                        : ` $${val.toLocaleString()} (${pct}%)`;
                                 }
                             }
                         }
@@ -1067,7 +1207,9 @@
                         legend: { display: false },
                         tooltip: {
                             callbacks: {
-                                label: (ctx) => ` 市值: $${Number(ctx.raw).toLocaleString()}`
+                                label: (ctx) => isMoneyHidden
+                                    ? " 市值: ****"
+                                    : ` 市值: $${Number(ctx.raw).toLocaleString()}`
                             }
                         }
                     },
@@ -1077,7 +1219,7 @@
                             ticks: {
                                 color: textColor,
                                 font: { size: 10 },
-                                callback: (val) => `${(val / 10000).toFixed(0)}萬`
+                                callback: (val) => isMoneyHidden ? "****" : `${(val / 10000).toFixed(0)}萬`
                             }
                         },
                         y: {
@@ -1085,6 +1227,171 @@
                             ticks: {
                                 color: textColor,
                                 font: { size: 11, family: "Inter, Noto Sans TC" }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 3. 歷年股利與股票市值雙軸組合圖 (「存股計算」O4:U100)
+        function renderDividendHistoryChart() {
+            const canvas = document.getElementById("dividendHistoryChart");
+            if (!canvas) return;
+
+            const isDark = document.documentElement.classList.contains("dark");
+            const textColor = isDark ? "#cbd5e1" : "#475569";
+            const gridColor = isDark ? "rgba(148, 163, 184, 0.1)" : "rgba(148, 163, 184, 0.2)";
+            const isMobile = window.innerWidth < 640;
+
+            const list = Array.isArray(dividendHistory) ? dividendHistory : [];
+            const subtitleEl = document.getElementById("divHistorySubtitle");
+            if (subtitleEl) {
+                subtitleEl.textContent = isUsingSampleDivHistory
+                    ? "目前顯示範例數據（更新並部署 GAS 後將自動載入「存股計算」O4:U100）"
+                    : `已同步「存股計算」共 ${list.length} 個年度紀錄（堆疊柱狀：現金／股票股利；折線：股利Total／股票市值）`;
+            }
+
+            if (list.length > 0) {
+                const latest = list[list.length - 1];
+                const accumDiv = list.reduce((sum, d) => sum + (Number(d.totalDiv) || 0), 0);
+                document.getElementById("latestYearDivBadge").textContent = `${latest.year} 股利：${fmtMoney(latest.totalDiv)}`;
+                document.getElementById("accumDivBadge").textContent = `歷年累計股利：${fmtMoney(accumDiv)}`;
+            }
+
+            if (dividendHistoryChartInstance) dividendHistoryChartInstance.destroy();
+            const ctx = canvas.getContext("2d");
+
+            dividendHistoryChartInstance = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels: list.map(d => d.year),
+                    datasets: [
+                        {
+                            type: "bar",
+                            label: "現金股利",
+                            data: list.map(d => d.cashDiv),
+                            backgroundColor: "rgba(16, 185, 129, 0.85)",
+                            borderColor: "#10b981",
+                            borderWidth: 1,
+                            borderRadius: { topLeft: 0, topRight: 0, bottomLeft: 4, bottomRight: 4 },
+                            stack: "dividendStack",
+                            yAxisID: "yDividend",
+                            order: 3,
+                            maxBarThickness: isMobile ? 22 : 34
+                        },
+                        {
+                            type: "bar",
+                            label: "股票股利",
+                            data: list.map(d => d.stockDiv),
+                            backgroundColor: "rgba(245, 158, 11, 0.88)",
+                            borderColor: "#f59e0b",
+                            borderWidth: 1,
+                            borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 },
+                            stack: "dividendStack",
+                            yAxisID: "yDividend",
+                            order: 3,
+                            maxBarThickness: isMobile ? 22 : 34
+                        },
+                        {
+                            type: "line",
+                            label: "股利 Total",
+                            data: list.map(d => d.totalDiv),
+                            borderColor: "#38bdf8",
+                            backgroundColor: "#38bdf8",
+                            borderWidth: 2.5,
+                            tension: 0.25,
+                            pointRadius: isMobile ? 3 : 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: "#38bdf8",
+                            yAxisID: "yDividend",
+                            order: 2
+                        },
+                        {
+                            type: "line",
+                            label: "股票市值",
+                            data: list.map(d => d.marketValue),
+                            borderColor: "#a855f7",
+                            backgroundColor: "rgba(168, 85, 247, 0.12)",
+                            borderWidth: 2.5,
+                            tension: 0.25,
+                            fill: false,
+                            pointRadius: isMobile ? 3 : 4,
+                            pointHoverRadius: 6,
+                            pointBackgroundColor: "#a855f7",
+                            yAxisID: "yMarketValue",
+                            order: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: "index",
+                        intersect: false
+                    },
+                    plugins: {
+                        legend: {
+                            position: "top",
+                            labels: {
+                                color: textColor,
+                                font: { size: isMobile ? 10 : 11, family: "Inter, Noto Sans TC" },
+                                boxWidth: isMobile ? 10 : 12,
+                                padding: isMobile ? 10 : 14,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (c) => isMoneyHidden
+                                    ? ` ${c.dataset.label}: ****`
+                                    : ` ${c.dataset.label}: $${Math.round(Number(c.raw) || 0).toLocaleString()}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                            grid: { display: false },
+                            ticks: {
+                                color: textColor,
+                                font: { size: isMobile ? 10 : 11, family: "Inter, Noto Sans TC" }
+                            }
+                        },
+                        yDividend: {
+                            type: "linear",
+                            position: "left",
+                            stacked: true,
+                            beginAtZero: true,
+                            grid: { color: gridColor },
+                            title: {
+                                display: !isMobile,
+                                text: "股利金額 (TWD)",
+                                color: "#10b981",
+                                font: { size: 11, weight: "bold" }
+                            },
+                            ticks: {
+                                color: "#10b981",
+                                font: { size: 10 },
+                                callback: (v) => isMoneyHidden ? "****" : `${(v / 10000).toFixed(0)}萬`
+                            }
+                        },
+                        yMarketValue: {
+                            type: "linear",
+                            position: "right",
+                            beginAtZero: true,
+                            grid: { drawOnChartArea: false },
+                            title: {
+                                display: !isMobile,
+                                text: "股票市值 (TWD)",
+                                color: "#a855f7",
+                                font: { size: 11, weight: "bold" }
+                            },
+                            ticks: {
+                                color: "#a855f7",
+                                font: { size: 10 },
+                                callback: (v) => isMoneyHidden ? "****" : `${(v / 10000).toFixed(0)}萬`
                             }
                         }
                     }
@@ -1152,16 +1459,16 @@
                         </td>
                         <td class="py-3 px-3 text-right font-mono">${s.price.toLocaleString()}</td>
                         <td class="py-3 px-3 text-right font-mono ${s.shares > 0 ? "font-semibold text-slate-900 dark:text-slate-100" : "text-slate-400"}">
-                            ${s.shares > 0 ? s.shares.toLocaleString() : "-"}
+                            ${s.shares > 0 ? (isMoneyHidden ? "****" : s.shares.toLocaleString()) : "-"}
                         </td>
                         <td class="py-3 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
-                            ${s.marketValue > 0 ? `$${s.marketValue.toLocaleString()}` : "-"}
+                            ${s.marketValue > 0 ? fmtMoney(s.marketValue) : "-"}
                         </td>
                         <td class="py-3 px-3 text-right font-mono">
                             ${s.weight > 0 ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">${s.weight.toFixed(2)}%</span>` : "0.0%"}
                         </td>
                         <td class="py-3 px-3 text-right font-mono">
-                            ${s.totalDivAmount > 0 ? `<span class="text-amber-600 dark:text-amber-400">$${s.totalDivAmount.toLocaleString()}</span>` : "-"}
+                            ${s.totalDivAmount > 0 ? `<span class="text-amber-600 dark:text-amber-400">${fmtMoney(s.totalDivAmount)}</span>` : "-"}
                         </td>
                         <td class="py-3 px-3 text-right font-mono">${s.totalYield > 0 ? `${s.totalYield.toFixed(1)}%` : "0.0%"}</td>
                         <td class="py-3 px-3 text-center whitespace-nowrap">${statusBadge}</td>
@@ -1211,6 +1518,7 @@
             const holdings = computedStocks.filter(s => s.shares > 0);
             const totalMV = holdings.reduce((acc, s) => acc + s.marketValue, 0);
             renderCharts(holdings, totalMV);
+            renderDividendHistoryChart();
         }
 
         function openSyncModal() {
@@ -1344,6 +1652,86 @@
             return parsed;
         }
 
+        // 解析「存股計算」O4:U100 的歷年股利與股票市值表格
+        function parseDividendHistoryRows(rows) {
+            if (!Array.isArray(rows) || rows.length === 0) return [];
+
+            // 預設欄位順序（對應 O, P, Q, R, S...）
+            let idx = {
+                year: 0,
+                cashDiv: 1,
+                stockDiv: 2,
+                totalDiv: 3,
+                marketValue: 4
+            };
+            let startRow = 0;
+
+            // 自動偵測首列是否為標題列（年份、現金股利、股票股利、股利Total、股票市值）
+            const firstRowHeaders = (rows[0] || []).map(h => String(h || "").trim());
+            const hasHeader = firstRowHeaders.some(h =>
+                h.includes("年") || h.includes("現金") || h.includes("股利") || h.includes("市值")
+            );
+
+            if (hasHeader) {
+                const yIdx = firstRowHeaders.findIndex(h => h.includes("年") || h.toLowerCase().includes("year"));
+                const cIdx = firstRowHeaders.findIndex(h => h.includes("現金"));
+                const sIdx = firstRowHeaders.findIndex(h => h.includes("股票股利") || h.includes("除權") || (h.includes("股票") && !h.includes("市值")));
+                const tIdx = firstRowHeaders.findIndex(h =>
+                    h.toLowerCase().includes("total") || h.includes("合計") || h.includes("總額") || h.includes("股利總") || h.includes("除權息")
+                );
+                const mvIdx = firstRowHeaders.findIndex(h => h.includes("市值"));
+
+                if (yIdx !== -1) idx.year = yIdx;
+                if (cIdx !== -1) idx.cashDiv = cIdx;
+                if (sIdx !== -1) idx.stockDiv = sIdx;
+                if (tIdx !== -1) idx.totalDiv = tIdx;
+                if (mvIdx !== -1) idx.marketValue = mvIdx;
+                startRow = 1;
+            }
+
+            const result = [];
+            for (let i = startRow; i < rows.length; i++) {
+                const cols = rows[i];
+                if (!cols || cols.length === 0) continue;
+
+                const yearStr = String(cols[idx.year] || "").trim();
+                if (!yearStr || yearStr.includes("總計") || yearStr.includes("合計") || yearStr.includes("平均")) continue;
+
+                const cashDiv = parseNumber(cols[idx.cashDiv]);
+                const stockDiv = parseNumber(cols[idx.stockDiv]);
+                let totalDiv = idx.totalDiv >= 0 && idx.totalDiv < cols.length ? parseNumber(cols[idx.totalDiv]) : 0;
+                if (totalDiv <= 0 && (cashDiv > 0 || stockDiv > 0)) {
+                    totalDiv = cashDiv + stockDiv;
+                }
+
+                let marketValue = idx.marketValue >= 0 && idx.marketValue < cols.length ? parseNumber(cols[idx.marketValue]) : 0;
+                // 若無標題列導致市值不在預設第 5 欄，自動從 O~U 剩餘欄位中找出最大金額作為股票市值
+                if (!hasHeader && marketValue <= totalDiv) {
+                    let maxOther = 0;
+                    for (let c = 3; c < cols.length; c++) {
+                        const v = parseNumber(cols[c]);
+                        if (v > maxOther && Math.abs(v - totalDiv) > 1) {
+                            maxOther = v;
+                        }
+                    }
+                    if (maxOther > 0) marketValue = maxOther;
+                }
+
+                // 略過尚未填寫數值的空白年份列（如 O15:U100）
+                if (cashDiv <= 0 && stockDiv <= 0 && totalDiv <= 0 && marketValue <= 0) continue;
+
+                result.push({
+                    year: yearStr,
+                    cashDiv: Math.round(cashDiv),
+                    stockDiv: Math.round(stockDiv),
+                    totalDiv: Math.round(totalDiv),
+                    marketValue: Math.round(marketValue)
+                });
+            }
+
+            return result;
+        }
+
         function importFromTSV() {
             const rawText = document.getElementById("pasteTsvArea").value;
             if (!rawText.trim()) {
@@ -1353,21 +1741,37 @@
             const rows = rawText.split(/\r?\n/).map(line => line.split("\t"));
             const parsed = parseSheetRows(rows);
 
-            if (parsed.length === 0) {
-                showToast("無法解析有效資料，請確認複製範圍包含標題列、股票名稱與成交價", false);
+            if (parsed.length > 0) {
+                rawStocks = parsed;
+                localStorage.setItem("portfolio_stocks_data", JSON.stringify(rawStocks));
+                const nowStr = new Date().toLocaleString("zh-TW");
+                localStorage.setItem("portfolio_last_sync", nowStr);
+                document.getElementById("lastSyncLabel").textContent = `資料狀態：手動同步於 ${nowStr}`;
+
+                recalculateAll();
+                closeSyncModal();
+                const holdingCount = parsed.filter(s => s.shares > 0).length;
+                showToast(`成功匯入 ${parsed.length} 筆資料（含 ${holdingCount} 檔持股）！`);
                 return;
             }
 
-            rawStocks = parsed;
-            localStorage.setItem("portfolio_stocks_data", JSON.stringify(rawStocks));
-            const nowStr = new Date().toLocaleString("zh-TW");
-            localStorage.setItem("portfolio_last_sync", nowStr);
-            document.getElementById("lastSyncLabel").textContent = `資料狀態：手動同步於 ${nowStr}`;
+            // 若貼上的內容為「存股計算」O4:U100 歷年股利表格，則自動解析並更新組合圖
+            const parsedDiv = parseDividendHistoryRows(rows);
+            if (parsedDiv.length > 0) {
+                dividendHistory = parsedDiv;
+                isUsingSampleDivHistory = false;
+                localStorage.setItem("portfolio_dividend_history", JSON.stringify(dividendHistory));
+                const nowStr = new Date().toLocaleString("zh-TW");
+                localStorage.setItem("portfolio_last_sync", nowStr);
+                document.getElementById("lastSyncLabel").textContent = `資料狀態：已更新歷年股利（${nowStr}）`;
 
-            recalculateAll();
-            closeSyncModal();
-            const holdingCount = parsed.filter(s => s.shares > 0).length;
-            showToast(`成功匯入 ${parsed.length} 筆資料（含 ${holdingCount} 檔持股）！`);
+                renderDividendHistoryChart();
+                closeSyncModal();
+                showToast(`成功匯入「存股計算」共 ${parsedDiv.length} 個年度股利與市值資料！`);
+                return;
+            }
+
+            showToast("無法解析有效資料，請確認複製範圍包含標題列與數值", false);
         }
 
         async function saveAndFetchGas() {
@@ -1395,8 +1799,11 @@
 
         function resetToDefaultData() {
             localStorage.removeItem("portfolio_stocks_data");
+            localStorage.removeItem("portfolio_dividend_history");
             localStorage.removeItem("portfolio_last_sync");
             rawStocks = JSON.parse(JSON.stringify(DEFAULT_RAW_STOCKS));
+            dividendHistory = JSON.parse(JSON.stringify(DEFAULT_DIVIDEND_HISTORY));
+            isUsingSampleDivHistory = true;
             document.getElementById("lastSyncLabel").textContent = "資料狀態：已載入初始資料";
             recalculateAll();
             closeSyncModal();
@@ -1447,6 +1854,7 @@
                 const isMenuOpen = ref(false);
                 const investmentData = ref([]); // Master data
                 const pendingDeleteId = ref(null);
+                const isMoneyHidden = ref(localStorage.getItem('investment_hide_money') === 'true');
                 const form = reactive({
                     date: dayjs().format('YYYY-MM-DD'),
                     marketValue: null,
@@ -1480,6 +1888,7 @@
 
                 function formatNumber(num) {
                     if (typeof num !== 'number') return '-';
+                    if (isMoneyHidden.value) return '****';
                     return new Intl.NumberFormat('en-US').format(num);
                 }
 
@@ -1514,7 +1923,7 @@
 
                     return {
                         totalProfitLoss: formatNumber(totalProfitLoss),
-                        totalBuySell: totalBuySell.toFixed(1),
+                        totalBuySell: isMoneyHidden.value ? '****' : totalBuySell.toFixed(1),
                         latestMarketValue: formatNumber(latestRecord.marketValue),
                         highestMarketValue: formatNumber(Math.max(...data.map(d => d.marketValue))),
                         returnRate: returnRate,
@@ -1552,8 +1961,8 @@
                             responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
                             scales: {
                                 x: { ticks: { color: '#9ca3af' }, grid: { color: '#374151' } },
-                                yMarketValue: { type: 'linear', position: 'left', min: minMarketValue - padding, ticks: { color: '#60a5fa', callback: value => new Intl.NumberFormat('en-US', { notation: 'compact' }).format(value) } },
-                                yProfitLoss: { type: 'linear', position: 'right', ticks: { color: '#86efac', callback: value => new Intl.NumberFormat('en-US', { notation: 'compact' }).format(value) }, grid: { drawOnChartArea: false } }
+                                yMarketValue: { type: 'linear', position: 'left', min: minMarketValue - padding, ticks: { color: '#60a5fa', callback: value => isMoneyHidden.value ? '****' : new Intl.NumberFormat('en-US', { notation: 'compact' }).format(value) } },
+                                yProfitLoss: { type: 'linear', position: 'right', ticks: { color: '#86efac', callback: value => isMoneyHidden.value ? '****' : new Intl.NumberFormat('en-US', { notation: 'compact' }).format(value) }, grid: { drawOnChartArea: false } }
                             },
                             plugins: { legend: { labels: { color: '#d1d5db' } }, tooltip: { enabled: true, backgroundColor: 'rgba(31, 41, 55, 0.9)', callbacks: { label: (c) => `${c.dataset.label}: ${formatNumber(c.parsed.y)}` } } }
                         }
@@ -1565,7 +1974,11 @@
                     if (investmentChart) investmentChart.resize();
                 };
 
-                watch(filteredInvestmentData, renderChart);
+                window.__syncVueMoneyHidden = (val) => {
+                    isMoneyHidden.value = val;
+                };
+
+                watch([filteredInvestmentData, isMoneyHidden], renderChart);
 
                 function setRange(range) {
                     activeRange.value = range;
@@ -1667,6 +2080,7 @@
 
                 const toggleMenu = () => { isMenuOpen.value = !isMenuOpen.value; };
                 const openSummaryView = () => { window.switchView('summary'); };
+                const toggleMoneyVisibility = () => { window.toggleMoneyVisibility(); };
 
                 onMounted(() => {
                     const firebaseConfig = {
@@ -1696,6 +2110,7 @@
 
                 return {
                     loading, currentUser, isMenuOpen, toggleMenu, openSummaryView,
+                    isMoneyHidden, toggleMoneyVisibility,
                     form, summary, activeRange, customStartDate, customEndDate,
                     filteredInvestmentData, reversedFilteredData, pendingDeleteId,
                     handleAddRecord, requestDeleteRecord, confirmDeleteRecord,

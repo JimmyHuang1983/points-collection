@@ -811,12 +811,12 @@
         // 4. 金額格式化與隱私遮罩函式
         // ==========================================
         function fmtMoney(num) {
-            if (isMoneyHidden) return "-----";
+            if (isMoneyHidden) return "****";
             return `$${Math.round(Number(num) || 0).toLocaleString("en-US")}`;
         }
 
         function formatSignedMoney(val) {
-            if (isMoneyHidden) return "-----";
+            if (isMoneyHidden) return "****";
             const sign = val > 0 ? "+" : val < 0 ? "-" : "";
             return `${sign}$${Math.abs(Math.round(val)).toLocaleString("en-US")}`;
         }
@@ -830,9 +830,9 @@
                 : "";
 
             if (isMoneyHidden) {
-                if (diff > 0) return `<span class="text-emerald-600 dark:text-emerald-400">-----${pctStr}</span>`;
-                if (diff < 0) return `<span class="text-rose-500 dark:text-rose-400">-----${pctStr}</span>`;
-                return `<span class="text-slate-400">----- (0.0%)</span>`;
+                if (diff > 0) return `<span class="text-emerald-600 dark:text-emerald-400">****${pctStr}</span>`;
+                if (diff < 0) return `<span class="text-rose-500 dark:text-rose-400">****${pctStr}</span>`;
+                return `<span class="text-slate-400">**** (0.0%)</span>`;
             }
 
             if (diff > 0) {
@@ -1050,7 +1050,7 @@
             const baseVal = getTotalsAtMonth(Math.max(0, savingsStartIdx - 1))?.total || 0;
             const endVal = getTotalsAtMonth(savingsEndIdx)?.total || 0;
             document.getElementById("savRangeStartEnd").textContent = isMoneyHidden
-                ? "----- → -----"
+                ? "**** → ****"
                 : `${(baseVal / 10000).toFixed(0)}萬 → ${(endVal / 10000).toFixed(0)}萬`;
 
             // 區間結構增減（現金 vs 投資）
@@ -1083,7 +1083,7 @@
                 }`;
                 document.getElementById("savSelectedMonthPct").textContent = `單月資產成長率：${monthDiff > 0 ? "+" : ""}${monthPct}%`;
             } else {
-                selValEl.textContent = isMoneyHidden ? "-----" : "$0";
+                selValEl.textContent = isMoneyHidden ? "****" : "$0";
                 selValEl.className = "text-base sm:text-xl font-bold font-mono mt-0.5 truncate text-slate-400";
                 document.getElementById("savSelectedMonthPct").textContent = "無上月基準可比較";
             }
@@ -1268,7 +1268,7 @@
                                     const val = Number(c.raw);
                                     const pct = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : "0.0";
                                     return isMoneyHidden
-                                        ? ` ----- (${pct}%)`
+                                        ? ` **** (${pct}%)`
                                         : ` $${val.toLocaleString()} (${pct}%)`;
                                 }
                             }
@@ -1427,7 +1427,7 @@
                         tooltip: {
                             callbacks: {
                                 label: (c) => isMoneyHidden
-                                    ? ` ${c.dataset.label}: -----`
+                                    ? ` ${c.dataset.label}: ****`
                                     : ` ${c.dataset.label}: $${Number(c.raw).toLocaleString()}`
                             }
                         }
@@ -1447,7 +1447,7 @@
                             ticks: {
                                 color: textColor,
                                 font: { size: 10 },
-                                callback: (v) => isMoneyHidden ? "-----" : `${(v / 10000).toFixed(0)}萬`
+                                callback: (v) => isMoneyHidden ? "****" : `${(v / 10000).toFixed(0)}萬`
                             }
                         }
                     }
@@ -1498,8 +1498,8 @@
                         </div>
                         <div class="text-sm sm:text-base font-bold font-mono text-slate-900 dark:text-white truncate">${fmtMoney(st.total)}</div>
                         <div class="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800/80 flex justify-between text-[10px] sm:text-[11px]">
-                            <span class="text-cyan-600 dark:text-cyan-400 truncate">現 ${isMoneyHidden ? "-----" : `${(st.cash / 10000).toFixed(1)}萬`}</span>
-                            <span class="text-orange-500 dark:text-orange-400 truncate">投 ${isMoneyHidden ? "-----" : `${(st.invest / 10000).toFixed(1)}萬`}</span>
+                            <span class="text-cyan-600 dark:text-cyan-400 truncate">現 ${isMoneyHidden ? "****" : `${(st.cash / 10000).toFixed(1)}萬`}</span>
+                            <span class="text-orange-500 dark:text-orange-400 truncate">投 ${isMoneyHidden ? "****" : `${(st.invest / 10000).toFixed(1)}萬`}</span>
                         </div>
                     </div>
                 `;

@@ -1699,8 +1699,6 @@
                 const high = parseNumber(getVal(cols, idx.high));
                 const sheetMV = parseNumber(getVal(cols, idx.sheetMV));
 
-                const isUS = !code || /^[A-Za-z]+$/.test(code) || ["VT", "VOO", "QQQ", "SMH", "XLG"].includes(name.toUpperCase());
-
                 parsed.push({
                     code,
                     name,
@@ -1715,7 +1713,8 @@
                     cheap,
                     shares,
                     high,
-                    explicitMV: (isUS || price <= 0) && sheetMV > 0 ? sheetMV : undefined,
+                    // 直接採用試算表 Y 欄計算好的市值（不再另外重算）
+                    explicitMV: sheetMV > 0 ? sheetMV : undefined,
                     explicitCashDiv: explicitCashDiv > 0 ? explicitCashDiv : undefined,
                     explicitStockDiv: explicitStockDiv > 0 ? explicitStockDiv : undefined
                 });

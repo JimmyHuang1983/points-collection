@@ -519,24 +519,24 @@
                     </div>
                 </div>
 
-                <!-- 資料表格 -->
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                <!-- 資料表格（凍結第一列標題與第一行代號/名稱） -->
+                <div class="overflow-auto max-h-[65vh] relative">
+                    <table class="w-full text-left border-separate border-spacing-0">
                         <thead>
-                            <tr class="border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                                <th class="py-3.5 px-4">代號 / 名稱</th>
-                                <th class="py-3.5 px-3">類別</th>
-                                <th class="py-3.5 px-3 text-right cursor-pointer hover:text-emerald-500" onclick="sortBy('price')">成交價 ↕</th>
-                                <th class="py-3.5 px-3 text-right cursor-pointer hover:text-emerald-500" onclick="sortBy('shares')">庫存(張) ↕</th>
-                                <th class="py-3.5 px-3 text-right cursor-pointer hover:text-emerald-500" onclick="sortBy('marketValue')">目前市值 ↕</th>
-                                <th class="py-3.5 px-3 text-right cursor-pointer hover:text-emerald-500" onclick="sortBy('weight')">佔比 ↕</th>
-                                <th class="py-3.5 px-3 text-right cursor-pointer hover:text-emerald-500" onclick="sortBy('totalDivAmount')">除權息領 ↕</th>
-                                <th class="py-3.5 px-3 text-right cursor-pointer hover:text-emerald-500" onclick="sortBy('totalYield')">殖利率 ↕</th>
-                                <th class="py-3.5 px-3 text-center">估值狀態</th>
-                                <th class="py-3.5 px-4 text-right cursor-pointer hover:text-emerald-500" onclick="sortBy('delta')">距高點 Delta ↕</th>
+                            <tr class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                                <th class="sticky top-0 left-0 z-30 bg-slate-100 dark:bg-slate-900 border-b border-r border-slate-200 dark:border-slate-800 py-3.5 px-4 whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] dark:shadow-[2px_0_8px_-2px_rgba(0,0,0,0.45)]">代號 / 名稱</th>
+                                <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3.5 px-3 whitespace-nowrap">類別</th>
+                                <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3.5 px-3 text-right whitespace-nowrap cursor-pointer hover:text-emerald-500" onclick="sortBy('price')">成交價 ↕</th>
+                                <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3.5 px-3 text-right whitespace-nowrap cursor-pointer hover:text-emerald-500" onclick="sortBy('shares')">庫存(張) ↕</th>
+                                <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3.5 px-3 text-right whitespace-nowrap cursor-pointer hover:text-emerald-500" onclick="sortBy('marketValue')">目前市值 ↕</th>
+                                <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3.5 px-3 text-right whitespace-nowrap cursor-pointer hover:text-emerald-500" onclick="sortBy('weight')">佔比 ↕</th>
+                                <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3.5 px-3 text-right whitespace-nowrap cursor-pointer hover:text-emerald-500" onclick="sortBy('totalDivAmount')">除權息領 ↕</th>
+                                <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3.5 px-3 text-right whitespace-nowrap cursor-pointer hover:text-emerald-500" onclick="sortBy('totalYield')">殖利率 ↕</th>
+                                <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3.5 px-3 text-center whitespace-nowrap">估值狀態</th>
+                                <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3.5 px-4 text-right whitespace-nowrap cursor-pointer hover:text-emerald-500" onclick="sortBy('delta')">距高點 Delta ↕</th>
                             </tr>
                         </thead>
-                        <tbody id="portfolioTableBody" class="divide-y divide-slate-100 dark:divide-slate-800/70 text-xs sm:text-sm">
+                        <tbody id="portfolioTableBody" class="text-xs sm:text-sm">
                             <!-- 由 JS 動態渲染列 -->
                         </tbody>
                     </table>
@@ -1520,30 +1520,30 @@
                 }
 
                 return `
-                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
-                        <td class="py-3 px-4 whitespace-nowrap">
+                    <tr class="group hover:bg-slate-50 dark:hover:bg-slate-800/60 transition">
+                        <td class="sticky left-0 z-10 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800 border-b border-r border-slate-100 dark:border-slate-800/80 py-3 px-4 whitespace-nowrap shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)] dark:shadow-[2px_0_8px_-2px_rgba(0,0,0,0.4)] transition-colors">
                             <div class="font-bold text-slate-900 dark:text-white">${s.name}</div>
                             <div class="text-[11px] text-slate-400 font-mono">${s.code || "美股"}</div>
                         </td>
-                        <td class="py-3 px-3 whitespace-nowrap">
+                        <td class="border-b border-slate-100 dark:border-slate-800/70 py-3 px-3 whitespace-nowrap">
                             <span class="px-2 py-0.5 rounded-md text-[11px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${s.category || "-"}</span>
                         </td>
-                        <td class="py-3 px-3 text-right font-mono">${s.price.toLocaleString()}</td>
-                        <td class="py-3 px-3 text-right font-mono ${s.shares > 0 ? "font-semibold text-slate-900 dark:text-slate-100" : "text-slate-400"}">
+                        <td class="border-b border-slate-100 dark:border-slate-800/70 py-3 px-3 text-right font-mono whitespace-nowrap">${s.price.toLocaleString()}</td>
+                        <td class="border-b border-slate-100 dark:border-slate-800/70 py-3 px-3 text-right font-mono whitespace-nowrap ${s.shares > 0 ? "font-semibold text-slate-900 dark:text-slate-100" : "text-slate-400"}">
                             ${s.shares > 0 ? (isMoneyHidden ? "****" : s.shares.toLocaleString()) : "-"}
                         </td>
-                        <td class="py-3 px-3 text-right font-mono font-bold text-slate-900 dark:text-white">
+                        <td class="border-b border-slate-100 dark:border-slate-800/70 py-3 px-3 text-right font-mono font-bold text-slate-900 dark:text-white whitespace-nowrap">
                             ${s.marketValue > 0 ? fmtMoney(s.marketValue) : "-"}
                         </td>
-                        <td class="py-3 px-3 text-right font-mono">
+                        <td class="border-b border-slate-100 dark:border-slate-800/70 py-3 px-3 text-right font-mono whitespace-nowrap">
                             ${s.weight > 0 ? `<span class="text-emerald-600 dark:text-emerald-400 font-semibold">${s.weight.toFixed(2)}%</span>` : "0.0%"}
                         </td>
-                        <td class="py-3 px-3 text-right font-mono">
+                        <td class="border-b border-slate-100 dark:border-slate-800/70 py-3 px-3 text-right font-mono whitespace-nowrap">
                             ${s.totalDivAmount > 0 ? `<span class="text-amber-600 dark:text-amber-400">${fmtMoney(s.totalDivAmount)}</span>` : "-"}
                         </td>
-                        <td class="py-3 px-3 text-right font-mono">${s.totalYield > 0 ? `${s.totalYield.toFixed(1)}%` : "0.0%"}</td>
-                        <td class="py-3 px-3 text-center whitespace-nowrap">${statusBadge}</td>
-                        <td class="py-3 px-4 text-right font-mono whitespace-nowrap">
+                        <td class="border-b border-slate-100 dark:border-slate-800/70 py-3 px-3 text-right font-mono whitespace-nowrap">${s.totalYield > 0 ? `${s.totalYield.toFixed(1)}%` : "0.0%"}</td>
+                        <td class="border-b border-slate-100 dark:border-slate-800/70 py-3 px-3 text-center whitespace-nowrap">${statusBadge}</td>
+                        <td class="border-b border-slate-100 dark:border-slate-800/70 py-3 px-4 text-right font-mono whitespace-nowrap">
                             <span class="px-2 py-0.5 rounded-md text-xs ${deltaStyle}">${s.delta.toFixed(2)}%</span>
                         </td>
                     </tr>

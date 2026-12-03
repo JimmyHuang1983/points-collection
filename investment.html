@@ -381,7 +381,7 @@
                             </svg>
                         </span>
                     </div>
-                    <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white truncate" id="kpiTotalMV">$12,944,199</div>
+                    <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white truncate" id="kpiTotalMV">$0</div>
                     <div class="mt-1 sm:mt-1.5 flex items-center justify-between gap-1 text-[10px] sm:text-xs truncate" id="kpiDailyChangeRow">
                         <span class="text-slate-500 dark:text-slate-400 truncate">加總所有庫存部位現值</span>
                     </div>
@@ -398,8 +398,8 @@
                         </span>
                     </div>
                     <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-                        <span class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight" id="kpiHoldingsCount">27 檔</span>
-                        <span class="text-[10px] sm:text-xs text-slate-400 truncate" id="kpiWatchlistCount">/ 觀察名單共 51 檔</span>
+                        <span class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight" id="kpiHoldingsCount">0 檔</span>
+                        <span class="text-[10px] sm:text-xs text-slate-400 truncate" id="kpiWatchlistCount">/ 觀察名單共 0 檔</span>
                     </div>
                     <div class="mt-1 sm:mt-1.5 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">依「庫存 > 0」自動統計</div>
                 </div>
@@ -414,8 +414,8 @@
                             </svg>
                         </span>
                     </div>
-                    <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-amber-500 dark:text-amber-400 truncate" id="kpiTotalDiv">$497,141</div>
-                    <div class="mt-1 sm:mt-1.5 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate" id="kpiDivBreakdown">除息 $481,961 ＋ 除權 $15,180</div>
+                    <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-amber-500 dark:text-amber-400 truncate" id="kpiTotalDiv">$0</div>
+                    <div class="mt-1 sm:mt-1.5 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate" id="kpiDivBreakdown">除息 $0 ＋ 除權 $0</div>
                 </div>
 
                 <!-- 總體殖利率 -->
@@ -428,7 +428,7 @@
                             </svg>
                         </span>
                     </div>
-                    <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-purple-600 dark:text-purple-400 truncate" id="kpiYield">3.84%</div>
+                    <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-purple-600 dark:text-purple-400 truncate" id="kpiYield">0.00%</div>
                     <div class="mt-1 sm:mt-1.5 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">除權息合計 ÷ 目前總市值</div>
                 </div>
             </section>
@@ -488,10 +488,10 @@
                         <!-- 顯示模式切換：只看持股 vs 全部觀察名單 -->
                         <div class="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800 self-start">
                             <button onclick="setFilterMode('holdings')" id="btnModeHoldings" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition">
-                                僅看目前持股 (<span id="countHoldingsTab">27</span>)
+                                僅看目前持股 (<span id="countHoldingsTab">0</span>)
                             </button>
                             <button onclick="setFilterMode('all')" id="btnModeAll" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition">
-                                全部觀察名單 (<span id="countAllTab">51</span>)
+                                全部觀察名單 (<span id="countAllTab">0</span>)
                             </button>
                         </div>
 
@@ -646,77 +646,9 @@
     <!-- Script 1: 視圖切換與持股總覽邏輯 (Global Scope)            -->
     <!-- ========================================================= -->
     <script>
-        // 內建完整初始資料 (源自 Google Sheet)
-        const DEFAULT_RAW_STOCKS = [
-            // 27 檔目前持股 (shares > 0)
-            { code: "1229", name: "聯華", category: "食品餐飲", price: 39.85, pe: 12.45, eps: 3.2, cashDiv: 0, stockDiv: 0, status: "貴", fair: 0, cheap: 0, shares: 36.123, high: 41.05 },
-            { code: "00935", name: "野村臺灣新科技50", category: "科技", price: 43.26, pe: null, eps: null, cashDiv: 3.03, stockDiv: 0, status: "合理價", fair: 60.6, cheap: 42.42, shares: 29, high: 55.20 },
-            { code: "2753", name: "八方雲集", category: "食品餐飲", price: 172, pe: 13.61, eps: 12.64, cashDiv: 5.2, stockDiv: 0, status: "貴", fair: 104, cheap: 72.8, shares: 7, high: 181.50 },
-            { code: "1210", name: "大成", category: "食品餐飲", price: 51.9, pe: 12.33, eps: 4.21, cashDiv: 3, stockDiv: 0, status: "合理價", fair: 60, cheap: 42, shares: 22.7, high: 52.00 },
-            { code: "009816", name: "凱基台灣TOP50", category: "市值型ETF", price: 13.32, pe: null, eps: null, cashDiv: 0, stockDiv: 0, status: "貴", fair: 0, cheap: 0, shares: 80, high: 16.01 },
-            { code: "00981A", name: "主動統一台股增長", category: "主動ETF", price: 20.53, pe: null, eps: null, cashDiv: 1.67, stockDiv: 0, status: "便宜價", fair: 33.4, cheap: 23.38, shares: 37, high: 27.81 },
-            { code: "1268", name: "漢來美食", category: "食品餐飲", price: 167.5, pe: 12.72, eps: 13.17, cashDiv: 8, stockDiv: 0, status: "貴", fair: 160, cheap: 112, shares: 4, high: 180.00 },
-            { code: "00878", name: "國泰永續高股息", category: "高股息ETF", price: 28.6, pe: null, eps: null, cashDiv: 2.09, stockDiv: 0, status: "便宜價", fair: 41.8, cheap: 29.26, shares: 23, high: 35.30 },
-            { code: "2884", name: "玉山金", category: "金融", price: 38.95, pe: 16.16, eps: 2.41, cashDiv: 1.4, stockDiv: 0, status: "貴", fair: 28, cheap: 19.6, shares: 14.308, high: 49.05 },
-            { code: "QQQ", name: "QQQ", category: "美股ETF", price: 638.1, pe: null, eps: null, cashDiv: 0, stockDiv: 0, status: "", fair: 0, cheap: 0, shares: 25.91779, high: 725.61, explicitMV: 547288 },
-            { code: "2892", name: "第一金", category: "金融", price: 36.95, pe: 17.27, eps: 2.14, cashDiv: 1.3, stockDiv: 0, status: "貴", fair: 26, cheap: 18.2, shares: 14.252, high: 44.60 },
-            { code: "6281", name: "全國電", category: "傳產", price: 48.5, pe: 12.80, eps: 3.79, cashDiv: 3.3, stockDiv: 0, status: "合理價", fair: 66, cheap: 46.2, shares: 10, high: 50.70 },
-            { code: "00409A", name: "主動復華全球50", category: "主動ETF", price: 6.41, pe: null, eps: null, cashDiv: 0, stockDiv: 0, status: "貴", fair: 0, cheap: 0, shares: 55, high: 9.07 },
-            { code: "1537", name: "廣隆", category: "電池（傳產）", price: 108, pe: 12.68, eps: 8.52, cashDiv: 7.2, stockDiv: 0, status: "合理價", fair: 144, cheap: 100.8, shares: 3, high: 113.00 },
-            { code: "00991A", name: "主動復華未來50", category: "主動ETF", price: 11.67, pe: null, eps: null, cashDiv: 0.77, stockDiv: 0, status: "合理價", fair: 15.4, cheap: 10.78, shares: 26, high: 16.88 },
-            { code: "9910", name: "豐泰", category: "製鞋（傳產）", price: 55.7, pe: 13.36, eps: 4.17, cashDiv: 4.1, stockDiv: 0, status: "便宜價", fair: 82, cheap: 57.4, shares: 5, high: 70.20 },
-            { code: "00662", name: "富邦NASDAQ", category: "美股ETF", price: 21.86, pe: null, eps: null, cashDiv: 0, stockDiv: 0, status: "貴", fair: 0, cheap: 0, shares: 10.45, high: 24.72 },
-            { code: "2330", name: "台積電", category: "半導體", price: 2150, pe: 21.88, eps: 98.25, cashDiv: 0, stockDiv: 0, status: "", fair: 0, cheap: 0, shares: 0.1, high: 2500.00 },
-            { code: "1231", name: "聯華食", category: "食品餐飲", price: 70.5, pe: 15.88, eps: 4.44, cashDiv: 1.5, stockDiv: 1, status: "貴", fair: 50, cheap: 35, shares: 2.42, high: 73.80, explicitStockDiv: 15180 },
-            { code: "VOO", name: "VOO", category: "美股ETF", price: 660.71, pe: null, eps: null, cashDiv: 0, stockDiv: 0, status: "", fair: 0, cheap: 0, shares: 6.74224, high: 709.90, explicitMV: 147416 },
-            { code: "SMH", name: "SMH", category: "美股ETF", price: 426.75, pe: null, eps: null, cashDiv: 0, stockDiv: 0, status: "", fair: 0, cheap: 0, shares: 8.99852, high: 567.67, explicitMV: 127079 },
-            { code: "VT", name: "VT", category: "美股ETF", price: 147.56, pe: null, eps: null, cashDiv: 0, stockDiv: 0, status: "", fair: 0, cheap: 0, shares: 23.79094, high: 158.29, explicitMV: 116174 },
-            { code: "00755B", name: "群益投資級公用債", category: "債券ETF", price: 32.17, pe: null, eps: null, cashDiv: 1.334, stockDiv: 0, status: "貴", fair: 26.68, cheap: 18.676, shares: 3, high: 32.92 },
-            { code: "XLG", name: "XLG", category: "美股ETF", price: 57.83, pe: null, eps: null, cashDiv: 0, stockDiv: 0, status: "", fair: 0, cheap: 0, shares: 42.31352, high: 63.59, explicitMV: 80977 },
-            { code: "2891", name: "中信金", category: "金融", price: 65.9, pe: 15.33, eps: 4.3, cashDiv: 2.5, stockDiv: 0, status: "貴", fair: 50, cheap: 35, shares: 1, high: 79.30 },
-            { code: "00772B", name: "中信高評級公司債", category: "債券ETF", price: 32.93, pe: null, eps: null, cashDiv: 1.389, stockDiv: 0, status: "貴", fair: 27.78, cheap: 19.446, shares: 2, high: 33.34 },
-            { code: "2883B", name: "凱基金乙特", category: "金融", price: 8.2, pe: null, eps: null, cashDiv: 0.355, stockDiv: 0, status: "貴", fair: 7.1, cheap: 4.97, shares: 3.218, high: 8.69 },
-
-            // 精選觀察名單 (shares = 0)
-            { code: "2317", name: "鴻海", category: "科技", price: 206.5, pe: 12.58, eps: 16.42, cashDiv: 7.172, stockDiv: 0, status: "貴", fair: 143.44, cheap: 100.408, shares: 0, high: 251.00 },
-            { code: "5483", name: "中美晶", category: "半導體", price: 133.5, pe: 14.26, eps: 9.36, cashDiv: 3.5, stockDiv: 0, status: "貴", fair: 70, cheap: 49, shares: 0, high: 184.00 },
-            { code: "5880", name: "合庫金", category: "金融", price: 26.4, pe: 17.60, eps: 1.5, cashDiv: 0.8, stockDiv: 0.25, status: "貴", fair: 21, cheap: 14.7, shares: 0, high: 29.10 },
-            { code: "2834", name: "臺企銀", category: "金融", price: 16.4, pe: 12.52, eps: 1.31, cashDiv: 0.3, stockDiv: 0.7, status: "合理價", fair: 20, cheap: 14, shares: 0, high: 18.05 },
-            { code: "2887", name: "台新金", category: "金融", price: 34, pe: 12.32, eps: 2.76, cashDiv: 1, stockDiv: 0.1, status: "貴", fair: 22, cheap: 15.4, shares: 0, high: 42.40 },
-            { code: "2886", name: "兆豐金", category: "金融", price: 49.7, pe: 18.61, eps: 2.67, cashDiv: 1.75, stockDiv: 0, status: "貴", fair: 35, cheap: 24.5, shares: 0, high: 55.40 },
-            { code: "2883", name: "凱基金", category: "金融", price: 30.05, pe: 9.72, eps: 3.09, cashDiv: 1, stockDiv: 0, status: "貴", fair: 20, cheap: 14, shares: 0, high: 38.50 },
-            { code: "1215", name: "卜蜂", category: "食品", price: 102, pe: 12.88, eps: 7.92, cashDiv: 7, stockDiv: 0, status: "合理價", fair: 140, cheap: 98, shares: 0, high: 106.00 },
-            { code: "1580", name: "新麥", category: "食品", price: 92.6, pe: 8.07, eps: 11.47, cashDiv: 8.5, stockDiv: 0, status: "便宜價", fair: 0, cheap: 0, shares: 0, high: 96.70 },
-            { code: "1264", name: "德麥", category: "食品", price: 248, pe: 11.70, eps: 21.2, cashDiv: 15, stockDiv: 0, status: "合理價", fair: 0, cheap: 0, shares: 0, high: 250.00 },
-            { code: "1232", name: "大統益", category: "食品", price: 159, pe: 15.24, eps: 10.43, cashDiv: 7.2, stockDiv: 0, status: "貴", fair: 144, cheap: 100.8, shares: 0, high: 166.50 },
-            { code: "1216", name: "統一", category: "食品", price: 78.7, pe: 18.74, eps: 4.2, cashDiv: 3, stockDiv: 0, status: "貴", fair: 60, cheap: 42, shares: 0, high: 81.90 },
-            { code: "2412", name: "中華電", category: "電信", price: 163.5, pe: 30.06, eps: 5.44, cashDiv: 5.2, stockDiv: 0, status: "貴", fair: 104, cheap: 72.8, shares: 0, high: 169.00 },
-            { code: "4904", name: "遠傳", category: "電信", price: 103.5, pe: 24.82, eps: 4.17, cashDiv: 3.809, stockDiv: 0, status: "貴", fair: 76.18, cheap: 53.326, shares: 0, high: 116.50 },
-            { code: "3045", name: "台灣大", category: "電信", price: 123, pe: 22.69, eps: 5.42, cashDiv: 4.744, stockDiv: 0, status: "貴", fair: 0, cheap: 0, shares: 0, high: 135.50 },
-            { code: "0056", name: "元大高股息", category: "高股息ETF", price: 45.66, pe: null, eps: null, cashDiv: 4.936, stockDiv: 0, status: "便宜價", fair: 98.72, cheap: 69.104, shares: 0, high: 56.90 },
-            { code: "5522", name: "遠雄", category: "傳產", price: 61.5, pe: 5.91, eps: 10.4, cashDiv: 6.5, stockDiv: 0, status: "便宜價", fair: 130, cheap: 91, shares: 0, high: 63.60 },
-            { code: "2301", name: "光寶科", category: "科技", price: 189, pe: 19.42, eps: 9.73, cashDiv: 5.5, stockDiv: 0, status: "貴", fair: 110, cheap: 77, shares: 0, high: 252.00 },
-            { code: "2308", name: "台達電", category: "科技", price: 1055, pe: 31.73, eps: 33.25, cashDiv: 11.6, stockDiv: 0, status: "貴", fair: 232, cheap: 162.4, shares: 0, high: 1480.00 },
-            { code: "3130", name: "一零四", category: "其他", price: 204, pe: 11.84, eps: 17.23, cashDiv: 14.7, stockDiv: 0, status: "便宜價", fair: 294, cheap: 205.8, shares: 0, high: 207.00 },
-            { code: "2385", name: "群光", category: "科技", price: 89.5, pe: 11.15, eps: 8.03, cashDiv: 7.2, stockDiv: 0, status: "便宜價", fair: 144, cheap: 100.8, shares: 0, high: 99.60 },
-            { code: "00888", name: "永豐台灣ESG", category: "高股息ETF", price: 25.62, pe: null, eps: null, cashDiv: 4.813, stockDiv: 0, status: "便宜價", fair: 0, cheap: 0, shares: 0, high: 31.98 },
-            { code: "00929", name: "復華台灣科技優息", category: "高股息ETF", price: 22, pe: null, eps: null, cashDiv: 2.35, stockDiv: 0, status: "便宜價", fair: 47, cheap: 32.9, shares: 0, high: 28.58 },
-            { code: "6294", name: "智基", category: "其他", price: 22.8, pe: 8.54, eps: 2.67, cashDiv: 3, stockDiv: 0, status: "便宜價", fair: 60, cheap: 42, shares: 0, high: 27.50 }
-        ];
-
-        // 內建歷年股利與市值範例資料（同步「存股計算」O4:U100 後會自動覆蓋為真實數據）
-        const DEFAULT_DIVIDEND_HISTORY = [
-            { year: "2017", cashDiv: 42000, stockDiv: 8000, totalDiv: 50000, marketValue: 1850000 },
-            { year: "2018", cashDiv: 68000, stockDiv: 12000, totalDiv: 80000, marketValue: 2450000 },
-            { year: "2019", cashDiv: 95000, stockDiv: 15000, totalDiv: 110000, marketValue: 3320000 },
-            { year: "2020", cashDiv: 132000, stockDiv: 18000, totalDiv: 150000, marketValue: 4580000 },
-            { year: "2021", cashDiv: 188000, stockDiv: 22000, totalDiv: 210000, marketValue: 6120000 },
-            { year: "2022", cashDiv: 245000, stockDiv: 25000, totalDiv: 270000, marketValue: 6890000 },
-            { year: "2023", cashDiv: 312000, stockDiv: 28000, totalDiv: 340000, marketValue: 8650000 },
-            { year: "2024", cashDiv: 398000, stockDiv: 24000, totalDiv: 422000, marketValue: 10520000 },
-            { year: "2025", cashDiv: 445000, stockDiv: 18000, totalDiv: 463000, marketValue: 11890000 },
-            { year: "2026", cashDiv: 481961, stockDiv: 15180, totalDiv: 497141, marketValue: 12944199 }
-        ];
+        // 預設為空資料（統一由 Google Sheet 雲端同步載入，不在原始碼保留個人持股明細）
+        const DEFAULT_RAW_STOCKS = [];
+        const DEFAULT_DIVIDEND_HISTORY = [];
 
         // 持股總覽全域狀態
         let summaryInitialized = false;
@@ -821,10 +753,11 @@
                         document.getElementById("lastSyncLabel").textContent = `資料狀態：已同步於 ${savedSyncTime}`;
                     }
                 } catch {
-                    rawStocks = JSON.parse(JSON.stringify(DEFAULT_RAW_STOCKS));
+                    rawStocks = [];
                 }
             } else {
-                rawStocks = JSON.parse(JSON.stringify(DEFAULT_RAW_STOCKS));
+                rawStocks = [];
+                document.getElementById("lastSyncLabel").textContent = "資料狀態：尚未同步（請點擊右上角「同步資料」）";
             }
 
             if (savedDivHistory) {
@@ -834,15 +767,15 @@
                         dividendHistory = parsedDiv;
                         isUsingSampleDivHistory = false;
                     } else {
-                        dividendHistory = JSON.parse(JSON.stringify(DEFAULT_DIVIDEND_HISTORY));
+                        dividendHistory = [];
                         isUsingSampleDivHistory = true;
                     }
                 } catch {
-                    dividendHistory = JSON.parse(JSON.stringify(DEFAULT_DIVIDEND_HISTORY));
+                    dividendHistory = [];
                     isUsingSampleDivHistory = true;
                 }
             } else {
-                dividendHistory = JSON.parse(JSON.stringify(DEFAULT_DIVIDEND_HISTORY));
+                dividendHistory = [];
                 isUsingSampleDivHistory = true;
             }
 
@@ -1318,8 +1251,8 @@
             const list = Array.isArray(dividendHistory) ? dividendHistory : [];
             const subtitleEl = document.getElementById("divHistorySubtitle");
             if (subtitleEl) {
-                subtitleEl.textContent = isUsingSampleDivHistory
-                    ? "目前顯示範例數據（更新並部署 GAS 後將自動載入「存股計算」O4:U100）"
+                subtitleEl.textContent = list.length === 0
+                    ? "尚未載入歷年股利資料（請點擊右上角「同步資料」連線 Google Sheet）"
                     : `已同步「存股計算」共 ${list.length} 個年度紀錄（堆疊柱狀：現金／股票股利；折線：股利Total／股票市值）`;
             }
 
@@ -1328,6 +1261,9 @@
                 const accumDiv = list.reduce((sum, d) => sum + (Number(d.totalDiv) || 0), 0);
                 document.getElementById("latestYearDivBadge").textContent = `${latest.year} 股利：${fmtMoney(latest.totalDiv)}`;
                 document.getElementById("accumDivBadge").textContent = `歷年累計股利：${fmtMoney(accumDiv)}`;
+            } else {
+                document.getElementById("latestYearDivBadge").textContent = `最新年度股利：${fmtMoney(0)}`;
+                document.getElementById("accumDivBadge").textContent = `歷年累計股利：${fmtMoney(0)}`;
             }
 
             if (dividendHistoryChartInstance) dividendHistoryChartInstance.destroy();
@@ -1490,9 +1426,12 @@
             });
 
             if (list.length === 0) {
+                const emptyHint = computedStocks.length === 0
+                    ? "尚未載入持股資料，請點擊右上角「同步資料」連線 Google Sheet"
+                    : "沒有符合目前篩選條件的標的";
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="10" class="py-10 text-center text-slate-400">沒有符合目前篩選條件的標的</td>
+                        <td colspan="10" class="py-10 text-center text-slate-400">${emptyHint}</td>
                     </tr>
                 `;
                 return;
@@ -1872,14 +1811,14 @@
             localStorage.removeItem("portfolio_dividend_history");
             localStorage.removeItem("portfolio_daily_summary");
             localStorage.removeItem("portfolio_last_sync");
-            rawStocks = JSON.parse(JSON.stringify(DEFAULT_RAW_STOCKS));
-            dividendHistory = JSON.parse(JSON.stringify(DEFAULT_DIVIDEND_HISTORY));
+            rawStocks = [];
+            dividendHistory = [];
             dailyMarketSummary = null;
             isUsingSampleDivHistory = true;
-            document.getElementById("lastSyncLabel").textContent = "資料狀態：已載入初始資料";
+            document.getElementById("lastSyncLabel").textContent = "資料狀態：已清空快取（請點擊右上角「同步資料」）";
             recalculateAll();
             closeSyncModal();
-            showToast("已還原為初始範例資料");
+            showToast("已清空本機快取資料");
         }
 
         function exportJSON() {
@@ -1942,10 +1881,6 @@
                 let db, auth;
                 let investmentChart;
                 let unsubscribeInvestmentData = null;
-
-                const jay198377InitialData = [
-                    { date: "2025-03-31", profitLoss: -230246, marketValue: 10010158, buySell: 0 }, { date: "2025-04-01", profitLoss: 175663, marketValue: 10185821, buySell: 0 }, { date: "2025-04-02", profitLoss: 13209, marketValue: 10199030, buySell: 0 }, { date: "2025-04-07", profitLoss: -911031, marketValue: 9287999, buySell: 0 }, { date: "2025-04-08", profitLoss: -72378, marketValue: 9215621, buySell: -21.4 }, { date: "2025-04-09", profitLoss: -473575, marketValue: 8742046, buySell: -8.8 }, { date: "2025-04-10", profitLoss: 739663, marketValue: 9481709, buySell: 0 }, { date: "2025-04-11", profitLoss: 28955, marketValue: 9510665, buySell: 0 }, { date: "2025-04-14", profitLoss: 23720, marketValue: 9345923, buySell: 18.9 }, { date: "2025-04-15", profitLoss: 156307, marketValue: 9502234, buySell: 0 }, { date: "2025-04-16", profitLoss: -57944, marketValue: 9444288, buySell: 0 }, { date: "2025-04-17", profitLoss: 4680, marketValue: 9448966, buySell: 0 }, { date: "2025-04-18", profitLoss: 25059, marketValue: 9546865, buySell: 0 }, { date: "2025-04-21", profitLoss: -148680, marketValue: 9398187, buySell: 0 }, { date: "2025-04-22", profitLoss: -106435, marketValue: 9291550, buySell: 0 }, { date: "2025-04-23", profitLoss: 198240, marketValue: 9489790, buySell: 0 }, { date: "2025-04-24", profitLoss: -5078, marketValue: 9484711, buySell: 0 }, { date: "2025-04-25", profitLoss: 51385, marketValue: 9536099, buySell: 0 }, { date: "2025-04-28", profitLoss: 20780, marketValue: 9556879, buySell: 0 }, { date: "2025-04-29", profitLoss: 28971, marketValue: 9585850, buySell: 0 }, { date: "2025-04-30", profitLoss: 60967, marketValue: 9646815, buySell: 0 }, { date: "2025-05-02", profitLoss: 106786, marketValue: 9753603, buySell: 0 }, { date: "2025-05-05", profitLoss: 14213, marketValue: 9767813, buySell: 0 }, { date: "2025-05-06", profitLoss: 88775, marketValue: 9856590, buySell: 0 }, { date: "2025-05-07", profitLoss: -329, marketValue: 9856263, buySell: 0 }, { date: "2025-05-08", profitLoss: 102626, marketValue: 9958886, buySell: 0 }, { date: "2025-05-09", profitLoss: 57002, marketValue: 10015890, buySell: 0 }, { date: "2025-05-12", profitLoss: -57754, marketValue: 9725637, buySell: 23.3 }, { date: "2025-05-13", profitLoss: -102, marketValue: 9725536, buySell: 0 }, { date: "2025-05-14", profitLoss: 21987, marketValue: 9404024, buySell: 35 }, { date: "2025-05-15", profitLoss: 23837, marketValue: 9427860, buySell: 0 }, { date: "2025-05-16", profitLoss: 68685, marketValue: 9496551, buySell: 0 }, { date: "2025-05-19", profitLoss: -20459, marketValue: 9463620, buySell: 0 }, { date: "2025-05-20", profitLoss: 29984, marketValue: 9493325, buySell: 0 }, { date: "2025-05-21", profitLoss: 33804, marketValue: 9527130, buySell: 0 }, { date: "2025-05-22", profitLoss: -19007, marketValue: 9508120, buySell: 0 }, { date: "2025-05-23", profitLoss: -4831, marketValue: 9503288, buySell: 0 }, { date: "2025-05-26", profitLoss: 38679, marketValue: 9541969, buySell: 0 }, { date: "2025-05-27", profitLoss: -77457, marketValue: 9464510, buySell: 0 }, { date: "2025-05-28", profitLoss: -30402, marketValue: 9434107, buySell: 0 }, { date: "2025-05-29", profitLoss: 12749, marketValue: 9446855, buySell: 0 }, { date: "2025-06-02", profitLoss: -129219, marketValue: 9317634, buySell: 0 }, { date: "2025-06-03", profitLoss: -37401, marketValue: 9280233, buySell: 0 }, { date: "2025-06-04", profitLoss: 95151, marketValue: 9375386, buySell: 0 }, { date: "2025-06-05", profitLoss: -23261, marketValue: 9352123, buySell: 0 }, { date: "2025-06-06", profitLoss: -40151, marketValue: 9311975, buySell: 0 }, { date: "2025-06-09", profitLoss: -6506, marketValue: 9305469, buySell: 0 }, { date: "2025-06-10", profitLoss: 8979, marketValue: 9314448, buySell: 0 }, { date: "2025-06-11", profitLoss: 4939, marketValue: 9319386, buySell: 0 }, { date: "2025-06-12", profitLoss: 13763, marketValue: 9333152, buySell: 0 }, { date: "2025-06-13", profitLoss: -78702, marketValue: 9254448, buySell: 0 }, { date: "2025-06-16", profitLoss: 39318, marketValue: 9268767, buySell: 0 }, { date: "2025-06-17", profitLoss: 20366, marketValue: 9288853, buySell: 0 }, { date: "2025-06-18", profitLoss: 1062, marketValue: 9289637, buySell: 0 }, { date: "2025-06-19", profitLoss: -83412, marketValue: 9206224, buySell: 0 }, { date: "2025-06-20", profitLoss: -55302, marketValue: 9150921, buySell: 0 }, { date: "2025-06-23", profitLoss: -55723, marketValue: 9065196, buySell: 0 }, { date: "2025-06-24", profitLoss: 127854, marketValue: 9193052, buySell: 0 }, { date: "2025-06-25", profitLoss: 51510, marketValue: 9244565, buySell: 0 }, { date: "2025-06-26", profitLoss: 50748, marketValue: 9295313, buySell: 0 }, { date: "2025-06-27", profitLoss: 153153, marketValue: 9448467, buySell: 0 }, { date: "2025-06-30", profitLoss: -50149, marketValue: 9395318, buySell: 0 }, { date: "2025-07-01", profitLoss: 42791, marketValue: 9438112, buySell: 0 }, { date: "2025-07-02", profitLoss: 35928, marketValue: 9474040, buySell: 0 }, { date: "2025-07-03", profitLoss: 44328, marketValue: 9518368, buySell: 0 }, { date: "2025-07-04", profitLoss: -31376, marketValue: 9486992, buySell: 0 }, { date: "2025-07-07", profitLoss: 37615, marketValue: 9524610, buySell: 0 }, { date: "2025-07-08", profitLoss: -58134, marketValue: 9466475, buySell: 0 }, { date: "2025-07-09", profitLoss: 48911, marketValue: 9515385, buySell: 0 }, { date: "2025-07-10", profitLoss: 33200, marketValue: 9548587, buySell: 0 }, { date: "2025-07-11", profitLoss: 75941, marketValue: 9624528, buySell: 0 }, { date: "2025-07-14", profitLoss: 38882, marketValue: 9661111, buySell: 0 }, { date: "2025-07-15", profitLoss: -16970, marketValue: 9644141, buySell: 0 }, { date: "2025-07-16", profitLoss: 17590, marketValue: 9655972, buySell: 0 }, { date: "2025-07-17", profitLoss: 38466, marketValue: 9667158, buySell: 0 }, { date: "2025-07-18", profitLoss: -10165, marketValue: 9656996, buySell: 0 }, { date: "2025-07-21", profitLoss: -63245, marketValue: 9593748, buySell: 0 }, { date: "2025-07-22", profitLoss: -80047, marketValue: 9491749, buySell: 0 }, { date: "2025-07-23", profitLoss: 94884, marketValue: 9586634, buySell: 0 }, { date: "2025-07-24", profitLoss: -9655, marketValue: 9457240, buySell: 0 }, { date: "2025-07-25", profitLoss: -16952, marketValue: 9440288, buySell: 0 }, { date: "2025-07-28", profitLoss: -2980, marketValue: 9437306, buySell: 0 }, { date: "2025-07-29", profitLoss: -50048, marketValue: 9387255, buySell: 0 }, { date: "2025-07-30", profitLoss: 86281, marketValue: 9473539, buySell: 0 }, { date: "2025-07-31", profitLoss: -80350, marketValue: 9375035, buySell: 0 }, { date: "2025-08-01", profitLoss: 34826, marketValue: 9409864, buySell: 0 }, { date: "2025-08-04", profitLoss: 38908, marketValue: 9448771, buySell: 0 }, { date: "2025-08-05", profitLoss: 84939, marketValue: 9533714, buySell: 0 }, { date: "2025-08-06", profitLoss: 5425, marketValue: 9539139, buySell: 0 }, { date: "2025-08-07", profitLoss: -7964, marketValue: 9508133, buySell: 0 }, { date: "2025-08-08", profitLoss: -73557, marketValue: 9371016, buySell: 0 }, { date: "2025-08-11", profitLoss: -78162, marketValue: 9292851, buySell: 0 }, { date: "2025-08-12", profitLoss: 28941, marketValue: 9321795, buySell: 0 }, { date: "2025-08-13", profitLoss: 102533, marketValue: 9424331, buySell: 0 }, { date: "2025-08-14", profitLoss: 66498, marketValue: 9490831, buySell: 0 }, { date: "2025-08-15", profitLoss: 11949, marketValue: 9502782, buySell: 0 }, { date: "2025-08-18", profitLoss: 53102, marketValue: 9545154, buySell: 0 }, { date: "2025-08-19", profitLoss: -25203, marketValue: 9488133, buySell: 0 }, { date: "2025-08-20", profitLoss: -102838, marketValue: 9385293, buySell: 0 }, { date: "2025-08-21", profitLoss: 57653, marketValue: 9409947, buySell: 0 }
-                ];
 
                 const filteredInvestmentData = computed(() => {
                     if (!customStartDate.value || !customEndDate.value) {
@@ -2122,23 +2057,13 @@
                     }
                 }
 
-                function setupListeners(userId, userEmail) {
+                function setupListeners(userId) {
                     if (unsubscribeInvestmentData) unsubscribeInvestmentData();
 
                     const collRef = collection(db, `users/${userId}/investmentRecords`);
                     const q = query(collRef, orderBy("date", "asc"));
 
-                    unsubscribeInvestmentData = onSnapshot(q, async (snapshot) => {
-                        if (snapshot.empty && userEmail === 'jay198377@gmail.com') {
-                            const batch = writeBatch(db);
-                            jay198377InitialData.forEach(record => {
-                                const docRef = doc(collRef);
-                                batch.set(docRef, record);
-                            });
-                            await batch.commit();
-                            return;
-                        }
-
+                    unsubscribeInvestmentData = onSnapshot(q, (snapshot) => {
                         const data = [];
                         snapshot.forEach(docSnap => {
                             data.push({ id: docSnap.id, ...docSnap.data() });
@@ -2170,7 +2095,7 @@
                     onAuthStateChanged(auth, (user) => {
                         if (user) {
                             currentUser.value = user;
-                            setupListeners(user.uid, user.email);
+                            setupListeners(user.uid);
                         } else {
                             currentUser.value = null;
                             if (unsubscribeInvestmentData) unsubscribeInvestmentData();

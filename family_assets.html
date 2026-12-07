@@ -190,14 +190,13 @@
     </header>
 
     <!-- 主內容區塊 -->
-    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4 space-y-2.5 sm:space-y-3.5">
 
         <!-- 0. 成員多選器 & 月份回溯控制列 -->
-        <section class="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div class="space-y-1.5">
+        <section class="p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+            <div class="space-y-1">
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-600 dark:text-slate-300">選擇帳戶主人</span>
-                    <span class="text-[11px] text-slate-400">（預設 芯+文+晴+菲，可自由切換組合）</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2" id="ownerFilterBar">
                     <!-- 由 JS 動態生成：全家 + 各成員按鈕 -->
@@ -206,16 +205,16 @@
 
             <div class="flex items-center justify-between md:justify-end gap-2 pt-2 md:pt-0 border-t md:border-t-0 border-slate-100 dark:border-slate-800">
                 <label for="monthSelector" class="text-xs font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap">檢視月份：</label>
-                <select id="monthSelector" onchange="onMonthChange()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                <select id="monthSelector" onchange="onMonthChange()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
                     <!-- 由 JS 動態生成 -->
                 </select>
             </div>
         </section>
 
-        <!-- 1. 核心 KPI 總覽卡片 (手機 2x2 緊湊排列 / 電腦 4 欄) -->
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        <!-- 1. 核心 KPI 總覽卡片 (手機 2x2 緊湊排列 / 電腦 4 欄，含歷史最高資產) -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2.5">
             <!-- 所選總資產 -->
-            <div class="p-3 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-1 mb-1">
                     <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate" id="kpiTotalLabel">所選總資產 (TWD)</span>
                     <span class="p-1 sm:p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 shrink-0">
@@ -223,7 +222,7 @@
                     </span>
                 </div>
                 <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white truncate" id="kpiTotalAssets">-</div>
-                <div class="mt-1.5 space-y-0.5 text-[10px] sm:text-xs">
+                <div class="mt-1 space-y-0.5 text-[10px] sm:text-xs">
                     <div class="flex items-center justify-between gap-1">
                         <span class="text-slate-400 shrink-0">較上月</span>
                         <span id="kpiMoM" class="font-semibold truncate">-</span>
@@ -236,7 +235,7 @@
             </div>
 
             <!-- 可用現金（活錢） -->
-            <div class="p-3 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-1 mb-1">
                     <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">可用現金 (活錢)</span>
                     <span class="p-1 sm:p-1.5 rounded-lg bg-cyan-500/10 text-cyan-500 shrink-0">
@@ -244,7 +243,7 @@
                     </span>
                 </div>
                 <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-cyan-600 dark:text-cyan-400 truncate" id="kpiCashTotal">-</div>
-                <div class="mt-1.5 space-y-0.5 text-[10px] sm:text-xs">
+                <div class="mt-1 space-y-0.5 text-[10px] sm:text-xs">
                     <div class="flex items-center justify-between gap-1">
                         <span class="text-slate-400 shrink-0">現金佔比</span>
                         <span id="kpiCashRatio" class="font-semibold text-slate-600 dark:text-slate-300">-</span>
@@ -256,8 +255,8 @@
                 </div>
             </div>
 
-            <!-- 投資現值 -->
-            <div class="p-3 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <!-- 投資現值（併入投資佔比） -->
+            <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-1 mb-1">
                     <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">投資現值 (市場部位)</span>
                     <span class="p-1 sm:p-1.5 rounded-lg bg-orange-500/10 text-orange-500 shrink-0">
@@ -265,48 +264,46 @@
                     </span>
                 </div>
                 <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-orange-500 dark:text-orange-400 truncate" id="kpiInvestTotal">-</div>
-                <div class="mt-1.5 space-y-0.5 text-[10px] sm:text-xs">
+                <div class="mt-1 space-y-0.5 text-[10px] sm:text-xs">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-slate-400 shrink-0">投資佔比</span>
+                        <span id="kpiInvestRatio" class="font-semibold text-orange-500 dark:text-orange-400">-</span>
+                    </div>
                     <div class="flex items-center justify-between gap-1">
                         <span class="text-slate-400 shrink-0">較上月</span>
                         <span id="kpiInvestMoM" class="font-semibold truncate">-</span>
                     </div>
-                    <div class="flex items-center justify-between gap-1">
-                        <span class="text-slate-400 shrink-0">較去年</span>
-                        <span id="kpiInvestYoY" class="font-semibold truncate">-</span>
-                    </div>
                 </div>
             </div>
 
-            <!-- 投資佔比 -->
-            <div class="p-3 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+            <!-- 歷史最高資產 -->
+            <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
                 <div class="flex items-center justify-between gap-1 mb-1">
-                    <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">投資佔比 (%)</span>
-                    <span class="p-1 sm:p-1.5 rounded-lg bg-purple-500/10 text-purple-500 shrink-0">
-                        <ion-icon name="pie-chart-outline" class="text-base sm:text-lg block"></ion-icon>
+                    <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">歷史最高資產</span>
+                    <span class="p-1 sm:p-1.5 rounded-lg bg-amber-500/10 text-amber-500 shrink-0">
+                        <ion-icon name="trophy-outline" class="text-base sm:text-lg block"></ion-icon>
                     </span>
                 </div>
-                <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-purple-600 dark:text-purple-400 truncate" id="kpiInvestRatio">-</div>
-                <div class="mt-2 space-y-1">
-                    <div class="w-full h-2 rounded-full bg-cyan-500/30 overflow-hidden">
-                        <div id="kpiInvestBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-amber-500 dark:text-amber-400 truncate" id="kpiPeakAssets">-</div>
+                <div class="mt-1 space-y-0.5 text-[10px] sm:text-xs">
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-slate-400 shrink-0">創高月份</span>
+                        <span id="kpiPeakMonth" class="font-mono font-semibold text-slate-600 dark:text-slate-300">-</span>
                     </div>
-                    <div class="flex justify-between text-[10px] text-slate-400">
-                        <span>投資部位</span>
-                        <span>現金活錢</span>
+                    <div class="flex items-center justify-between gap-1">
+                        <span class="text-slate-400 shrink-0">距新高</span>
+                        <span id="kpiPeakDelta" class="font-mono font-semibold truncate">-</span>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- 1.5 區間存入統計（本月存入加總 / 今年以來 YTD / 自訂區間） -->
-        <section class="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3.5">
-            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-                <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">區間存入統計（本月存入加總）</h2>
-                        <span id="savingsRangeTitle" class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">芯+文+晴+菲 · 今年以來</span>
-                    </div>
-                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">加總選定區間內各月「本月存入（當月資產 − 上月資產）」數值</p>
+        <section class="p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">區間存入統計（本月存入加總）</h2>
+                    <span id="savingsRangeTitle" class="text-[11px] px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold">芯+文+晴+菲 · 今年以來</span>
                 </div>
 
                 <!-- 快捷區間按鈕 + 自訂起迄月份 -->
@@ -329,7 +326,7 @@
             </div>
 
             <!-- 4 項存入統計卡片 -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2.5">
                 <!-- 1. 區間累計存入 -->
                 <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/60 dark:border-slate-800/80">
                     <div class="text-[11px] text-slate-500 dark:text-slate-400">區間累計存入</div>
@@ -361,10 +358,10 @@
         </section>
 
         <!-- 2. 圖表分析區：左側 FIRE 風格圓環圖 + 右側長期資產趨勢圖 -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-3">
             <!-- FIRE 風格資產配置圓環圖 -->
-            <div class="lg:col-span-5 p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-[#0B1930] border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3">
+            <div class="lg:col-span-5 p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#0B1930] border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <div>
                         <h2 class="text-sm font-bold">資產配置圓環圖</h2>
                         <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" id="pieSubtitle">依所選成員動態統計</p>
@@ -382,8 +379,8 @@
             </div>
 
             <!-- 長期資產趨勢圖 -->
-            <div class="lg:col-span-7 p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 sm:mb-4">
+            <div class="lg:col-span-7 p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5 sm:mb-3">
                     <div>
                         <h2 class="text-sm font-bold">長期資產成長趨勢</h2>
                         <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" id="trendSubtitle">追蹤現金與投資的長期累積軌跡</p>
@@ -651,9 +648,9 @@
         let savingsStartIdx = 0;
         let savingsEndIdx = 0;
         let pieMode = "category"; // 'category' | 'owner' | 'account'
-        let trendMode = "stacked"; // 'stacked' | 'owners' | 'total'
+        let trendMode = "stacked"; // 'stacked' | 'owners' | 'total' | 'yearly'
         let trendRange = "ALL"; // '1Y' | '3Y' | '5Y' | 'ALL'
-        let tableCatFilter = "ALL"; // 'ALL' | '現金' | '投資'
+        let tableCatFilter = "ALL";
         let tableSortField = "value";
         let tableSortAsc = false;
         let pieChartInstance = null;
@@ -666,12 +663,13 @@
         let isMoneyHidden = localStorage.getItem("family_assets_hide_money") === "true";
 
         // ==========================================
-        // 2. 側邊選單 & 主題切換 & 隱私遮罩 & 提示訊息
+        // 2. 側邊選單與深淺主題切換
         // ==========================================
         function toggleSideMenu() {
             const overlay = document.getElementById("sideMenuOverlay");
             const drawer = document.getElementById("sideMenuDrawer");
             const isOpen = !drawer.classList.contains("-translate-x-full");
+
             if (isOpen) {
                 drawer.classList.add("-translate-x-full");
                 overlay.classList.add("opacity-0");
@@ -971,192 +969,37 @@
                 ? formatDeltaHtml(cur.cash - prev.cash, prev.cash)
                 : `<span class="text-slate-400">-</span>`;
 
-            // 投資現值
+            // 投資現值（併入投資佔比）
+            const investRatio = cur.total > 0 ? ((cur.invest / cur.total) * 100).toFixed(1) : "0.0";
             document.getElementById("kpiInvestTotal").textContent = fmtMoney(cur.invest);
+            document.getElementById("kpiInvestRatio").textContent = `${investRatio}%`;
             document.getElementById("kpiInvestMoM").innerHTML = prev
                 ? formatDeltaHtml(cur.invest - prev.invest, prev.invest)
                 : `<span class="text-slate-400">-</span>`;
-            document.getElementById("kpiInvestYoY").innerHTML = yoy
-                ? formatDeltaHtml(cur.invest - yoy.invest, yoy.invest)
-                : `<span class="text-slate-400">未滿一年</span>`;
 
-            // 投資佔比
-            const investRatio = cur.total > 0 ? ((cur.invest / cur.total) * 100).toFixed(1) : "0.0";
-            document.getElementById("kpiInvestRatio").textContent = `${investRatio}%`;
-            document.getElementById("kpiInvestBar").style.width = `${Math.min(100, Math.max(0, Number(investRatio)))}%`;
-        }
-
-        // ==========================================
-        // 6. 區間存入統計（本月存入加總 / 今年以來 YTD）
-        // ==========================================
-        function setSavingsPreset(preset, shouldRender = true) {
-            savingsPreset = preset;
-            const btnMap = {
-                THIS_MONTH: "btnSavMonth",
-                YTD: "btnSavYTD",
-                "3M": "btnSav3M",
-                "6M": "btnSav6M",
-                "1Y": "btnSav1Y",
-                ALL: "btnSavALL"
-            };
-            Object.entries(btnMap).forEach(([key, id]) => {
-                const el = document.getElementById(id);
-                if (!el) return;
-                el.className = key === preset
-                    ? "px-2.5 py-1 rounded-lg font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
-                    : "px-2.5 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer";
-            });
-
-            const endIdx = selectedMonthIdx;
-            let startIdx = endIdx;
-
-            if (preset === "THIS_MONTH") {
-                startIdx = endIdx;
-            } else if (preset === "YTD") {
-                const curMonthStr = dataset.months[endIdx] || "";
-                const curYearPrefix = curMonthStr.split("/")[0];
-                const janIdx = dataset.months.findIndex(m => m.startsWith(`${curYearPrefix}/01`));
-                startIdx = janIdx !== -1 ? janIdx : Math.max(0, endIdx - 11);
-            } else if (preset === "3M") {
-                startIdx = Math.max(0, endIdx - 2);
-            } else if (preset === "6M") {
-                startIdx = Math.max(0, endIdx - 5);
-            } else if (preset === "1Y") {
-                startIdx = Math.max(0, endIdx - 11);
-            } else if (preset === "ALL") {
-                startIdx = dataset.months.length > 1 ? 1 : 0;
+            // 歷史最高資產（掃描截至目前所有有效月份）
+            let peakVal = -1;
+            let peakMonth = "-";
+            for (let m = 0; m < dataset.months.length; m++) {
+                const t = getTotalsAtMonth(m);
+                if (t && t.total >= peakVal) {
+                    peakVal = t.total;
+                    peakMonth = dataset.months[m];
+                }
             }
 
-            savingsStartIdx = Math.min(startIdx, endIdx);
-            savingsEndIdx = endIdx;
-
-            document.getElementById("savingsStartSelector").value = String(savingsStartIdx);
-            document.getElementById("savingsEndSelector").value = String(savingsEndIdx);
-
-            if (shouldRender) renderSavingsStats();
-        }
-
-        function onSavingsRangeChange() {
-            let s = parseInt(document.getElementById("savingsStartSelector").value, 10) || 0;
-            let e = parseInt(document.getElementById("savingsEndSelector").value, 10) || 0;
-            if (s > e) {
-                [s, e] = [e, s];
-                document.getElementById("savingsStartSelector").value = String(s);
-                document.getElementById("savingsEndSelector").value = String(e);
-            }
-            savingsStartIdx = s;
-            savingsEndIdx = e;
-            setSavingsPreset("CUSTOM", false);
-            renderSavingsStats();
-        }
-
-        function renderSavingsStats() {
-            if (dataset.months.length === 0) {
-                document.getElementById("savingsRangeTitle").textContent = "尚未同步資料";
-                document.getElementById("savRangeTotal").textContent = fmtMoney(0);
-                document.getElementById("savRangeMonthsCount").textContent = "請點擊右上角「同步資料」載入";
-                document.getElementById("savRangeAvg").textContent = fmtMoney(0);
-                document.getElementById("savRangeStartEnd").textContent = "-";
-                document.getElementById("savRangeCashInvest").innerHTML = `<span class="text-slate-400 font-normal">尚無區間數據</span>`;
-                document.getElementById("savRangePositiveRatio").textContent = "-";
-                document.getElementById("savSelectedMonthLabel").textContent = "當月存入";
-                document.getElementById("savSelectedMonthVal").textContent = fmtMoney(0);
-                document.getElementById("savSelectedMonthPct").textContent = "-";
-                return;
-            }
-
-            const ownerLabel = getSelectedOwnerLabel();
-            const presetNames = {
-                THIS_MONTH: "本月",
-                YTD: "今年以來",
-                "3M": "近3月",
-                "6M": "近6月",
-                "1Y": "近1年",
-                ALL: "全部歷史",
-                CUSTOM: `${dataset.months[savingsStartIdx]} ~ ${dataset.months[savingsEndIdx]}`
-            };
-            document.getElementById("savingsRangeTitle").textContent = `${ownerLabel} · ${presetNames[savingsPreset] || ""}`;
-
-            let rangeTotal = 0;
-            let rangeCashDelta = 0;
-            let rangeInvestDelta = 0;
-            let positiveMonths = 0;
-            let validMonthCount = 0;
-
-            for (let m = savingsStartIdx; m <= savingsEndIdx; m++) {
-                if (m === 0) continue; // 第一期無上月基準，無法計算當月存入
-                const cur = getTotalsAtMonth(m);
-                const prev = getTotalsAtMonth(m - 1);
-                if (!cur || !prev) continue;
-
-                const diffTotal = cur.total - prev.total;
-                const diffCash = cur.cash - prev.cash;
-                const diffInvest = cur.invest - prev.invest;
-
-                rangeTotal += diffTotal;
-                rangeCashDelta += diffCash;
-                rangeInvestDelta += diffInvest;
-                if (diffTotal > 0) positiveMonths++;
-                validMonthCount++;
-            }
-
-            const totalEl = document.getElementById("savRangeTotal");
-            totalEl.textContent = formatSignedMoney(rangeTotal);
-            totalEl.className = `text-base sm:text-xl font-bold font-mono mt-0.5 truncate ${
-                rangeTotal > 0 ? "text-emerald-600 dark:text-emerald-400" : rangeTotal < 0 ? "text-rose-500 dark:text-rose-400" : "text-slate-900 dark:text-white"
-            }`;
-
-            const startLabel = dataset.months[savingsStartIdx] || "-";
-            const endLabel = dataset.months[savingsEndIdx] || "-";
-            document.getElementById("savRangeMonthsCount").textContent = `${startLabel} ~ ${endLabel}（共 ${validMonthCount} 個月）`;
-
-            // 平均每月存入
-            const avgMonthly = validMonthCount > 0 ? rangeTotal / validMonthCount : 0;
-            const avgEl = document.getElementById("savRangeAvg");
-            avgEl.textContent = formatSignedMoney(avgMonthly);
-            avgEl.className = `text-base sm:text-xl font-bold font-mono mt-0.5 truncate ${
-                avgMonthly > 0 ? "text-emerald-600 dark:text-emerald-400" : avgMonthly < 0 ? "text-rose-500 dark:text-rose-400" : "text-slate-900 dark:text-white"
-            }`;
-
-            const baseVal = getTotalsAtMonth(Math.max(0, savingsStartIdx - 1))?.total || 0;
-            const endVal = getTotalsAtMonth(savingsEndIdx)?.total || 0;
-            document.getElementById("savRangeStartEnd").textContent = isMoneyHidden
-                ? "**** → ****"
-                : `${(baseVal / 10000).toFixed(0)}萬 → ${(endVal / 10000).toFixed(0)}萬`;
-
-            // 區間結構增減（現金 vs 投資）
-            document.getElementById("savRangeCashInvest").innerHTML = `
-                <div class="flex justify-between">
-                    <span class="text-cyan-600 dark:text-cyan-400">現金</span>
-                    <span class="${rangeCashDelta >= 0 ? "text-cyan-600 dark:text-cyan-400" : "text-rose-500"}">${formatSignedMoney(rangeCashDelta)}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-orange-500 dark:text-orange-400">投資</span>
-                    <span class="${rangeInvestDelta >= 0 ? "text-orange-500 dark:text-orange-400" : "text-rose-500"}">${formatSignedMoney(rangeInvestDelta)}</span>
-                </div>
-            `;
-            const posPct = validMonthCount > 0 ? Math.round((positiveMonths / validMonthCount) * 100) : 0;
-            document.getElementById("savRangePositiveRatio").textContent = `正成長月份：${positiveMonths}/${validMonthCount} 月 (${posPct}%)`;
-
-            // 右下角：檢視月份的「本月存入」
-            const selMonthStr = dataset.months[selectedMonthIdx] || "-";
-            document.getElementById("savSelectedMonthLabel").textContent = `${selMonthStr} 本月存入`;
-            const curSel = getTotalsAtMonth(selectedMonthIdx);
-            const prevSel = selectedMonthIdx > 0 ? getTotalsAtMonth(selectedMonthIdx - 1) : null;
-
-            const selValEl = document.getElementById("savSelectedMonthVal");
-            if (curSel && prevSel) {
-                const monthDiff = curSel.total - prevSel.total;
-                const monthPct = prevSel.total > 0 ? ((monthDiff / prevSel.total) * 100).toFixed(2) : "0.00";
-                selValEl.textContent = formatSignedMoney(monthDiff);
-                selValEl.className = `text-base sm:text-xl font-bold font-mono mt-0.5 truncate ${
-                    monthDiff > 0 ? "text-emerald-600 dark:text-emerald-400" : monthDiff < 0 ? "text-rose-500 dark:text-rose-400" : "text-slate-900 dark:text-white"
-                }`;
-                document.getElementById("savSelectedMonthPct").textContent = `單月資產成長率：${monthDiff > 0 ? "+" : ""}${monthPct}%`;
+            if (dataset.months.length === 0 || peakVal < 0) {
+                document.getElementById("kpiPeakAssets").textContent = fmtMoney(0);
+                document.getElementById("kpiPeakMonth").textContent = "-";
+                document.getElementById("kpiPeakDelta").innerHTML = `<span class="text-slate-400">-</span>`;
             } else {
-                selValEl.textContent = isMoneyHidden ? "****" : "$0";
-                selValEl.className = "text-base sm:text-xl font-bold font-mono mt-0.5 truncate text-slate-400";
-                document.getElementById("savSelectedMonthPct").textContent = "無上月基準可比較";
+                document.getElementById("kpiPeakAssets").textContent = fmtMoney(peakVal);
+                document.getElementById("kpiPeakMonth").textContent = peakMonth;
+                const peakDeltaPct = peakVal > 0 ? ((cur.total - peakVal) / peakVal) * 100 : 0;
+                const isAtPeak = cur.total >= peakVal || Math.abs(peakDeltaPct) < 0.05;
+                document.getElementById("kpiPeakDelta").innerHTML = isAtPeak
+                    ? `<span class="text-emerald-600 dark:text-emerald-400">0.0% (創高)</span>`
+                    : `<span class="text-rose-500 dark:text-rose-400">${peakDeltaPct.toFixed(1)}%</span>`;
             }
         }
 

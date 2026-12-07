@@ -178,26 +178,27 @@
             </header>
 
             <!-- Summary Metrics -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-5 mb-6 sm:mb-8">
-                <div class="bg-gray-800 p-3 sm:p-4 rounded-2xl shadow-lg text-center">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5 sm:gap-2.5 mb-4 sm:mb-6">
+                <div class="bg-gray-800 p-2.5 sm:p-3.5 rounded-2xl shadow-lg text-center">
                     <h3 class="text-xs sm:text-sm font-medium text-gray-400">區間損益</h3>
                     <p :class="summary.totalProfitLossClass" class="text-lg sm:text-2xl font-semibold mt-1 truncate">{{ summary.totalProfitLoss }}</p>
                 </div>
-                <div class="bg-gray-800 p-3 sm:p-4 rounded-2xl shadow-lg text-center">
+                <div class="bg-gray-800 p-2.5 sm:p-3.5 rounded-2xl shadow-lg text-center">
                     <h3 class="text-xs sm:text-sm font-medium text-gray-400">區間報酬率</h3>
                     <p :class="summary.returnRateClass" class="text-lg sm:text-2xl font-semibold mt-1 truncate">{{ summary.returnRate }}</p>
                 </div>
-                <div class="bg-gray-800 p-3 sm:p-4 rounded-2xl shadow-lg text-center">
+                <div class="bg-gray-800 p-2.5 sm:p-3.5 rounded-2xl shadow-lg text-center">
                     <h3 class="text-xs sm:text-sm font-medium text-gray-400">區間買賣額 (萬)</h3>
                     <p :class="summary.totalBuySellClass" class="text-lg sm:text-2xl font-semibold mt-1 truncate">{{ summary.totalBuySell }}</p>
                 </div>
-                <div class="bg-gray-800 p-3 sm:p-4 rounded-2xl shadow-lg text-center">
+                <div class="bg-gray-800 p-2.5 sm:p-3.5 rounded-2xl shadow-lg text-center">
                     <h3 class="text-xs sm:text-sm font-medium text-gray-400">最新市值</h3>
                     <p class="text-lg sm:text-2xl font-semibold mt-1 text-white truncate">{{ summary.latestMarketValue }}</p>
                 </div>
-                <div class="bg-gray-800 p-3 sm:p-4 rounded-2xl shadow-lg text-center col-span-2 sm:col-span-1">
-                    <h3 class="text-xs sm:text-sm font-medium text-gray-400">區間最高市值</h3>
-                    <p class="text-lg sm:text-2xl font-semibold mt-1 text-white truncate">{{ summary.highestMarketValue }}</p>
+                <div class="bg-gray-800 p-2.5 sm:p-3.5 rounded-2xl shadow-lg text-center col-span-2 sm:col-span-1">
+                    <h3 class="text-xs sm:text-sm font-medium text-gray-400">歷史最高市值</h3>
+                    <p class="text-lg sm:text-2xl font-semibold mt-1 text-amber-400 truncate">{{ summary.highestMarketValue }}</p>
+                    <p class="text-[10px] sm:text-xs mt-1 truncate" :class="summary.peakDeltaClass">{{ summary.peakSubText }}</p>
                 </div>
             </div>
 
@@ -367,13 +368,13 @@
         </header>
 
         <!-- 主內容區塊 -->
-        <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
+        <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4 space-y-2.5 sm:space-y-3.5">
 
-            <!-- 1. 核心 KPI 總覽卡片 (手機 2x2 緊湊排列 / 電腦 4 欄) -->
-            <section class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+            <!-- 1. 核心 KPI 總覽卡片 (方案 B：4 張緊湊排列，含歷史最高市值與合併殖利率) -->
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-1.5 sm:gap-2.5">
                 <!-- 目前總市值 -->
-                <div class="p-3 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-1 mb-1 sm:mb-2">
+                <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-1 mb-1">
                         <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">目前總市值 (TWD)</span>
                         <span class="p-1 sm:p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500 shrink-0">
                             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -382,14 +383,55 @@
                         </span>
                     </div>
                     <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 dark:text-white truncate" id="kpiTotalMV">$0</div>
-                    <div class="mt-1 sm:mt-1.5 flex items-center justify-between gap-1 text-[10px] sm:text-xs truncate" id="kpiDailyChangeRow">
-                        <span class="text-slate-500 dark:text-slate-400 truncate">加總所有庫存部位現值</span>
+                    <div class="mt-1 flex items-center justify-between gap-1 text-[10px] sm:text-xs truncate" id="kpiDailyChangeRow"></div>
+                </div>
+
+                <!-- 歷史最高市值 -->
+                <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">歷史最高市值</span>
+                        <span class="p-1 sm:p-1.5 rounded-lg bg-amber-500/10 text-amber-500 shrink-0">
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-amber-500 dark:text-amber-400 truncate" id="kpiSummaryPeakMV">$0</div>
+                    <div class="mt-1 space-y-0.5 text-[10px] sm:text-xs">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-slate-400 shrink-0">創高日期</span>
+                            <span id="kpiSummaryPeakDate" class="font-mono font-medium text-slate-600 dark:text-slate-300 truncate">-</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-slate-400 shrink-0">距新高</span>
+                            <span id="kpiSummaryPeakDelta" class="font-mono font-semibold truncate">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 預估年領除權息（合併總體殖利率） -->
+                <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-1 mb-1">
+                        <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">預估年領除權息</span>
+                        <span class="p-1 sm:p-1.5 rounded-lg bg-purple-500/10 text-purple-500 shrink-0">
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-purple-600 dark:text-purple-400 truncate" id="kpiTotalDiv">$0</div>
+                    <div class="mt-1 space-y-0.5 text-[10px] sm:text-xs">
+                        <div class="flex items-center justify-between gap-1">
+                            <span class="text-slate-400 shrink-0">總體殖利率</span>
+                            <span id="kpiYield" class="font-mono font-bold text-purple-600 dark:text-purple-400">0.00%</span>
+                        </div>
+                        <div class="text-slate-500 dark:text-slate-400 truncate" id="kpiDivBreakdown">除息 $0 ＋ 除權 $0</div>
                     </div>
                 </div>
 
                 <!-- 持有檔數 -->
-                <div class="p-3 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-1 mb-1 sm:mb-2">
+                <div class="p-2.5 sm:p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between gap-1 mb-1">
                         <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">目前持有個股/ETF</span>
                         <span class="p-1 sm:p-1.5 rounded-lg bg-blue-500/10 text-blue-500 shrink-0">
                             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -401,47 +443,15 @@
                         <span class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight" id="kpiHoldingsCount">0 檔</span>
                         <span class="text-[10px] sm:text-xs text-slate-400 truncate" id="kpiWatchlistCount">/ 觀察名單共 0 檔</span>
                     </div>
-                    <div class="mt-1 sm:mt-1.5 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">依「庫存 > 0」自動統計</div>
-                </div>
-
-                <!-- 除權息共領 -->
-                <div class="p-3 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-1 mb-1 sm:mb-2">
-                        <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">預估年領除權息</span>
-                        <span class="p-1 sm:p-1.5 rounded-lg bg-amber-500/10 text-amber-500 shrink-0">
-                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7" />
-                            </svg>
-                        </span>
-                    </div>
-                    <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-amber-500 dark:text-amber-400 truncate" id="kpiTotalDiv">$0</div>
-                    <div class="mt-1 sm:mt-1.5 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate" id="kpiDivBreakdown">除息 $0 ＋ 除權 $0</div>
-                </div>
-
-                <!-- 總體殖利率 -->
-                <div class="p-3 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col justify-between">
-                    <div class="flex items-center justify-between gap-1 mb-1 sm:mb-2">
-                        <span class="text-[11px] sm:text-xs font-medium text-slate-500 dark:text-slate-400 truncate">總體殖利率</span>
-                        <span class="p-1 sm:p-1.5 rounded-lg bg-purple-500/10 text-purple-500 shrink-0">
-                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                            </svg>
-                        </span>
-                    </div>
-                    <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-purple-600 dark:text-purple-400 truncate" id="kpiYield">0.00%</div>
-                    <div class="mt-1 sm:mt-1.5 text-[10px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">除權息合計 ÷ 目前總市值</div>
                 </div>
             </section>
 
             <!-- 2. 圖表分析區 -->
-            <section class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-2 sm:gap-3">
                 <!-- 類別佔比圓餅圖 (FIRE 風格) -->
-                <div class="lg:col-span-5 p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-[#0B1930] border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
-                    <div class="flex items-center justify-between mb-2 sm:mb-3">
-                        <div>
-                            <h2 class="text-sm font-bold">資產類別配置佔比</h2>
-                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">依持股「類別」動態加總市值比例</p>
-                        </div>
+                <div class="lg:col-span-5 p-3 sm:p-4 rounded-2xl bg-white dark:bg-[#0B1930] border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-sm font-bold">資產類別配置佔比</h2>
                     </div>
                     <div class="relative flex-1 min-h-[380px] sm:min-h-[420px] flex items-center justify-center">
                         <canvas id="categoryChart"></canvas>
@@ -449,12 +459,9 @@
                 </div>
 
                 <!-- 前十大持股橫條圖 -->
-                <div class="lg:col-span-7 p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
-                    <div class="flex items-center justify-between mb-3 sm:mb-4">
-                        <div>
-                            <h2 class="text-sm font-bold">前 10 大核心持股排行</h2>
-                            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">單一標的最大市值與投資組合佔比</p>
-                        </div>
+                <div class="lg:col-span-7 p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+                    <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+                        <h2 class="text-sm font-bold">前 10 大核心持股排行</h2>
                         <span class="text-[11px] sm:text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium" id="top10WeightBadge">前十大佔比 --%</span>
                     </div>
                     <div class="relative flex-1 min-h-[270px] sm:min-h-[320px]">
@@ -464,12 +471,9 @@
             </section>
 
             <!-- 2.5 歷年股利與股票市值組合圖 (讀取「存股計算」O4:U100) -->
-            <section class="p-3.5 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 sm:mb-4">
-                    <div>
-                        <h2 class="text-sm font-bold">歷年股利與股票市值成長趨勢</h2>
-                        <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400" id="divHistorySubtitle">資料來源：「存股計算」O4:U100（堆疊柱狀：現金／股票股利；折線：股利Total／股票市值）</p>
-                    </div>
+            <section class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5 sm:mb-3">
+                    <h2 class="text-sm font-bold">歷年股利與股票市值成長趨勢</h2>
                     <div class="flex flex-wrap items-center gap-1.5">
                         <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold" id="latestYearDivBadge">最新年度股利 --</span>
                         <span class="text-[11px] px-2.5 py-1 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold" id="accumDivBadge">歷年累計股利 --</span>
@@ -929,6 +933,7 @@
 
             document.getElementById("kpiTotalMV").textContent = fmtMoney(totalMV);
             renderDailyChangeBadge();
+            renderSummaryPeakCard(totalMV);
             document.getElementById("kpiHoldingsCount").textContent = `${holdings.length} 檔`;
             document.getElementById("kpiWatchlistCount").textContent = `/ 觀察名單共 ${computedStocks.length} 檔`;
             document.getElementById("kpiTotalDiv").textContent = fmtMoney(totalDivAll);
@@ -946,6 +951,53 @@
             renderTable();
         }
 
+        // 渲染「歷史最高市值」卡片（整合 Sheet Y1/每日市值紀錄 與 Firestore 歷史紀錄）
+        function renderSummaryPeakCard(totalMV) {
+            const peakMvEl = document.getElementById("kpiSummaryPeakMV");
+            const peakDateEl = document.getElementById("kpiSummaryPeakDate");
+            const peakDeltaEl = document.getElementById("kpiSummaryPeakDelta");
+            if (!peakMvEl || !peakDateEl || !peakDeltaEl) return;
+
+            let peakCap = 0;
+            let peakDate = "";
+
+            if (dailyMarketSummary && Number(dailyMarketSummary.allTimeHighCap) > 0) {
+                peakCap = Number(dailyMarketSummary.allTimeHighCap);
+                peakDate = dailyMarketSummary.allTimeHighDate || "";
+            }
+            if (window.__vueAllTimeHigh && Number(window.__vueAllTimeHigh.marketValue) > peakCap) {
+                peakCap = Number(window.__vueAllTimeHigh.marketValue);
+                peakDate = window.__vueAllTimeHigh.date || peakDate;
+            }
+            if (totalMV > 0 && totalMV >= peakCap) {
+                peakCap = totalMV;
+                if (!peakDate || peakDate === "試算表 Y1 紀錄") {
+                    peakDate = dayjs().format("YYYY/MM/DD");
+                }
+            }
+
+            if (peakCap <= 0) {
+                peakMvEl.textContent = fmtMoney(0);
+                peakDateEl.textContent = "-";
+                peakDeltaEl.textContent = "-";
+                peakDeltaEl.className = "font-mono font-semibold text-slate-400 truncate";
+                return;
+            }
+
+            peakMvEl.textContent = fmtMoney(peakCap);
+            peakDateEl.textContent = peakDate || "-";
+
+            const deltaPct = ((totalMV - peakCap) / peakCap) * 100;
+            const isAtHigh = totalMV >= peakCap || Math.abs(deltaPct) < 0.005;
+            if (isAtHigh) {
+                peakDeltaEl.textContent = "0.00% (創高)";
+                peakDeltaEl.className = "font-mono font-semibold text-emerald-600 dark:text-emerald-400 truncate";
+            } else {
+                peakDeltaEl.textContent = `${deltaPct.toFixed(2)}%`;
+                peakDeltaEl.className = "font-mono font-semibold text-rose-500 dark:text-rose-400 truncate";
+            }
+        }
+
         // 渲染「目前總市值」卡片底部的 Z2 / Z3 今日漲跌狀態
         function renderDailyChangeBadge() {
             const rowEl = document.getElementById("kpiDailyChangeRow");
@@ -958,7 +1010,7 @@
                 isNaN(Number(dailyMarketSummary.dailyDiff))
             ) {
                 rowEl.removeAttribute("title");
-                rowEl.innerHTML = `<span class="text-slate-500 dark:text-slate-400 truncate">加總所有庫存部位現值</span>`;
+                rowEl.innerHTML = "";
                 return;
             }
 
@@ -1249,12 +1301,6 @@
             const isMobile = window.innerWidth < 640;
 
             const list = Array.isArray(dividendHistory) ? dividendHistory : [];
-            const subtitleEl = document.getElementById("divHistorySubtitle");
-            if (subtitleEl) {
-                subtitleEl.textContent = list.length === 0
-                    ? "尚未載入歷年股利資料（請點擊右上角「同步資料」連線 Google Sheet）"
-                    : `已同步「存股計算」共 ${list.length} 個年度紀錄（堆疊柱狀：現金／股票股利；折線：股利Total／股票市值）`;
-            }
 
             if (list.length > 0) {
                 const latest = list[list.length - 1];
@@ -1901,13 +1947,29 @@
 
                 const summary = computed(() => {
                     const data = filteredInvestmentData.value;
+                    const allData = investmentData.value;
                     if (data.length === 0) {
-                        return { totalProfitLoss: '-', totalBuySell: '-', latestMarketValue: '-', highestMarketValue: '-', returnRate: '-', returnRateClass: 'text-white', totalProfitLossClass: 'text-white', totalBuySellClass: 'text-white' };
+                        return { totalProfitLoss: '-', totalBuySell: '-', latestMarketValue: '-', highestMarketValue: '-', peakSubText: '-', peakDeltaClass: 'text-gray-400', returnRate: '-', returnRateClass: 'text-white', totalProfitLossClass: 'text-white', totalBuySellClass: 'text-white' };
                     }
 
                     const totalProfitLoss = data.reduce((acc, cur) => acc + cur.profitLoss, 0);
                     const totalBuySell = data.reduce((acc, cur) => acc + (cur.buySell || 0), 0);
                     const latestRecord = data[data.length - 1];
+
+                    // 計算全歷史最高市值（含年/月/日與距新高 %）
+                    let peakRec = allData[0];
+                    for (let i = 1; i < allData.length; i++) {
+                        if (allData[i].marketValue >= peakRec.marketValue) {
+                            peakRec = allData[i];
+                        }
+                    }
+                    const overallLatestMV = allData[allData.length - 1].marketValue;
+                    const peakDeltaPct = peakRec.marketValue > 0
+                        ? ((overallLatestMV - peakRec.marketValue) / peakRec.marketValue) * 100
+                        : 0;
+                    const isAtHigh = overallLatestMV >= peakRec.marketValue || Math.abs(peakDeltaPct) < 0.005;
+                    const peakDateFormatted = String(peakRec.date || '').replace(/-/g, '/');
+                    window.__vueAllTimeHigh = { marketValue: peakRec.marketValue, date: peakDateFormatted };
 
                     let returnRate = '-';
                     let returnRateClass = 'text-white';
@@ -1932,7 +1994,9 @@
                         totalProfitLoss: formatNumber(totalProfitLoss),
                         totalBuySell: isMoneyHidden.value ? '****' : totalBuySell.toFixed(1),
                         latestMarketValue: formatNumber(latestRecord.marketValue),
-                        highestMarketValue: formatNumber(Math.max(...data.map(d => d.marketValue))),
+                        highestMarketValue: formatNumber(peakRec.marketValue),
+                        peakSubText: `${peakDateFormatted} · 距新高 ${isAtHigh ? '0.00% (創高)' : peakDeltaPct.toFixed(2) + '%'}`,
+                        peakDeltaClass: isAtHigh ? 'text-emerald-400 font-medium' : 'text-rose-400 font-medium',
                         returnRate: returnRate,
                         returnRateClass: returnRateClass,
                         totalProfitLossClass: totalProfitLoss >= 0 ? 'text-green-400' : 'text-red-400',

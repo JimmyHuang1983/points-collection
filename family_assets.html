@@ -1004,6 +1004,182 @@
         }
 
         // ==========================================
+        // 6. 區間存入統計（本月存入加總 / 今年以來 YTD / 自訂區間）
+        // ==========================================
+        function setSavingsPreset(preset, shouldRender = true) {
+            savingsPreset = preset;
+            const btnMap = {
+                THIS_MONTH: "btnSavMonth",
+                YTD: "btnSavYTD",
+                "3M": "btnSav3M",
+                "6M": "btnSav6M",
+                "1Y": "btnSav1Y",
+                ALL: "btnSavALL"
+            };
+            Object.entries(btnMap).forEach(([k, id]) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.className = k === preset
+                    ? "px-2.5 py-1 rounded-lg font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm transition cursor-pointer"
+                    : "px-2.5 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer";
+            });
+
+            const totalLen = dataset.months.length;
+            if (totalLen === 0) {
+                savingsStartIdx = 0;
+                savingsEndIdx = 0;
+                if (shouldRender) renderSavingsStats();
+                return;
+            }
+
+            const endIdx = Math.min(selectedMonthIdx, totalLen - 1);
+            let startIdx = 0;
+
+            if (preset === "THIS_MONTH") {
+                startIdx = endIdx;
+            } else if (preset === "YTD") {
+                const targetYear = dataset.months[endIdx].split("/")[0];
+                const firstOfYear = dataset.months.findIndex(m => m.split("/")[0] === targetYear);
+                startIdx = firstOfYear !== -1 ? firstOfYear : 0;
+            } else if (preset === "3M") {
+                startIdx = Math.max(0, endIdx - 2);
+            } else if (preset === "6M") {
+                startIdx = Math.max(0, endIdx - 5);
+            } else if (preset === "1Y") {
+                startIdx = Math.max(0, endIdx - 11);
+            } else {
+                startIdx = 0;
+            }
+
+            savingsStartIdx = startIdx;
+            savingsEndIdx = endIdx;
+
+            const sStart = document.getElementById("savingsStartSelector");
+            const sEnd = document.getElementById("savingsEndSelector");
+            if (sStart) sStart.value = String(savingsStartIdx);
+            if (sEnd) sEnd.value = String(savingsEndIdx);
+
+            if (shouldRender) renderSavingsStats();
+        }
+
+        function onSavingsRangeChange() {
+            const sVal = parseInt(document.getElementById("savingsStartSelector").value, 10) || 0;
+            const eVal = parseInt(document.getElementById("savingsEndSelector").value, 10) || 0;
+            savingsStartIdx = Math.min(sVal, eVal);
+            savingsEndIdx = Math.max(sVal, eVal);
+            savingsPreset = "CUSTOM";
+
+            ["btnSavMonth", "btnSavYTD", "btnSav3M", "btnSav6M", "btnSav1Y", "btnSavALL"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.className = "px-2.5 py-1 rounded-lg font-medium text-slate-500 dark:text-slate-400 transition cursor-pointer";
+                }
+            });
+
+            renderSavingsStats();
+        }
+
+        function renderSavingsStats() {
+            const ownerLabel = getSelectedOwnerLabel();
+            const presetNames = {
+                THIS_MONTH: "本月",
+                YTD: "今年以來",
+                "3M": "近3月",
+                "6M": "近6月",
+                "1Y": "近1年",
+                ALL: "全部",
+                CUSTOM: "自訂區間"
+            };
+            document.getElementById("savingsRangeTitle").textContent = `${ownerLabel} · ${presetNames[savingsPreset] || "自訂區間"}`;
+
+            if (dataset.months.length === 0) {
+                document.getElementById("savRangeTotal").textContent = "-";
+                document.getElementById("savRangeMonthsCount").textContent = "-";
+                document.getElementById("savRangeAvg").textContent = "-";
+                document.getElementById("savRangeStartEnd").textContent = "-";
+                document.getElementById("savRangeCashInvest").textContent = "-";
+                document.getElementById("savRangePositiveRatio").textContent = "-";
+                document.getElementById("savSelectedMonthLabel").textContent = "當月存入";
+                document.getElementById("savSelectedMonthVal").textContent = "-";
+                document.getElementById("savSelectedMonthPct").textContent = "-";
+                return;
+            }
+
+            let totalSaved = 0;
+            let posMonths = 0;
+            let effectiveMonths = 0;
+
+            for (let m = savingsStartIdx; m <= savingsEndIdx; m++) {
+                const cur = getTotalsAtMonth(m);
+                const prev = m > 0 ? getTotalsAtMonth(m - 1) : null;
+                if (!cur) continue;
+                if (prev) {
+                    const diff = cur.total - prev.total;
+                    totalSaved += diff;
+                    if (diff > 0) posMonths++;
+                    effectiveMonths++;
+                } else if (savingsStartIdx === savingsEndIdx) {
+                    effectiveMonths = 1;
+                }
+            }
+
+            const avgSaved = effectiveMonths > 0 ? totalSaved / effectiveMonths : 0;
+            const startLabel = dataset.months[savingsStartIdx] || "";
+            const endLabel = dataset.months[savingsEndIdx] || "";
+
+            const baseTotals = savingsStartIdx > 0
+                ? getTotalsAtMonth(savingsStartIdx - 1)
+                : getTotalsAtMonth(0);
+            const endTotals = getTotalsAtMonth(savingsEndIdx) || { cash: 0, invest: 0, total: 0 };
+
+            const totalEl = document.getElementById("savRangeTotal");
+            totalEl.textContent = formatSignedMoney(totalSaved);
+            totalEl.className = `text-base sm:text-xl font-bold font-mono mt-0.5 truncate ${
+                totalSaved >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400"
+            }`;
+            document.getElementById("savRangeMonthsCount").textContent = `${startLabel} ~ ${endLabel}（共 ${effectiveMonths} 個月）`;
+
+            const avgEl = document.getElementById("savRangeAvg");
+            avgEl.textContent = formatSignedMoney(avgSaved);
+            avgEl.className = `text-base sm:text-xl font-bold font-mono mt-0.5 truncate ${
+                avgSaved >= 0 ? "text-slate-900 dark:text-white" : "text-rose-500 dark:text-rose-400"
+            }`;
+            document.getElementById("savRangeStartEnd").textContent = isMoneyHidden
+                ? "**** → ****"
+                : `${((baseTotals?.total || 0) / 10000).toFixed(0)}萬 → ${(endTotals.total / 10000).toFixed(0)}萬`;
+
+            const cashDiff = endTotals.cash - (baseTotals?.cash || 0);
+            const investDiff = endTotals.invest - (baseTotals?.invest || 0);
+            document.getElementById("savRangeCashInvest").innerHTML = `
+                <div class="text-cyan-600 dark:text-cyan-400 truncate">現金 ${formatSignedMoney(cashDiff)}</div>
+                <div class="text-orange-500 dark:text-orange-400 truncate">投資 ${formatSignedMoney(investDiff)}</div>
+            `;
+            const posPct = effectiveMonths > 0 ? Math.round((posMonths / effectiveMonths) * 100) : 0;
+            document.getElementById("savRangePositiveRatio").textContent = `正成長月份：${posMonths}/${effectiveMonths} 月 (${posPct}%)`;
+
+            // 檢視月份的當月存入
+            const selMonthLabel = dataset.months[selectedMonthIdx] || "";
+            const selCur = getTotalsAtMonth(selectedMonthIdx);
+            const selPrev = selectedMonthIdx > 0 ? getTotalsAtMonth(selectedMonthIdx - 1) : null;
+            document.getElementById("savSelectedMonthLabel").textContent = `${selMonthLabel} 當月存入`;
+
+            const selValEl = document.getElementById("savSelectedMonthVal");
+            if (selCur && selPrev) {
+                const mDiff = selCur.total - selPrev.total;
+                selValEl.textContent = formatSignedMoney(mDiff);
+                selValEl.className = `text-base sm:text-xl font-bold font-mono mt-0.5 truncate ${
+                    mDiff >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-500 dark:text-rose-400"
+                }`;
+                const mPct = selPrev.total > 0 ? ((mDiff / selPrev.total) * 100).toFixed(2) : "0.00";
+                document.getElementById("savSelectedMonthPct").textContent = `單月資產成長率：${mDiff >= 0 ? "+" : ""}${mPct}%`;
+            } else {
+                selValEl.textContent = "首期基準";
+                selValEl.className = "text-base sm:text-xl font-bold font-mono mt-0.5 truncate text-slate-400";
+                document.getElementById("savSelectedMonthPct").textContent = "-";
+            }
+        }
+
+        // ==========================================
         // 7. FIRE 風格圓環圖 & 長期趨勢圖
         // ==========================================
         function setPieMode(mode) {

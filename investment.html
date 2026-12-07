@@ -398,7 +398,7 @@
                     </div>
                     <div class="text-lg sm:text-2xl lg:text-3xl font-bold tracking-tight text-amber-500 dark:text-amber-400 truncate" id="kpiSummaryPeakMV">$0</div>
                     <div class="mt-1 space-y-0.5 text-[10px] sm:text-xs">
-                        <div class="flex items-center justify-between gap-1">
+                        <div id="kpiSummaryPeakDateRow" class="flex items-center justify-between gap-1">
                             <span class="text-slate-400 shrink-0">創高日期</span>
                             <span id="kpiSummaryPeakDate" class="font-mono font-medium text-slate-600 dark:text-slate-300 truncate">-</span>
                         </div>
@@ -954,6 +954,7 @@
         // 渲染「歷史最高市值」卡片（整合 Sheet Y1/每日市值紀錄 與 Firestore 歷史紀錄）
         function renderSummaryPeakCard(totalMV) {
             const peakMvEl = document.getElementById("kpiSummaryPeakMV");
+            const peakDateRowEl = document.getElementById("kpiSummaryPeakDateRow");
             const peakDateEl = document.getElementById("kpiSummaryPeakDate");
             const peakDeltaEl = document.getElementById("kpiSummaryPeakDelta");
             if (!peakMvEl || !peakDateEl || !peakDeltaEl) return;
@@ -963,7 +964,11 @@
 
             if (dailyMarketSummary && Number(dailyMarketSummary.allTimeHighCap) > 0) {
                 peakCap = Number(dailyMarketSummary.allTimeHighCap);
-                peakDate = dailyMarketSummary.allTimeHighDate || "";
+                const rawDate = String(dailyMarketSummary.allTimeHighDate || "").trim();
+                // 僅保留真實日期，若來自無日期的 Y1 則留空並隱藏日期列
+                if (rawDate && rawDate !== "試算表 Y1 紀錄" && rawDate !== "-") {
+                    peakDate = rawDate;
+                }
             }
             if (window.__vueAllTimeHigh && Number(window.__vueAllTimeHigh.marketValue) > peakCap) {
                 peakCap = Number(window.__vueAllTimeHigh.marketValue);
@@ -971,21 +976,28 @@
             }
             if (totalMV > 0 && totalMV >= peakCap) {
                 peakCap = totalMV;
-                if (!peakDate || peakDate === "試算表 Y1 紀錄") {
+                if (!peakDate) {
                     peakDate = dayjs().format("YYYY/MM/DD");
                 }
             }
 
             if (peakCap <= 0) {
                 peakMvEl.textContent = fmtMoney(0);
-                peakDateEl.textContent = "-";
+                if (peakDateRowEl) peakDateRowEl.classList.add("hidden");
+                peakDateEl.textContent = "";
                 peakDeltaEl.textContent = "-";
                 peakDeltaEl.className = "font-mono font-semibold text-slate-400 truncate";
                 return;
             }
 
             peakMvEl.textContent = fmtMoney(peakCap);
-            peakDateEl.textContent = peakDate || "-";
+            if (peakDate) {
+                if (peakDateRowEl) peakDateRowEl.classList.remove("hidden");
+                peakDateEl.textContent = peakDate;
+            } else {
+                if (peakDateRowEl) peakDateRowEl.classList.add("hidden");
+                peakDateEl.textContent = "";
+            }
 
             const deltaPct = ((totalMV - peakCap) / peakCap) * 100;
             const isAtHigh = totalMV >= peakCap || Math.abs(deltaPct) < 0.005;

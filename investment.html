@@ -568,7 +568,8 @@
                                     </tr>
                                     <tr v-for="record in reversedFilteredData" :key="record.id" class="group hover:bg-[var(--bg-hover)] transition-colors">
                                         <td class="sticky left-0 z-10 bg-[var(--bg-card)] group-hover:bg-[var(--bg-hover)] border-b border-r border-[var(--border-hairline)] dl-sticky-col px-4 py-2.5 whitespace-nowrap text-xs sm:text-sm font-medium text-[var(--ink-primary)] tabular-nums transition-colors">
-                                            {{ record.date }}
+                                            <span>{{ record.date }}</span>
+                                            <span v-if="record.autoSynced && !record.manuallyEdited" class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--brand-forest-soft)] text-[var(--brand-forest)]">自動</span>
                                         </td>
                                         <td class="border-b border-[var(--border-hairline)] px-4 py-2.5 whitespace-nowrap text-xs sm:text-sm text-right text-[var(--ink-primary)] tabular-nums">
                                             {{ formatNumber(record.marketValue) }}
@@ -580,7 +581,10 @@
                                             {{ record.buySell !== 0 ? (isMoneyHidden ? '****' : record.buySell) : '-' }}
                                         </td>
                                         <td class="border-b border-[var(--border-hairline)] px-4 py-2.5 whitespace-nowrap text-xs text-center">
-                                            <button @click="requestDeleteRecord(record.id)" class="text-[var(--ink-muted)] hover:text-[#b9382e] font-medium px-2 py-1 rounded-md hover:bg-[var(--up-bg)] transition cursor-pointer">刪除</button>
+                                            <div class="inline-flex items-center gap-1">
+                                                <button @click="openEditModal(record)" class="text-[var(--brand-forest)] hover:bg-[var(--brand-forest-soft)] font-medium px-2 py-1 rounded-md transition cursor-pointer">編輯</button>
+                                                <button @click="requestDeleteRecord(record.id)" class="text-[var(--ink-muted)] hover:text-[#b9382e] font-medium px-2 py-1 rounded-md hover:bg-[var(--up-bg)] transition cursor-pointer">刪除</button>
+                                            </div>
                                         </td>
                                     </tr>
                                 </tbody>
@@ -600,6 +604,42 @@
                     <button @click="pendingDeleteId = null" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium dl-btn-ghost cursor-pointer">取消</button>
                     <button @click="confirmDeleteRecord" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#b9382e] hover:bg-[#9c2d24] text-white transition cursor-pointer">確定刪除</button>
                 </div>
+            </div>
+        </div>
+
+        <!-- 編輯紀錄視窗 -->
+        <div v-if="editingRecord" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#14201a]/55 backdrop-blur-[2px]" @click.self="closeEditModal">
+            <div class="dl-card max-w-sm w-full p-6 shadow-2xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-serif text-lg font-semibold text-[var(--ink-primary)]">編輯投資紀錄</h3>
+                    <button @click="closeEditModal" class="p-1 rounded-lg text-[var(--ink-muted)] hover:bg-[var(--bg-subtle)] cursor-pointer" title="關閉">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <form @submit.prevent="handleSaveEdit" class="space-y-3">
+                    <div>
+                        <label for="edit-date" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-1">日期</label>
+                        <input type="date" id="edit-date" v-model="editForm.date" required class="dl-input w-full px-3 py-2 text-sm tabular-nums">
+                    </div>
+                    <div>
+                        <label for="edit-marketValue" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-1">市值</label>
+                        <input type="number" id="edit-marketValue" v-model.number="editForm.marketValue" required class="dl-input w-full px-3 py-2 text-sm tabular-nums">
+                    </div>
+                    <div>
+                        <label for="edit-profitLoss" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-1">損益</label>
+                        <input type="number" id="edit-profitLoss" v-model.number="editForm.profitLoss" required class="dl-input w-full px-3 py-2 text-sm tabular-nums">
+                    </div>
+                    <div>
+                        <label for="edit-buySell" class="block text-[11px] font-semibold uppercase tracking-wider text-[var(--ink-muted)] mb-1">買賣 (萬)</label>
+                        <input type="number" step="0.1" id="edit-buySell" v-model.number="editForm.buySell" placeholder="負數為買超, 正數為賣超" class="dl-input w-full px-3 py-2 text-sm tabular-nums">
+                    </div>
+                    <div class="flex justify-end gap-2.5 pt-2">
+                        <button type="button" @click="closeEditModal" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium dl-btn-ghost cursor-pointer">取消</button>
+                        <button type="submit" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold dl-btn-primary cursor-pointer">儲存變更</button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -666,7 +706,7 @@
         <!-- 主內容區塊 -->
         <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-5 space-y-3 sm:space-y-4">
 
-            <!-- 尚未同步快取提示條（於無本機快取資料時自動顯示，同步後自動隱藏） -->
+            <!-- 尚未同步快取提示條（無本機快取資料時自動顯示，同步後自動隱藏） -->
             <div id="summaryEmptyBanner" class="hidden flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-[var(--cache-bg)] border border-[var(--brand-sand)]/50 text-[var(--cache-ink)]">
                 <div class="text-xs sm:text-sm leading-relaxed">
                     <strong class="font-semibold">尚未載入持股總覽資料。</strong>
@@ -884,7 +924,7 @@
 
                     <div class="space-y-2">
                         <label class="text-sm font-semibold text-[var(--ink-primary)] block">方式二：綁定 Google Apps Script 網址（一鍵自動同步）</label>
-                        <p class="text-xs text-[var(--ink-muted)]">貼上部署好的 Apps Script Web App 網址，之後進入持股總覽會自動背景更新：</p>
+                        <p class="text-xs text-[var(--ink-muted)]">貼上部署好的 Apps Script Web App 網址，之後登入就會自動背景同步（並將網址備份至 Firebase 雲端）：</p>
                         <div class="flex gap-2 flex-col sm:flex-row">
                             <input type="url" id="gasUrlInput" placeholder="https://script.google.com/macros/s/..../exec" class="dl-input flex-1 px-3 py-2 text-xs" />
                             <button onclick="saveAndFetchGas()" class="px-4 py-2 rounded-xl text-xs font-semibold dl-btn-primary whitespace-nowrap cursor-pointer">
@@ -900,16 +940,107 @@
   var sheetCalc = ss.getSheetByName("存股計算");
   var holdingsValues = sheetHoldings ? sheetHoldings.getRange("A4:AA105").getDisplayValues() : [];
   var calcValues = sheetCalc ? sheetCalc.getRange("O4:U100").getDisplayValues() : [];
-  var zVals = sheetHoldings ? sheetHoldings.getRange("Z1:Z3").getValues() : [];
-  var dailySummary = zVals.length === 3 ? {
-    prevCloseCap: parseFloat(zVals[0][0]) || null,
-    dailyDiff: isNaN(parseFloat(zVals[1][0])) ? null : parseFloat(zVals[1][0]),
-    dailyPct: isNaN(parseFloat(zVals[2][0])) ? null : parseFloat(zVals[2][0]) * 100
-  } : null;
+
+  var dailySummary = null;
+  var dailyLogs = [];
+  var logSheet = ss.getSheetByName("每日市值紀錄");
+  var logRowsCache = [];
+
+  if (logSheet &amp;&amp; logSheet.getLastRow() &gt;= 2) {
+    var logRowCount = logSheet.getLastRow() - 1;
+    logRowsCache = logSheet.getRange(2, 1, logRowCount, 2).getDisplayValues();
+    var logNumVals = logSheet.getRange(2, 2, logRowCount, 2).getValues();
+    for (var m = 0; m &lt; logRowCount; m++) {
+      var rawDateStr = String(logRowsCache[m][0] || "").trim().replace(/\//g, "-");
+      var capVal = parseFloat(String(logNumVals[m][0]).replace(/[$,\s]/g, ""));
+      var diffVal = parseFloat(String(logNumVals[m][1]).replace(/[$,\s]/g, ""));
+      var dm = rawDateStr.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+      if (dm &amp;&amp; !isNaN(capVal) &amp;&amp; capVal &gt; 0) {
+        var normDate = dm[1] + "-" + ("0" + dm[2]).slice(-2) + "-" + ("0" + dm[3]).slice(-2);
+        dailyLogs.push({
+          date: normDate,
+          marketValue: Math.round(capVal),
+          profitLoss: isNaN(diffVal) ? null : Math.round(diffVal)
+        });
+      }
+    }
+  }
+
+  if (sheetHoldings) {
+    var yVals = sheetHoldings.getRange(5, 25, 101, 1).getValues();
+    var sheetCurrentCap = 0;
+    for (var y = 0; y &lt; yVals.length; y++) {
+      var v = parseFloat(yVals[y][0]);
+      if (!isNaN(v) &amp;&amp; v &gt; 0) sheetCurrentCap += v;
+    }
+    var tz = "Asia/Taipei";
+    var todayStr = Utilities.formatDate(new Date(), tz, "yyyy/MM/dd");
+    var y1Cap = parseFloat(sheetHoldings.getRange("Y1").getValue());
+    var maxLogCap = NaN;
+    var maxLogDate = "";
+    for (var k = 0; k &lt; logRowsCache.length; k++) {
+      var rDate = String(logRowsCache[k][0] || "").trim();
+      var rCap = parseFloat(String(logRowsCache[k][1] || "").replace(/[$,\s]/g, ""));
+      if (!isNaN(rCap) &amp;&amp; rCap &gt; 0 &amp;&amp; (isNaN(maxLogCap) || rCap &gt;= maxLogCap)) {
+        maxLogCap = rCap;
+        maxLogDate = rDate;
+      }
+    }
+    var allTimeHighCap = (!isNaN(maxLogCap) &amp;&amp; maxLogCap &gt; 0) ? maxLogCap : 0;
+    var allTimeHighDate = maxLogDate || "";
+    if (!isNaN(y1Cap) &amp;&amp; y1Cap &gt; allTimeHighCap) {
+      if (isNaN(maxLogCap) || Math.abs(y1Cap - maxLogCap) &gt;= 1) {
+        allTimeHighCap = y1Cap;
+        allTimeHighDate = "";
+      }
+    }
+    if (sheetCurrentCap &gt; 0 &amp;&amp; sheetCurrentCap &gt;= allTimeHighCap) {
+      allTimeHighCap = sheetCurrentCap;
+      allTimeHighDate = todayStr;
+    }
+    var zVals = sheetHoldings.getRange("Z1:Z3").getValues();
+    var zDisp = sheetHoldings.getRange("Z1:Z3").getDisplayValues();
+    var z1 = parseFloat(zVals[0][0]);
+    var z2 = parseFloat(zVals[1][0]);
+    var z3DispStr = String(zDisp[2][0] || "").trim();
+    var z3 = z3DispStr.indexOf("%") !== -1
+      ? parseFloat(z3DispStr.replace(/[%,\s]/g, ""))
+      : (isNaN(parseFloat(zVals[2][0])) ? NaN : parseFloat(zVals[2][0]) * 100);
+    if (!isNaN(z2)) {
+      dailySummary = {
+        prevCloseCap: !isNaN(z1) &amp;&amp; z1 &gt; 0 ? z1 : null,
+        dailyDiff: z2,
+        dailyPct: !isNaN(z3) ? z3 : null,
+        sheetCurrentCap: sheetCurrentCap &gt; 0 ? sheetCurrentCap : null,
+        allTimeHighCap: allTimeHighCap &gt; 0 ? allTimeHighCap : null,
+        allTimeHighDate: allTimeHighDate || null
+      };
+    } else {
+      var prevCloseCap = NaN;
+      if (logRowsCache.length &gt; 0) {
+        var lastIdx = logRowsCache.length - 1;
+        var lastRowDate = String(logRowsCache[lastIdx][0] || "").trim();
+        var baseIdx = (lastRowDate === todayStr &amp;&amp; lastIdx &gt;= 1) ? (lastIdx - 1) : lastIdx;
+        prevCloseCap = parseFloat(String(logRowsCache[baseIdx][1] || "").replace(/[$,\s]/g, ""));
+      }
+      var dailyDiff = (!isNaN(prevCloseCap) &amp;&amp; prevCloseCap &gt; 0 &amp;&amp; sheetCurrentCap &gt; 0) ? (sheetCurrentCap - prevCloseCap) : NaN;
+      var dailyPct = (!isNaN(dailyDiff) &amp;&amp; prevCloseCap &gt; 0) ? (dailyDiff / prevCloseCap) : NaN;
+      dailySummary = {
+        prevCloseCap: isNaN(prevCloseCap) ? null : prevCloseCap,
+        dailyDiff: isNaN(dailyDiff) ? null : dailyDiff,
+        dailyPct: isNaN(dailyPct) ? null : dailyPct * 100,
+        sheetCurrentCap: sheetCurrentCap &gt; 0 ? sheetCurrentCap : null,
+        allTimeHighCap: allTimeHighCap &gt; 0 ? allTimeHighCap : null,
+        allTimeHighDate: allTimeHighDate || null
+      };
+    }
+  }
+
   return ContentService.createTextOutput(JSON.stringify({
     holdings: holdingsValues,
     dividendHistory: calcValues,
-    dailySummary: dailySummary
+    dailySummary: dailySummary,
+    dailyLogs: dailyLogs
   })).setMimeType(ContentService.MimeType.JSON);
 }</pre>
                                 <button onclick="copyGasCode()" class="mt-2 px-3 py-1.5 rounded-lg dl-btn-ghost text-xs font-medium cursor-pointer">
@@ -980,7 +1111,6 @@
                 const isDark = document.documentElement.classList.contains("dark");
 
                 ctx.save();
-                // 繪製垂直細準星
                 ctx.beginPath();
                 ctx.moveTo(x, chartArea.top);
                 ctx.lineTo(x, chartArea.bottom);
@@ -1213,9 +1343,12 @@
             if (isCloudSyncing) return;
             isCloudSyncing = true;
 
+            const summaryViewEl = document.getElementById("summary-view");
+            const isSummaryVisible = summaryViewEl && !summaryViewEl.classList.contains("hidden");
+
             if (!isAuto) {
                 showToast("正在從 Google Sheet 雲端同步最新資料...");
-            } else {
+            } else if (isSummaryVisible) {
                 setSyncStatusText("資料狀態：背景同步 Google Sheet 中...", "背景同步中...");
             }
 
@@ -1225,9 +1358,17 @@
                 const holdingRows = Array.isArray(payload) ? payload : (payload?.holdings || []);
                 const divRows = Array.isArray(payload) ? [] : (payload?.dividendHistory || []);
                 const incomingDaily = Array.isArray(payload) ? null : (payload?.dailySummary || null);
+                const incomingDailyLogs = Array.isArray(payload) ? [] : (Array.isArray(payload?.dailyLogs) ? payload.dailyLogs : []);
 
                 const parsed = parseSheetRows(holdingRows);
                 const parsedDiv = parseDividendHistoryRows(divRows);
+
+                // 同步每日收盤紀錄至 Firestore（只補缺漏且市值有變動的日期）
+                let addedRecordsCount = 0;
+                if (incomingDailyLogs.length > 0 && window.__syncDailyLogsToFirestore) {
+                    const showOwnToast = isAuto && !isSummaryVisible;
+                    addedRecordsCount = await window.__syncDailyLogsToFirestore(incomingDailyLogs, showOwnToast);
+                }
 
                 if (parsed.length > 0 || parsedDiv.length > 0 || incomingDaily) {
                     if (parsed.length > 0) {
@@ -1246,14 +1387,25 @@
                     const nowStr = new Date().toLocaleString("zh-TW");
                     localStorage.setItem("portfolio_last_sync", nowStr);
                     setSyncStatusText(`資料狀態：雲端同步於 ${nowStr}`, `雲端同步 · ${nowStr}`);
-                    recalculateAll();
-                    const holdingCount = rawStocks.filter(s => s.shares > 0).length;
-                    showToast(isAuto
-                        ? `已自動同步最新資料（持股 ${holdingCount} 檔${parsedDiv.length > 0 ? ` / 歷年股利 ${parsedDiv.length} 年` : ""}）`
-                        : `雲端同步成功！更新 ${parsed.length} 筆持股${parsedDiv.length > 0 ? ` 與 ${parsedDiv.length} 年股利紀錄` : ""}`
-                    );
-                } else {
-                    if (!isAuto) showToast("雲端回傳資料為空，請檢查工作表範圍", false);
+
+                    if (summaryInitialized) {
+                        recalculateAll();
+                    }
+
+                    if (!isAuto || isSummaryVisible) {
+                        const holdingCount = rawStocks.filter(s => s.shares > 0).length;
+                        const extraMsg = addedRecordsCount > 0 ? `，並補齊 ${addedRecordsCount} 筆收盤紀錄` : "";
+                        showToast(isAuto
+                            ? `已自動同步最新資料（持股 ${holdingCount} 檔${parsedDiv.length > 0 ? ` / 歷年股利 ${parsedDiv.length} 年` : ""}${extraMsg}）`
+                            : `雲端同步成功！更新 ${parsed.length} 筆持股${parsedDiv.length > 0 ? ` 與 ${parsedDiv.length} 年股利紀錄` : ""}${extraMsg}`
+                        );
+                    }
+                } else if (!isAuto) {
+                    if (addedRecordsCount > 0) {
+                        showToast(`已補齊 ${addedRecordsCount} 筆收盤紀錄`);
+                    } else {
+                        showToast("雲端回傳資料為空，請檢查工作表範圍", false);
+                    }
                 }
             } catch (err) {
                 console.error(err);
@@ -2278,7 +2430,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, doc, deleteDoc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, doc, deleteDoc, getDoc, setDoc, updateDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const { createApp, ref, reactive, computed, onMounted, watch } = Vue;
 
@@ -2289,6 +2441,20 @@
                 const isMenuOpen = ref(false);
                 const investmentData = ref([]);
                 const pendingDeleteId = ref(null);
+                const editingRecord = ref(null);
+                const editForm = reactive({
+                    date: '',
+                    marketValue: null,
+                    profitLoss: null,
+                    buySell: 0,
+                });
+                const recordsLoaded = ref(false);
+                const settingsLoaded = ref(false);
+                const skippedAutoDates = ref(new Set());
+                let pendingDailyLogs = null;
+                let isSyncingDailyLogs = false;
+                let hasAutoSyncedOnOpen = false;
+
                 const showPnlBars = ref(false);
                 const isMoneyHidden = ref(localStorage.getItem('investment_hide_money') === 'true');
                 const form = reactive({
@@ -2574,34 +2740,162 @@
                     try {
                         const docRef = doc(db, 'users', userId, 'settings', 'portfolio');
                         const snap = await getDoc(docRef);
-                        const cloudUrl = snap.exists() ? String(snap.data()?.gasUrl || '').trim() : '';
+                        const data = snap.exists() ? snap.data() : {};
 
+                        const cloudSkipped = Array.isArray(data?.skippedAutoDates) ? data.skippedAutoDates : [];
+                        skippedAutoDates.value = new Set(cloudSkipped.map(d => String(d).trim()).filter(Boolean));
+
+                        const cloudUrl = String(data?.gasUrl || '').trim();
                         if (cloudUrl) {
                             const prevLocalUrl = localStorage.getItem('portfolio_gas_url') || '';
                             localStorage.setItem('portfolio_gas_url', cloudUrl);
                             const quickBtn = document.getElementById('quickSyncBtn');
                             if (quickBtn) quickBtn.classList.remove('hidden');
 
-                            // 若已經打開持股總覽畫面且網址有更新，立刻自動同步一次
                             const summaryView = document.getElementById('summary-view');
                             const isSummaryVisible = summaryView && !summaryView.classList.contains('hidden');
-                            if (isSummaryVisible && prevLocalUrl !== cloudUrl && window.quickCloudSync) {
+                            if (isSummaryVisible && prevLocalUrl !== cloudUrl && hasAutoSyncedOnOpen && window.quickCloudSync) {
                                 window.quickCloudSync(true);
                             }
                             return;
                         }
 
-                        // 雲端尚未存過，但這台裝置本機已有網址時，自動幫你備份上雲端
                         const localUrl = (localStorage.getItem('portfolio_gas_url') || '').trim();
                         if (localUrl) {
                             await saveGasUrlToCloud(localUrl);
                         }
                     } catch (error) {
                         console.error('讀取雲端 GAS 網址失敗:', error);
+                    } finally {
+                        settingsLoaded.value = true;
+                        tryFlushPendingDailyLogs();
+                        tryAutoSyncOnOpen();
                     }
                 }
 
+                async function syncDailyLogsToFirestore(dailyLogs, showOwnToast = true) {
+                    if (!Array.isArray(dailyLogs) || dailyLogs.length === 0) return 0;
+                    if (!currentUser.value || !db) return 0;
+
+                    if (!recordsLoaded.value || !settingsLoaded.value) {
+                        pendingDailyLogs = dailyLogs;
+                        return 0;
+                    }
+                    if (isSyncingDailyLogs) return 0;
+                    isSyncingDailyLogs = true;
+
+                    try {
+                        const sortedLogs = dailyLogs
+                            .map(item => ({
+                                date: String(item?.date || '').trim().replace(/\//g, '-'),
+                                marketValue: Math.round(Number(item?.marketValue) || 0),
+                                profitLoss: item?.profitLoss === null || item?.profitLoss === undefined || isNaN(Number(item?.profitLoss))
+                                    ? null
+                                    : Math.round(Number(item.profitLoss))
+                            }))
+                            .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date) && item.marketValue > 0)
+                            .sort((a, b) => a.date.localeCompare(b.date));
+
+                        if (sortedLogs.length === 0) return 0;
+
+                        const existingDates = new Set(investmentData.value.map(r => String(r.date || '').trim()));
+                        const knownTimeline = investmentData.value
+                            .map(r => ({ date: String(r.date || '').trim(), marketValue: Number(r.marketValue) || 0 }))
+                            .sort((a, b) => a.date.localeCompare(b.date));
+
+                        const toInsert = [];
+                        let prevLog = null;
+
+                        for (const log of sortedLogs) {
+                            // 已有紀錄 -> 不覆蓋
+                            if (existingDates.has(log.date)) {
+                                prevLog = log;
+                                continue;
+                            }
+                            // 使用者曾手動刪除或改期 -> 不重補
+                            if (skippedAutoDates.value.has(log.date)) {
+                                prevLog = log;
+                                continue;
+                            }
+
+                            // 找出日期嚴格早於 log.date 的上一筆紀錄
+                            let prevKnown = null;
+                            for (let i = knownTimeline.length - 1; i >= 0; i--) {
+                                if (knownTimeline[i].date < log.date) {
+                                    prevKnown = knownTimeline[i];
+                                    break;
+                                }
+                            }
+
+                            // 市值完全沒變動就不新增（同時比對 Firestore 前筆與試算表前筆）
+                            if ((prevKnown && prevKnown.marketValue === log.marketValue) ||
+                                (prevLog && prevLog.marketValue === log.marketValue)) {
+                                prevLog = log;
+                                continue;
+                            }
+
+                            const computedProfitLoss = prevKnown
+                                ? Math.round(log.marketValue - prevKnown.marketValue)
+                                : (log.profitLoss !== null ? log.profitLoss : 0);
+
+                            const rec = {
+                                date: log.date,
+                                marketValue: log.marketValue,
+                                profitLoss: computedProfitLoss,
+                                buySell: 0,
+                                autoSynced: true
+                            };
+
+                            toInsert.push(rec);
+                            existingDates.add(log.date);
+                            knownTimeline.push({ date: log.date, marketValue: log.marketValue });
+                            knownTimeline.sort((a, b) => a.date.localeCompare(b.date));
+                            prevLog = log;
+                        }
+
+                        if (toInsert.length === 0) return 0;
+
+                        // 以 auto_YYYY-MM-DD 為文件 ID，避免多裝置同時開啟產生重複紀錄
+                        for (const rec of toInsert) {
+                            const docRef = doc(db, 'users', currentUser.value.uid, 'investmentRecords', `auto_${rec.date}`);
+                            await setDoc(docRef, rec, { merge: false });
+                        }
+
+                        if (showOwnToast && window.showToast) {
+                            const latestAdded = toInsert[toInsert.length - 1];
+                            window.showToast(
+                                toInsert.length === 1
+                                    ? `已自動補齊 ${latestAdded.date} 收盤紀錄`
+                                    : `已自動補齊 ${toInsert.length} 筆收盤紀錄（最新 ${latestAdded.date}）`
+                            );
+                        }
+                        return toInsert.length;
+                    } catch (error) {
+                        console.error('自動補齊每日收盤紀錄失敗:', error);
+                        return 0;
+                    } finally {
+                        isSyncingDailyLogs = false;
+                    }
+                }
+
+                function tryFlushPendingDailyLogs() {
+                    if (!pendingDailyLogs || !recordsLoaded.value || !settingsLoaded.value || isSyncingDailyLogs) return;
+                    const logs = pendingDailyLogs;
+                    pendingDailyLogs = null;
+                    syncDailyLogsToFirestore(logs, true);
+                }
+
+                function tryAutoSyncOnOpen() {
+                    if (hasAutoSyncedOnOpen) return;
+                    if (!currentUser.value || !recordsLoaded.value || !settingsLoaded.value) return;
+                    const gasUrl = (localStorage.getItem('portfolio_gas_url') || '').trim();
+                    if (!gasUrl || !window.quickCloudSync) return;
+                    hasAutoSyncedOnOpen = true;
+                    window.quickCloudSync(true);
+                }
+
                 window.__saveGasUrlToCloud = saveGasUrlToCloud;
+                window.__syncDailyLogsToFirestore = syncDailyLogsToFirestore;
 
                 watch([filteredInvestmentData, isMoneyHidden, showPnlBars], renderChart);
 
@@ -2650,6 +2944,20 @@
                     try {
                         const collRef = collection(db, `users/${currentUser.value.uid}/investmentRecords`);
                         await addDoc(collRef, newRecord);
+
+                        // 若手動補回曾刪除過的日期，就從略過清單移除
+                        if (skippedAutoDates.value.has(newRecord.date)) {
+                            skippedAutoDates.value.delete(newRecord.date);
+                            try {
+                                const settingsRef = doc(db, 'users', currentUser.value.uid, 'settings', 'portfolio');
+                                await setDoc(settingsRef, {
+                                    skippedAutoDates: arrayRemove(newRecord.date)
+                                }, { merge: true });
+                            } catch (e) {
+                                console.warn('更新略過日期清單失敗:', e);
+                            }
+                        }
+
                         form.marketValue = null;
                         form.profitLoss = null;
                         form.buySell = null;
@@ -2661,15 +2969,84 @@
                     }
                 }
 
+                function openEditModal(record) {
+                    editingRecord.value = record;
+                    editForm.date = record.date;
+                    editForm.marketValue = record.marketValue;
+                    editForm.profitLoss = record.profitLoss;
+                    editForm.buySell = record.buySell ?? 0;
+                }
+
+                function closeEditModal() {
+                    editingRecord.value = null;
+                }
+
+                async function handleSaveEdit() {
+                    if (!editingRecord.value) return;
+                    if (!editForm.date || editForm.marketValue === null || editForm.marketValue === '' ||
+                        editForm.profitLoss === null || editForm.profitLoss === '') {
+                        window.showToast('請填寫日期、市值與損益', false);
+                        return;
+                    }
+
+                    const targetId = editingRecord.value.id;
+                    const oldDate = editingRecord.value.date;
+                    const newDate = editForm.date;
+
+                    try {
+                        const docRef = doc(db, `users/${currentUser.value.uid}/investmentRecords`, targetId);
+                        await updateDoc(docRef, {
+                            date: newDate,
+                            marketValue: Number(editForm.marketValue),
+                            profitLoss: Number(editForm.profitLoss),
+                            buySell: Number(editForm.buySell) || 0,
+                            manuallyEdited: true
+                        });
+
+                        // 若把自動同步紀錄的日期改掉了，將原日期加入略過清單避免下次又補回
+                        if (oldDate && oldDate !== newDate && editingRecord.value.autoSynced) {
+                            skippedAutoDates.value.add(oldDate);
+                            try {
+                                const settingsRef = doc(db, 'users', currentUser.value.uid, 'settings', 'portfolio');
+                                await setDoc(settingsRef, {
+                                    skippedAutoDates: arrayUnion(oldDate)
+                                }, { merge: true });
+                            } catch (e) {
+                                console.warn('更新略過日期清單失敗:', e);
+                            }
+                        }
+
+                        window.showToast('已更新投資紀錄');
+                        editingRecord.value = null;
+                    } catch (error) {
+                        console.error("Error updating document: ", error);
+                        window.showToast('更新失敗，請稍後再試。', false);
+                    }
+                }
+
                 function requestDeleteRecord(id) {
                     pendingDeleteId.value = id;
                 }
 
                 async function confirmDeleteRecord() {
                     if (!pendingDeleteId.value) return;
+                    const targetId = pendingDeleteId.value;
+                    const targetRec = investmentData.value.find(r => r.id === targetId);
                     try {
-                        const docRef = doc(db, `users/${currentUser.value.uid}/investmentRecords`, pendingDeleteId.value);
+                        const docRef = doc(db, `users/${currentUser.value.uid}/investmentRecords`, targetId);
                         await deleteDoc(docRef);
+
+                        if (targetRec && targetRec.date) {
+                            skippedAutoDates.value.add(targetRec.date);
+                            try {
+                                const settingsRef = doc(db, 'users', currentUser.value.uid, 'settings', 'portfolio');
+                                await setDoc(settingsRef, {
+                                    skippedAutoDates: arrayUnion(targetRec.date)
+                                }, { merge: true });
+                            } catch (e) {
+                                console.warn('更新略過日期清單失敗:', e);
+                            }
+                        }
                         window.showToast('已刪除該筆投資紀錄');
                     } catch (error) {
                         console.error("Error deleting document: ", error);
@@ -2691,9 +3068,12 @@
                             data.push({ id: docSnap.id, ...docSnap.data() });
                         });
                         investmentData.value = data;
+                        recordsLoaded.value = true;
                         if (activeRange.value === 'All') {
                             setRange('All');
                         }
+                        tryFlushPendingDailyLogs();
+                        tryAutoSyncOnOpen();
                     });
                 }
 
@@ -2719,11 +3099,16 @@
                         if (user) {
                             currentUser.value = user;
                             setupListeners(user.uid);
-                            loadGasUrlFromCloud(user.uid); // 新增這行：登入後自動讀取或備份 GAS 網址
+                            loadGasUrlFromCloud(user.uid);
                         } else {
                             currentUser.value = null;
                             if (unsubscribeInvestmentData) unsubscribeInvestmentData();
                             investmentData.value = [];
+                            recordsLoaded.value = false;
+                            settingsLoaded.value = false;
+                            hasAutoSyncedOnOpen = false;
+                            skippedAutoDates.value = new Set();
+                            pendingDailyLogs = null;
                         }
                         loading.value = false;
                     });
@@ -2735,6 +3120,7 @@
                     showPnlBars, togglePnlBars,
                     form, summary, activeRange, customStartDate, customEndDate,
                     filteredInvestmentData, reversedFilteredData, pendingDeleteId,
+                    editingRecord, editForm, openEditModal, closeEditModal, handleSaveEdit,
                     handleAddRecord, requestDeleteRecord, confirmDeleteRecord,
                     setRange, setCustomRange, formatNumber
                 };

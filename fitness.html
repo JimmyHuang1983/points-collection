@@ -104,6 +104,7 @@
         <div v-if="!currentUser && !loading" class="text-center py-20">
             <h1 class="text-3xl font-bold text-white mb-4">請先登入</h1>
             <p class="text-gray-400 mb-6">您需要登入才能存取您的健身成長紀錄。</p>
+            <p class="text-gray-500 text-sm mb-6">登入後，點「引體向上訓練」頁籤就能看到 8 週課表、回報訓練。</p>
             <a href="index.html" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">返回主頁登入</a>
         </div>
         
@@ -122,6 +123,13 @@
                 </div>
             </header>
 
+            <!-- 頁籤切換 -->
+            <div class="flex gap-2 mb-6">
+                <button @click="currentView = 'overview'" :class="currentView === 'overview' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'" class="flex-1 sm:flex-none px-5 py-3 rounded-xl font-bold text-base transition">紀錄總覽</button>
+                <button @click="currentView = 'training'" :class="currentView === 'training' ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'" class="flex-1 sm:flex-none px-5 py-3 rounded-xl font-bold text-base transition">引體向上訓練</button>
+            </div>
+
+            <div v-if="currentView === 'overview'">
             <!-- Chart Section -->
             <div class="bg-gray-800 p-4 sm:p-6 rounded-2xl shadow-lg mb-8">
                 <div class="flex flex-wrap justify-between items-center mb-4 gap-4">
@@ -213,6 +221,137 @@
                     </div>
                 </div>
             </div>
+            </div><!-- /overview -->
+
+            <!-- 引體向上訓練 -->
+            <div v-if="currentView === 'training'" class="space-y-6">
+                <!-- 下一堂課 -->
+                <div class="bg-gray-800 p-6 rounded-2xl shadow-lg">
+                    <div v-if="nextSession">
+                        <div class="flex flex-wrap items-center gap-2 mb-2">
+                            <span class="text-sm font-bold text-blue-400">第 {{ nextSession.week }} 週 · 第 {{ nextSession.index + 1 }} 堂（共 24 堂）</span>
+                            <span v-if="nextSession.date === todayStr" class="bg-emerald-600 text-white text-sm font-bold px-3 py-1 rounded-full">今天要練</span>
+                            <span v-else class="bg-gray-700 text-gray-300 text-sm px-3 py-1 rounded-full">下一訓練日：{{ nextSession.date }}</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold text-white mb-1">{{ typeLabel(nextSession.type) }} <span v-if="nextSession.note" class="text-lg text-gray-400">· {{ nextSession.note }}</span></h2>
+                        <p class="text-gray-400 mb-4">{{ nextSession.date }}（{{ nextSession.dayLabel }}）</p>
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span v-for="(n, i) in plannedFor(nextSession)" :key="i" class="bg-gray-700 text-white text-2xl font-extrabold px-4 py-2 rounded-xl">{{ n }}<span class="text-sm font-normal text-gray-400"> 下</span></span>
+                        </div>
+                        <p class="text-gray-300 mb-1">⏱ {{ nextSession.rest }}</p>
+                        <p class="text-gray-400 text-sm mb-5">{{ WARMUP_TEXT }}</p>
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <button @click="openReportForm" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl text-lg transition">練完了，回報</button>
+                            <button @click="skipSession" class="flex-1 sm:flex-none bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-3 px-4 rounded-xl transition">這次沒練</button>
+                        </div>
+                    </div>
+                    <div v-else>
+                        <h2 class="text-2xl font-bold text-white mb-2">🎉 8 週計畫完成了！</h2>
+                        <p class="text-gray-300">24 堂都練完了。目前單組最佳 {{ bestSingle }} 下，目標 20 下。</p>
+                    </div>
+                </div>
+
+                <!-- 回報表單 -->
+                <div v-if="showReportForm && nextSession" class="bg-gray-800 p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-bold text-white mb-4">回報：{{ nextSession.date }} {{ typeLabel(nextSession.type) }}</h3>
+                    <div v-for="(n, i) in plannedFor(nextSession)" :key="i" class="flex items-center justify-between gap-2 py-3 border-b border-gray-700">
+                        <div>
+                            <span class="text-white font-bold">{{ nextSession.type === 'test' ? '測試成績' : '第 ' + (i + 1) + ' 組' }}</span>
+                            <span class="text-gray-400 text-sm ml-2">目標 {{ n }} 下</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button @click="adjustSet(i, -1)" class="w-12 h-12 rounded-xl bg-gray-700 hover:bg-gray-600 text-white text-2xl font-bold">−</button>
+                            <span class="w-12 text-center text-2xl font-extrabold text-emerald-400">{{ reportActual[i] }}</span>
+                            <button @click="adjustSet(i, 1)" class="w-12 h-12 rounded-xl bg-gray-700 hover:bg-gray-600 text-white text-2xl font-bold">＋</button>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-sm font-medium text-gray-300 mb-2">最後一組餘力（還能再做幾下）</p>
+                        <div class="flex gap-2">
+                            <button v-for="r in [0,1,2,3]" :key="r" @click="reportReserve = r" :class="reportReserve === r ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'" class="flex-1 py-3 rounded-xl font-bold text-lg transition">{{ r === 3 ? '3+' : r }} 下</button>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-sm font-medium text-gray-300 mb-2">身體感覺</p>
+                        <div class="flex gap-2">
+                            <button v-for="f in ['輕鬆','剛好','吃力']" :key="f" @click="reportFeeling = f" :class="reportFeeling === f ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'" class="flex-1 py-3 rounded-xl font-bold text-lg transition">{{ f }}</button>
+                        </div>
+                    </div>
+                    <div class="mt-5 bg-gray-700/60 p-4 rounded-xl">
+                        <p class="text-sm font-medium text-gray-300 mb-2">休息計時器</p>
+                        <div class="flex items-center gap-2 mb-3">
+                            <button v-for="sec in timerOptions" :key="sec" @click="setTimerDuration(sec)" :class="timerDuration === sec ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'" class="px-3 py-2 rounded-lg font-bold text-sm transition">{{ sec }} 秒</button>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span class="text-3xl font-extrabold text-white tabular-nums">{{ timerDisplay }}</span>
+                            <button @click="startTimer" v-if="!timerRunning" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg">開始</button>
+                            <button @click="pauseTimer" v-if="timerRunning" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-4 py-2 rounded-lg">暫停</button>
+                            <button @click="resetTimer" class="bg-gray-600 hover:bg-gray-500 text-white font-bold px-4 py-2 rounded-lg">重設</button>
+                        </div>
+                    </div>
+                    <div class="flex gap-3 mt-5">
+                        <button @click="saveSession" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl text-lg transition">儲存回報</button>
+                        <button @click="showReportForm = false" class="bg-gray-700 hover:bg-gray-600 text-gray-200 font-bold py-3 px-5 rounded-xl transition">取消</button>
+                    </div>
+                </div>
+
+                <!-- 進度 -->
+                <div class="bg-gray-800 p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-bold text-white mb-3">進度：單組 {{ bestSingle }} / 20 下</h3>
+                    <div class="w-full bg-gray-700 rounded-full h-4 overflow-hidden">
+                        <div class="bg-emerald-500 h-4 rounded-full transition-all" :style="{ width: progressPct + '%' }"></div>
+                    </div>
+                    <p class="text-gray-400 text-sm mt-2">起點 13 下 → 目標 20 下 · 目前單組最佳 {{ bestSingle }} 下<span v-if="week4Test !== null">（第 4 週測到 {{ week4Test }} 下）</span></p>
+                    <p v-if="week4Test !== null" class="text-gray-300 text-sm mt-1">第 4 週測試成績已套用：第 5–7 週每組 {{ adjustDelta > 0 ? '+' + adjustDelta : adjustDelta }} 下。</p>
+                </div>
+
+                <!-- 全部課表 -->
+                <div class="bg-gray-800 p-6 rounded-2xl shadow-lg">
+                    <button @click="showFullPlan = !showFullPlan" class="w-full flex justify-between items-center text-left">
+                        <span class="text-xl font-bold text-white">全部課表（8 週 · 24 堂）</span>
+                        <span class="text-blue-400 font-bold">{{ showFullPlan ? '收起 ▲' : '展開 ▼' }}</span>
+                    </button>
+                    <div v-if="showFullPlan" class="mt-4 space-y-2">
+                        <div v-for="s in PLAN" :key="s.index" class="flex items-center justify-between gap-2 bg-gray-700/50 px-3 py-2 rounded-lg">
+                            <div class="min-w-0">
+                                <span class="text-white font-bold text-sm">第 {{ s.week }} 週 {{ s.dayLabel }}</span>
+                                <span class="text-gray-400 text-sm ml-2">{{ s.date }}</span>
+                                <span class="text-gray-300 text-sm ml-2">{{ typeLabel(s.type) }}：{{ setsLabel(s) }}</span>
+                            </div>
+                            <span :class="sessionStatus(s.index) === 'done' ? 'text-emerald-400' : sessionStatus(s.index) === 'skipped' ? 'text-gray-400' : 'text-blue-400'" class="text-sm font-bold whitespace-nowrap">{{ sessionStatus(s.index) === 'done' ? '✓ 已完成' : sessionStatus(s.index) === 'skipped' ? '已跳過' : '待練' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 訓練紀錄 -->
+                <div class="bg-gray-800 p-6 rounded-2xl shadow-lg">
+                    <h3 class="text-xl font-bold text-white mb-4">訓練紀錄</h3>
+                    <div v-if="pullupSessionsDesc.length === 0" class="text-gray-400 py-6 text-center">還沒有引體向上訓練紀錄</div>
+                    <div v-for="rec in pullupSessionsDesc" :key="rec.id" class="border-b border-gray-700 py-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <span class="text-white font-bold">{{ rec.date }}</span>
+                                <span class="text-gray-400 text-sm ml-2">第 {{ rec.week }} 週 {{ typeLabel(rec.dayType) }}</span>
+                                <span v-if="rec.skipped" class="text-gray-400 text-sm ml-2">已跳過</span>
+                            </div>
+                            <button @click="deletePullupSession(rec.id)" class="text-red-400 hover:text-red-300 text-sm px-2 py-1 rounded whitespace-nowrap">刪除</button>
+                        </div>
+                        <div v-if="!rec.skipped" class="text-gray-300 text-sm mt-1">
+                            實際：{{ rec.actual.join('、') }} 下 · 總量 {{ rec.total }} 下<span v-if="rec.reserve !== null && rec.reserve !== undefined"> · 餘力 {{ rec.reserve }} 下</span><span v-if="rec.feeling"> · {{ rec.feeling }}</span>
+                        </div>
+                        <div v-if="rec.dayType === 'test' && !rec.skipped" class="mt-2">
+                            <div v-if="editingTestId === rec.id" class="flex items-center gap-2">
+                                <button @click="decEditTest" class="w-10 h-10 rounded-lg bg-gray-700 text-white text-xl font-bold">−</button>
+                                <span class="w-10 text-center text-xl font-extrabold text-emerald-400">{{ editTestValue }}</span>
+                                <button @click="incEditTest" class="w-10 h-10 rounded-lg bg-gray-700 text-white text-xl font-bold">＋</button>
+                                <button @click="saveEditTest(rec)" class="bg-blue-600 text-white text-sm font-bold px-3 py-2 rounded-lg">儲存</button>
+                                <button @click="editingTestId = null" class="bg-gray-700 text-gray-200 text-sm font-bold px-3 py-2 rounded-lg">取消</button>
+                            </div>
+                            <button v-else @click="startEditTest(rec)" class="text-blue-400 hover:text-blue-300 text-sm">修改測試成績</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </main>
     </div>
 
@@ -220,9 +359,9 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, query, orderBy, onSnapshot, addDoc, deleteDoc, doc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const { createApp, ref, reactive, computed, onMounted, watch } = Vue;
+        const { createApp, ref, reactive, computed, onMounted, watch, nextTick } = Vue;
 
         const app = createApp({
             setup() {
@@ -253,6 +392,243 @@
                 const customItems = ref(JSON.parse(localStorage.getItem('fitness_custom_items')) || []);
                 const allAvailableItems = computed(() => [...defaultItems, ...customItems.value]);
 
+                // ===== 引體向上訓練（整合功能：8 週課表，2026-12-22 週二開始）=====
+                const currentView = ref('overview');
+                const pullupSessions = ref([]);
+                const showReportForm = ref(false);
+                const showFullPlan = ref(false);
+                const reportActual = ref([]);
+                const reportReserve = ref(null);
+                const reportFeeling = ref('');
+                const editingTestId = ref(null);
+                const editTestValue = ref(0);
+                const timerOptions = [60, 90, 120, 180];
+                const timerDuration = ref(60);
+                const timerLeft = ref(60);
+                const timerRunning = ref(false);
+                let timerId = null;
+                let unsubscribePullup = null;
+
+                const todayStr = dayjs().format('YYYY-MM-DD');
+                const WARMUP_TEXT = '熱身：懸吊 30 秒、肩胛下拉 6 下、輕鬆引體向上 3 下＋5 下，休 1 分鐘';
+
+                const PLAN_START = dayjs('2026-12-22');
+                const DAY_OFFSETS = [0, 2, 4]; // 週二、週四、週六
+                function planDate(week, day) {
+                    return PLAN_START.add((week - 1) * 7 + DAY_OFFSETS[day], 'day').format('YYYY-MM-DD');
+                }
+                let _pi = 0;
+                const _s = (week, day, type, sets, rest, note) => ({
+                    index: _pi++, week, day,
+                    dayLabel: ['週二', '週四', '週六'][day],
+                    date: planDate(week, day),
+                    type, sets, rest, note: note || ''
+                });
+                const PLAN = [
+                    _s(1, 0, 'ladder', [2, 4, 6, 8, 6, 4, 2], '組間 60–90 秒', ''),
+                    _s(1, 1, 'submax', [7, 7, 7, 7, 7], '組間 2–3 分鐘', ''),
+                    _s(1, 2, 'main', [11, 6, 6, 6], '主組後休 3–4 分鐘', ''),
+                    _s(2, 0, 'ladder', [3, 5, 7, 8, 6, 4, 2], '組間 60–90 秒', ''),
+                    _s(2, 1, 'submax', [8, 7, 7, 7, 7], '組間 2–3 分鐘', ''),
+                    _s(2, 2, 'main', [11, 7, 6, 6], '主組後休 3–4 分鐘', ''),
+                    _s(3, 0, 'ladder', [3, 5, 7, 9, 7, 5, 3], '組間 60–90 秒', ''),
+                    _s(3, 1, 'submax', [8, 8, 8, 8, 8], '組間 2–3 分鐘', ''),
+                    _s(3, 2, 'main', [12, 7, 7, 6], '主組後休 3–4 分鐘', ''),
+                    _s(4, 0, 'ladder', [2, 4, 6, 6, 4, 2], '組間 60–90 秒', '減量'),
+                    _s(4, 1, 'submax', [6, 6, 6, 6], '組間 2–3 分鐘', '減量'),
+                    _s(4, 2, 'test', [15], '測前充分熱身', '全力測試，目標 15 下'),
+                    _s(5, 0, 'ladder', [3, 5, 7, 9, 7, 5, 3], '組間 60–90 秒', ''),
+                    _s(5, 1, 'submax', [9, 8, 8, 8, 8], '組間 2–3 分鐘', ''),
+                    _s(5, 2, 'main', [13, 7, 7, 7], '主組後休 3–4 分鐘', ''),
+                    _s(6, 0, 'ladder', [3, 6, 8, 9, 8, 6, 3], '組間 60–90 秒', ''),
+                    _s(6, 1, 'submax', [9, 9, 9, 9, 9], '組間 2–3 分鐘', ''),
+                    _s(6, 2, 'main', [13, 8, 7, 7], '主組後休 3–4 分鐘', ''),
+                    _s(7, 0, 'ladder', [4, 6, 8, 10, 8, 6, 4], '組間 60–90 秒', ''),
+                    _s(7, 1, 'submax', [10, 9, 9, 9, 8], '組間 2–3 分鐘', ''),
+                    _s(7, 2, 'main', [14, 8, 8, 7], '主組後休 3–4 分鐘', ''),
+                    _s(8, 0, 'ladder', [2, 4, 6, 8, 6, 4, 2], '組間 60–90 秒', '收尾'),
+                    _s(8, 1, 'submax', [6, 6, 6], '組間 2–3 分鐘', '輕鬆'),
+                    _s(8, 2, 'test', [20], '測前充分熱身', '全力測試，挑戰 20 下')
+                ];
+
+                const TYPE_LABELS = { ladder: '階梯組', submax: '次最大組數', main: '主組＋退階組', test: '全力測試' };
+                function typeLabel(type) { return TYPE_LABELS[type] || type; }
+
+                const week4Test = computed(() => {
+                    const rec = pullupSessions.value.find(r => r.sessionIndex === 11 && !r.skipped && r.actual && r.actual.length > 0);
+                    return rec ? rec.actual[0] : null;
+                });
+                const week8Test = computed(() => {
+                    const rec = pullupSessions.value.find(r => r.sessionIndex === 23 && !r.skipped && r.actual && r.actual.length > 0);
+                    return rec ? rec.actual[0] : null;
+                });
+                const adjustDelta = computed(() => {
+                    if (week4Test.value === null) return 0;
+                    if (week4Test.value <= 14) return -1;
+                    if (week4Test.value >= 16) return 1;
+                    return 0;
+                });
+                function plannedFor(session) {
+                    if (!session) return [];
+                    if (session.week >= 5 && session.week <= 7 && adjustDelta.value !== 0) {
+                        return session.sets.map(n => Math.max(1, n + adjustDelta.value));
+                    }
+                    return session.sets;
+                }
+                function setsLabel(session) {
+                    const sets = plannedFor(session);
+                    if (session.type === 'main') return `主組 ${sets[0]} ＋ 退階 ${sets.slice(1).join('、')}`;
+                    if (session.type === 'test') return `單組測試（目標 ${sets[0]} 下）`;
+                    return sets.join('-') + ' 下';
+                }
+
+                const doneIndexes = computed(() => new Set(pullupSessions.value.map(r => r.sessionIndex)));
+                const nextSession = computed(() => PLAN.find(s => !doneIndexes.value.has(s.index)) || null);
+                const bestSingle = computed(() => {
+                    let best = 13;
+                    if (week4Test.value !== null) best = Math.max(best, week4Test.value);
+                    if (week8Test.value !== null) best = Math.max(best, week8Test.value);
+                    return best;
+                });
+                const progressPct = computed(() => Math.min(100, Math.max(0, (bestSingle.value - 13) / (20 - 13) * 100)));
+                const pullupSessionsDesc = computed(() => [...pullupSessions.value].sort((a, b) => new Date(b.date) - new Date(a.date)));
+                function sessionStatus(index) {
+                    const rec = pullupSessions.value.find(r => r.sessionIndex === index);
+                    if (!rec) return 'pending';
+                    return rec.skipped ? 'skipped' : 'done';
+                }
+
+                const timerDisplay = computed(() => {
+                    const m = Math.floor(timerLeft.value / 60);
+                    const s = timerLeft.value % 60;
+                    return `${m}:${String(s).padStart(2, '0')}`;
+                });
+                function startTimer() {
+                    if (timerRunning.value) return;
+                    if (timerLeft.value <= 0) timerLeft.value = timerDuration.value;
+                    timerRunning.value = true;
+                    timerId = setInterval(() => {
+                        timerLeft.value -= 1;
+                        if (timerLeft.value <= 0) pauseTimer();
+                    }, 1000);
+                }
+                function pauseTimer() {
+                    if (timerId) clearInterval(timerId);
+                    timerId = null;
+                    timerRunning.value = false;
+                }
+                function resetTimer() {
+                    pauseTimer();
+                    timerLeft.value = timerDuration.value;
+                }
+                function setTimerDuration(sec) {
+                    timerDuration.value = sec;
+                    resetTimer();
+                }
+
+                function openReportForm() {
+                    if (!nextSession.value) return;
+                    reportActual.value = plannedFor(nextSession.value).slice();
+                    reportReserve.value = null;
+                    reportFeeling.value = '';
+                    resetTimer();
+                    showReportForm.value = true;
+                }
+                function adjustSet(i, delta) {
+                    const v = (reportActual.value[i] || 0) + delta;
+                    reportActual.value[i] = Math.max(0, v);
+                }
+                async function saveSession() {
+                    if (!nextSession.value || !currentUser.value) return;
+                    const s = nextSession.value;
+                    const actual = reportActual.value.slice();
+                    const docData = {
+                        sessionIndex: s.index,
+                        date: s.date,
+                        week: s.week,
+                        dayType: s.type,
+                        planned: plannedFor(s),
+                        actual,
+                        total: actual.reduce((a, b) => a + b, 0),
+                        reserve: reportReserve.value,
+                        feeling: reportFeeling.value,
+                        skipped: false,
+                        createdAt: new Date()
+                    };
+                    try {
+                        const collRef = collection(db, `users/${currentUser.value.uid}/pullupSessions`);
+                        await addDoc(collRef, docData);
+                        showReportForm.value = false;
+                    } catch (error) {
+                        console.error('Error saving pull-up session: ', error);
+                        alert('回報失敗，請檢查 Firestore 規則是否允許寫入 users/{uid}/pullupSessions。');
+                    }
+                }
+                async function skipSession() {
+                    if (!nextSession.value || !currentUser.value) return;
+                    const s = nextSession.value;
+                    try {
+                        const collRef = collection(db, `users/${currentUser.value.uid}/pullupSessions`);
+                        await addDoc(collRef, {
+                            sessionIndex: s.index,
+                            date: s.date,
+                            week: s.week,
+                            dayType: s.type,
+                            planned: plannedFor(s),
+                            actual: [],
+                            total: 0,
+                            reserve: null,
+                            feeling: '',
+                            skipped: true,
+                            createdAt: new Date()
+                        });
+                    } catch (error) {
+                        console.error('Error skipping pull-up session: ', error);
+                        alert('標記失敗，請檢查 Firestore 規則是否允許寫入 users/{uid}/pullupSessions。');
+                    }
+                }
+                async function deletePullupSession(id) {
+                    if (confirm('確定要刪除這筆引體向上訓練紀錄嗎？')) {
+                        try {
+                            const docRef = doc(db, `users/${currentUser.value.uid}/pullupSessions`, id);
+                            await deleteDoc(docRef);
+                        } catch (error) {
+                            console.error('Error deleting pull-up session: ', error);
+                            alert('刪除失敗。');
+                        }
+                    }
+                }
+                function startEditTest(rec) {
+                    editingTestId.value = rec.id;
+                    editTestValue.value = rec.actual && rec.actual.length > 0 ? rec.actual[0] : 0;
+                }
+                function decEditTest() { editTestValue.value = Math.max(0, editTestValue.value - 1); }
+                function incEditTest() { editTestValue.value = editTestValue.value + 1; }
+                async function saveEditTest(rec) {
+                    try {
+                        const docRef = doc(db, `users/${currentUser.value.uid}/pullupSessions`, rec.id);
+                        await updateDoc(docRef, { actual: [editTestValue.value], total: editTestValue.value });
+                        editingTestId.value = null;
+                    } catch (error) {
+                        console.error('Error updating test result: ', error);
+                        alert('修改失敗，請檢查 Firestore 規則。');
+                    }
+                }
+
+                function setupPullupListener(userId) {
+                    if (unsubscribePullup) unsubscribePullup();
+                    const collRef = collection(db, `users/${userId}/pullupSessions`);
+                    const q = query(collRef, orderBy('sessionIndex', 'asc'));
+                    unsubscribePullup = onSnapshot(q, (snapshot) => {
+                        const data = [];
+                        snapshot.forEach(docSnap => {
+                            data.push({ id: docSnap.id, ...docSnap.data() });
+                        });
+                        pullupSessions.value = data;
+                    });
+                }
+
+
                 let db, auth;
                 let fitnessChart;
                 let unsubscribe = null;
@@ -281,6 +657,12 @@
                 watch(allMemberNames, (newNames) => {
                     if (newNames.length > 0 && !selectedMember.value) {
                         selectedMember.value = newNames[0];
+                    }
+                });
+
+                watch(currentView, (v) => {
+                    if (v === 'overview') {
+                        nextTick(() => renderChart());
                     }
                 });
 
@@ -411,10 +793,13 @@
                         if (user) {
                             currentUser.value = user;
                             setupListeners(user.uid);
+                            setupPullupListener(user.uid);
                         } else {
                             currentUser.value = null;
                             if (unsubscribe) unsubscribe();
+                            if (unsubscribePullup) unsubscribePullup();
                             allRecords.value = [];
+                            pullupSessions.value = [];
                         }
                         loading.value = false;
                     });
@@ -424,7 +809,16 @@
                     loading, currentUser, isMenuOpen, toggleMenu,
                     form, allRecords, selectedMember, selectedItem,
                     allMemberNames, allAvailableItems, filteredRecords,
-                    addRecord, deleteRecord, addNewCustomItem
+                    addRecord, deleteRecord, addNewCustomItem,
+                    currentView, PLAN, pullupSessions, pullupSessionsDesc,
+                    nextSession, todayStr, WARMUP_TEXT,
+                    bestSingle, progressPct, week4Test, adjustDelta,
+                    showReportForm, showFullPlan, reportActual, reportReserve, reportFeeling,
+                    editingTestId, editTestValue, timerOptions, timerDuration, timerLeft, timerRunning, timerDisplay,
+                    typeLabel, plannedFor, setsLabel, sessionStatus,
+                    openReportForm, adjustSet, saveSession, skipSession,
+                    deletePullupSession, startEditTest, saveEditTest, decEditTest, incEditTest,
+                    startTimer, pauseTimer, resetTimer, setTimerDuration
                 };
             }
         });

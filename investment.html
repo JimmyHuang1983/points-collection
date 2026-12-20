@@ -64,20 +64,6 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
-
-    .freeze-table { border-collapse: separate; border-spacing: 0; }
-    .freeze-table thead th {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .freeze-table tbody td.sticky-col,
-    .freeze-table thead th.sticky-col {
-      position: sticky;
-      left: 0;
-    }
-    .freeze-table thead th.sticky-col { z-index: 30; }
-    .freeze-table tbody td.sticky-col { z-index: 10; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen antialiased selection:bg-blue-500/30">
@@ -227,7 +213,7 @@
           </div>
 
           <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-            <!-- 一鍵同步（內嵌 SVG 雙箭頭 sync 圖示，絕不消失） -->
+            <!-- 一鍵同步（內嵌 SVG 雙箭頭 sync 圖示） -->
             <button
               v-if="gasUrl"
               @click="syncFromGas(false)"
@@ -511,12 +497,12 @@
         </div>
       </section>
 
-      <!-- ========== 區塊 2：資產配置 (#sec-allocation)【深／淺色自適應 + 6項與可展開「其他」】 ========== -->
+      <!-- ========== 區塊 2：資產配置 (#sec-allocation) ========== -->
       <section
         id="sec-allocation"
-        class="scroll-mt-56 rounded-2xl p-5 sm:p-7 shadow-sm dark:shadow-lg border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0B1930] text-slate-900 dark:text-slate-100 transition-colors"
+        class="scroll-mt-56 rounded-2xl p-4 sm:p-7 shadow-sm dark:shadow-lg border border-slate-200 dark:border-slate-800/80 bg-white dark:bg-[#0B1930] text-slate-900 dark:text-slate-100 transition-colors"
       >
-        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4 sm:mb-5">
           <div class="flex items-baseline gap-3 flex-wrap">
             <h2 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">資產配置</h2>
             <span class="text-xs text-slate-500 dark:text-[#93B4E8]">點擊類別可跳至持股明細篩選；點擊「其他」可展開細項</span>
@@ -526,7 +512,7 @@
           </span>
         </div>
 
-        <div v-if="allocationAllItems.length > 0" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div v-if="allocationAllItems.length > 0" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
           <!-- 左欄：大尺寸 FIRE 正方形圓環圖 -->
           <div class="lg:col-span-5 flex justify-center lg:sticky lg:top-44">
             <div class="relative aspect-square w-full max-w-[360px] sm:max-w-[420px] lg:max-w-[460px]">
@@ -535,9 +521,8 @@
           </div>
 
           <!-- 右欄：前 6 項 ＋ 可展開的「其他」 -->
-          <div class="lg:col-span-7 space-y-2.5">
+          <div class="lg:col-span-7 space-y-2 sm:space-y-2.5">
             <template v-for="item in allocationRightList" :key="item.key">
-              <!-- 一般類別列 -->
               <button
                 v-if="!item.isOther"
                 @click="jumpToCategory(item.category)"
@@ -590,7 +575,6 @@
                   </div>
                 </button>
 
-                <!-- 展開後的詳細子類別 -->
                 <div v-if="isOtherExpanded" class="border-t border-slate-200 dark:border-white/10 bg-white/80 dark:bg-slate-950/35 px-3 py-2.5 space-y-2">
                   <button
                     v-for="sub in otherCategories"
@@ -624,13 +608,13 @@
         <div v-else class="py-16 text-center text-sm text-slate-400">尚無目前持股配置資料</div>
       </section>
 
-      <!-- ========== 區塊 3：預估股息 (#sec-dividend)【深／淺色自適應 + 6 項全加】 ========== -->
+      <!-- ========== 區塊 3：預估股息 (#sec-dividend)【手機緊湊 2 欄／桌面維持原 3 欄】 ========== -->
       <section
         id="sec-dividend"
-        class="scroll-mt-56 rounded-2xl p-5 sm:p-7 shadow-sm dark:shadow-lg border border-slate-200 dark:border-slate-700/60 bg-gradient-to-br from-white via-slate-50 to-blue-50/70 dark:from-[#0B1930] dark:via-[#0F203B] dark:to-[#132645] text-slate-900 dark:text-slate-100 transition-colors"
+        class="scroll-mt-56 rounded-2xl p-4 sm:p-7 shadow-sm dark:shadow-lg border border-slate-200 dark:border-slate-700/60 bg-gradient-to-br from-white via-slate-50 to-blue-50/70 dark:from-[#0B1930] dark:via-[#0F203B] dark:to-[#132645] text-slate-900 dark:text-slate-100 transition-colors"
       >
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 sm:gap-3 mb-3.5 sm:mb-5">
+          <div class="flex items-center gap-2.5 sm:gap-3">
             <h2 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">預估股息</h2>
             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300/80 dark:bg-amber-400/15 dark:text-amber-300 dark:border-amber-400/30 tabular-nums">
               殖利率 {{ dividendStats.totalYield.toFixed(2) }}%
@@ -641,7 +625,7 @@
           </span>
         </div>
 
-        <div class="mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div class="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2.5 sm:gap-3">
           <div>
             <div class="text-xs text-slate-500 dark:text-[#93B4E8] mb-1">預估年度總股利（除息領＋除權領）</div>
             <div class="text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white tabular-nums leading-none">
@@ -658,43 +642,45 @@
           </div>
         </div>
 
-        <!-- (1) 月均被動收入 / (2) 殖利率拆解 / (6) YoY -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5 mb-5">
-          <div class="rounded-xl p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none">
-            <div class="text-xs text-slate-500 dark:text-[#93B4E8] font-medium mb-2 flex items-center gap-1.5">
-              <ion-icon name="calendar-outline" class="text-sm"></ion-icon>
+        <!-- (1) 月均被動收入 / (2) 殖利率拆解 / (6) YoY：手機前 2 張並排減少留白，桌面維持 3 欄 -->
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-2.5 md:gap-3.5 mb-3 md:mb-5">
+          <div class="rounded-xl p-3 md:p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none flex flex-col justify-between">
+            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-[#93B4E8] font-medium mb-1.5 md:mb-2 flex items-center gap-1">
+              <ion-icon name="calendar-outline" class="text-sm shrink-0"></ion-icon>
               <span>月均被動收入</span>
             </div>
-            <div class="text-xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+            <div class="text-base sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums leading-tight">
               {{ formatCurrency(dividendStats.monthlyTotal) }}
-              <span class="text-xs font-normal text-slate-500 dark:text-slate-400">/ 月</span>
+              <span class="text-[11px] sm:text-xs font-normal text-slate-500 dark:text-slate-400">/月</span>
             </div>
-            <div class="mt-1.5 text-xs text-emerald-700 dark:text-emerald-300 font-medium tabular-nums">
-              純現金月均 {{ formatCurrency(dividendStats.monthlyCash) }}
+            <div class="mt-1 sm:mt-1.5 text-[11px] sm:text-xs text-emerald-700 dark:text-emerald-300 font-medium tabular-nums truncate">
+              純現金 {{ formatCurrency(dividendStats.monthlyCash) }}
             </div>
           </div>
 
-          <div class="rounded-xl p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none">
-            <div class="text-xs text-slate-500 dark:text-[#93B4E8] font-medium mb-2 flex items-center gap-1.5">
-              <ion-icon name="pie-chart-outline" class="text-sm"></ion-icon>
+          <div class="rounded-xl p-3 md:p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none flex flex-col justify-between">
+            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-[#93B4E8] font-medium mb-1.5 md:mb-2 flex items-center gap-1">
+              <ion-icon name="pie-chart-outline" class="text-sm shrink-0"></ion-icon>
               <span>殖利率拆解</span>
             </div>
-            <div class="flex items-center justify-between gap-2 text-sm tabular-nums mb-1.5">
-              <span class="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400"></span>現金殖利率
-              </span>
-              <span class="font-bold text-emerald-700 dark:text-emerald-300">{{ dividendStats.cashYield.toFixed(2) }}%</span>
-            </div>
-            <div class="flex items-center justify-between gap-2 text-sm tabular-nums">
-              <span class="text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400"></span>股票殖利率
-              </span>
-              <span class="font-bold text-amber-700 dark:text-amber-300">{{ dividendStats.stockYield.toFixed(2) }}%</span>
+            <div class="space-y-1 sm:space-y-1.5">
+              <div class="flex items-center justify-between gap-1 text-xs sm:text-sm tabular-nums">
+                <span class="text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0"></span>現金
+                </span>
+                <span class="font-bold text-emerald-700 dark:text-emerald-300">{{ dividendStats.cashYield.toFixed(2) }}%</span>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-xs sm:text-sm tabular-nums">
+                <span class="text-slate-600 dark:text-slate-300 flex items-center gap-1">
+                  <span class="w-2 h-2 rounded-full bg-amber-500 dark:bg-amber-400 shrink-0"></span>股票
+                </span>
+                <span class="font-bold text-amber-700 dark:text-amber-300">{{ dividendStats.stockYield.toFixed(2) }}%</span>
+              </div>
             </div>
           </div>
 
-          <div class="rounded-xl p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none">
-            <div class="text-xs text-slate-500 dark:text-[#93B4E8] font-medium mb-2 flex items-center justify-between gap-2">
+          <div class="col-span-2 md:col-span-1 rounded-xl p-3 md:p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none">
+            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-[#93B4E8] font-medium mb-1.5 md:mb-2 flex items-center justify-between gap-2">
               <span class="flex items-center gap-1.5">
                 <ion-icon name="trending-up-outline" class="text-sm"></ion-icon>
                 <span>較前年度實領 (YoY)</span>
@@ -704,7 +690,7 @@
             <template v-if="dividendYoY">
               <div class="flex items-baseline gap-2 flex-wrap tabular-nums">
                 <span
-                  class="text-xl font-extrabold"
+                  class="text-lg sm:text-xl font-extrabold"
                   :class="dividendYoY.diff > 0
                     ? 'text-rose-600 dark:text-rose-400'
                     : dividendYoY.diff < 0
@@ -725,21 +711,21 @@
                   {{ formatSignedPct(dividendYoY.pct) }}
                 </span>
               </div>
-              <div class="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+              <div class="mt-1 sm:mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                 {{ dividendYoY.prevYear }} 實領 {{ formatCurrency(dividendYoY.prevTotal) }} · 視當年除息與公告進度僅供參考
               </div>
             </template>
-            <div v-else class="text-xs text-slate-400 py-2">
+            <div v-else class="text-xs text-slate-400 py-1.5">
               尚無歷年股利紀錄可供比對
             </div>
           </div>
         </div>
 
         <!-- (3) 除息／除權雙色占比條 -->
-        <div class="rounded-xl p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none mb-5">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
+        <div class="rounded-xl p-3 md:p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none mb-3.5 md:mb-5">
+          <div class="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 text-xs mb-2">
             <span class="font-semibold text-slate-900 dark:text-white">除息／除權組成占比</span>
-            <div class="flex flex-wrap items-center gap-3 tabular-nums">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-0.5 tabular-nums text-[11px] sm:text-xs">
               <span class="text-emerald-700 dark:text-emerald-300 font-medium">
                 現金 {{ dividendStats.cashSharePct.toFixed(1) }}%（{{ formatCurrency(dividendStats.cash) }}）
               </span>
@@ -748,7 +734,7 @@
               </span>
             </div>
           </div>
-          <div class="h-3.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-900/70 flex">
+          <div class="h-3 sm:h-3.5 w-full rounded-full overflow-hidden bg-slate-200 dark:bg-slate-900/70 flex">
             <div
               class="h-full bg-gradient-to-r from-emerald-500 to-emerald-400 transition-all duration-500"
               :style="{ width: dividendStats.cashSharePct + '%' }"
@@ -763,8 +749,8 @@
         </div>
 
         <!-- 下方雙欄：(5) 年度股利目標達成率 ＋ (4) Top 5 股息貢獻標的 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-5 rounded-xl p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none flex flex-col justify-between">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4">
+          <div class="lg:col-span-5 rounded-xl p-3.5 sm:p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-2 mb-3">
                 <div class="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
@@ -842,13 +828,13 @@
                   </div>
                 </div>
               </template>
-              <div v-else-if="!goalEditing" class="py-5 text-center text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-white/15 rounded-xl">
+              <div v-else-if="!goalEditing" class="py-4 sm:py-5 text-center text-xs text-slate-500 dark:text-slate-400 border border-dashed border-slate-300 dark:border-white/15 rounded-xl">
                 尚未設定年度股利目標。<br />設定後將自動存於本機並同步至雲端。
               </div>
             </div>
           </div>
 
-          <div class="lg:col-span-7 rounded-xl p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none">
+          <div class="lg:col-span-7 rounded-xl p-3.5 sm:p-4 bg-white/90 dark:bg-white/[0.05] border border-slate-200/90 dark:border-white/10 shadow-sm dark:shadow-none">
             <div class="flex items-center justify-between gap-2 mb-3">
               <div class="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
                 <ion-icon name="trophy-outline" class="text-amber-500 dark:text-amber-300"></ion-icon>
@@ -902,7 +888,7 @@
 
       <!-- ========== 區塊 4：持股明細 (#sec-holdings) ========== -->
       <section id="sec-holdings" class="scroll-mt-56 space-y-5">
-        <!-- 上方：前 10 大核心持股滿版加粗橫條圖（X 軸改為市值，字體放大） -->
+        <!-- 上方：前 10 大核心持股滿版加粗橫條圖 -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm">
           <div class="flex items-center justify-between gap-2 mb-4">
             <h2 class="text-lg sm:text-xl font-bold tracking-tight">前 10 大核心持股</h2>
@@ -919,179 +905,179 @@
           </div>
         </div>
 
-        <!-- 下方：完整持股明細表 -->
-        <div id="holdings-table-anchor" class="scroll-mt-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm">
-          <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
-            <div class="flex items-center gap-2.5 flex-wrap">
-              <h3 class="text-base sm:text-lg font-bold tracking-tight">持股明細</h3>
-              <span class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                顯示 {{ filteredHoldings.length }} 檔
-              </span>
+        <!-- 下方：完整持股明細表（比照 family_assets.html 雙向凍結結構） -->
+        <div id="holdings-table-anchor" class="scroll-mt-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 space-y-3">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <h3 class="text-base sm:text-lg font-bold tracking-tight">持股明細</h3>
+                <span class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+                  顯示 {{ filteredHoldings.length }} 檔
+                </span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl text-xs font-semibold">
+                  <button
+                    @click="holdingViewMode = 'active'"
+                    :class="holdingViewMode === 'active' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'"
+                    class="px-2.5 py-1 rounded-lg transition"
+                  >
+                    僅看目前持股
+                  </button>
+                  <button
+                    @click="holdingViewMode = 'all'"
+                    :class="holdingViewMode === 'all' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'"
+                    class="px-2.5 py-1 rounded-lg transition"
+                  >
+                    全部觀察名單
+                  </button>
+                </div>
+
+                <div class="relative">
+                  <ion-icon name="search-outline" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></ion-icon>
+                  <input
+                    v-model="holdingSearch"
+                    type="text"
+                    placeholder="搜尋代號 / 股名…"
+                    class="pl-8 pr-7 py-1.5 w-44 sm:w-52 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
+                  />
+                  <button
+                    v-if="holdingSearch"
+                    @click="holdingSearch = ''"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  >
+                    <ion-icon name="close-circle" class="text-sm"></ion-icon>
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl text-xs font-semibold">
+            <div class="space-y-2">
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="text-slate-500 dark:text-slate-400 mr-1">估值：</span>
                 <button
-                  @click="holdingViewMode = 'active'"
-                  :class="holdingViewMode === 'active' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'"
-                  class="px-2.5 py-1 rounded-lg transition"
+                  v-for="v in ['全部', '便宜價', '合理價', '貴']"
+                  :key="v"
+                  @click="valuationFilter = v"
+                  :class="[
+                    'px-2.5 py-1 rounded-full font-semibold transition border',
+                    valuationFilter === v
+                      ? v === '便宜價'
+                        ? 'bg-emerald-600 text-white border-emerald-600'
+                        : v === '合理價'
+                          ? 'bg-amber-500 text-slate-950 border-amber-500'
+                          : v === '貴'
+                            ? 'bg-rose-600 text-white border-rose-600'
+                            : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-transparent'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                  ]"
                 >
-                  僅看目前持股
-                </button>
-                <button
-                  @click="holdingViewMode = 'all'"
-                  :class="holdingViewMode === 'all' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400'"
-                  class="px-2.5 py-1 rounded-lg transition"
-                >
-                  全部觀察名單
+                  {{ v }}
                 </button>
               </div>
 
-              <div class="relative">
-                <ion-icon name="search-outline" class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></ion-icon>
-                <input
-                  v-model="holdingSearch"
-                  type="text"
-                  placeholder="搜尋代號 / 股名…"
-                  class="pl-8 pr-7 py-1.5 w-44 sm:w-52 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:border-blue-500"
-                />
+              <!-- 類別膠囊：只列出有庫存張數的類別 -->
+              <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                <span class="text-slate-500 dark:text-slate-400 mr-1">類別：</span>
                 <button
-                  v-if="holdingSearch"
-                  @click="holdingSearch = ''"
-                  class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                  @click="categoryFilter = '全部'"
+                  :class="[
+                    'px-2.5 py-1 rounded-full font-semibold transition border',
+                    categoryFilter === '全部'
+                      ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-transparent'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                  ]"
                 >
-                  <ion-icon name="close-circle" class="text-sm"></ion-icon>
+                  全部
+                </button>
+                <button
+                  v-for="cat in availableCategories"
+                  :key="cat.category"
+                  @click="categoryFilter = categoryFilter === cat.category ? '全部' : cat.category"
+                  :class="[
+                    'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold transition border',
+                    categoryFilter === cat.category
+                      ? 'bg-blue-600 text-white border-blue-600'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
+                  ]"
+                >
+                  <span class="w-2 h-2 rounded-full" :style="{ backgroundColor: cat.color }"></span>
+                  {{ cat.category }}
                 </button>
               </div>
             </div>
           </div>
 
-          <div class="space-y-2.5 mb-4">
-            <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="text-slate-500 dark:text-slate-400 mr-1">估值：</span>
-              <button
-                v-for="v in ['全部', '便宜價', '合理價', '貴']"
-                :key="v"
-                @click="valuationFilter = v"
-                :class="[
-                  'px-2.5 py-1 rounded-full font-semibold transition border',
-                  valuationFilter === v
-                    ? v === '便宜價'
-                      ? 'bg-emerald-600 text-white border-emerald-600'
-                      : v === '合理價'
-                        ? 'bg-amber-500 text-slate-950 border-amber-500'
-                        : v === '貴'
-                          ? 'bg-rose-600 text-white border-rose-600'
-                          : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-transparent'
-                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                ]"
-              >
-                {{ v }}
-              </button>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-1.5 text-xs">
-              <span class="text-slate-500 dark:text-slate-400 mr-1">類別：</span>
-              <button
-                @click="categoryFilter = '全部'"
-                :class="[
-                  'px-2.5 py-1 rounded-full font-semibold transition border',
-                  categoryFilter === '全部'
-                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 border-transparent'
-                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                ]"
-              >
-                全部
-              </button>
-              <button
-                v-for="cat in availableCategories"
-                :key="cat.category"
-                @click="categoryFilter = categoryFilter === cat.category ? '全部' : cat.category"
-                :class="[
-                  'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold transition border',
-                  categoryFilter === cat.category
-                    ? 'bg-blue-600 text-white border-blue-600'
-                    : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'
-                ]"
-              >
-                <span class="w-2 h-2 rounded-full" :style="{ backgroundColor: cat.color }"></span>
-                {{ cat.category }}
-              </button>
-            </div>
-          </div>
-
-          <div class="max-h-[65vh] overflow-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            <table class="freeze-table w-full text-xs sm:text-sm text-left whitespace-nowrap">
-              <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs uppercase">
-                <tr>
+          <!-- 凍結第一列標題與第一行代號／名稱（完全不透明底色＋陰影，防重疊） -->
+          <div class="overflow-auto max-h-[65vh] relative">
+            <table class="w-full text-left border-separate border-spacing-0 whitespace-nowrap">
+              <thead>
+                <tr class="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
                   <th
-                    class="sticky-col bg-slate-100 dark:bg-slate-800 px-3 py-3 font-semibold border-b border-r border-slate-200 dark:border-slate-700 cursor-pointer hover:text-slate-900 dark:hover:text-white"
+                    class="sticky top-0 left-0 z-30 bg-slate-100 dark:bg-slate-900 border-b border-r border-slate-200 dark:border-slate-800 py-3 px-3.5 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] dark:shadow-[2px_0_8px_-2px_rgba(0,0,0,0.45)] cursor-pointer hover:text-slate-900 dark:hover:text-white"
                     @click="toggleSort('code')"
                   >
                     代號 / 名稱 <span class="ml-0.5">{{ sortArrow('code') }}</span>
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 cursor-pointer" @click="toggleSort('category')">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 cursor-pointer hover:text-slate-900 dark:hover:text-white" @click="toggleSort('category')">
                     類別 {{ sortArrow('category') }}
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-right cursor-pointer" @click="toggleSort('shares')">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white" @click="toggleSort('shares')">
                     庫存 {{ sortArrow('shares') }}
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-right cursor-pointer" @click="toggleSort('price')">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white" @click="toggleSort('price')">
                     成交價 {{ sortArrow('price') }}
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-center cursor-pointer" @click="toggleSort('valuation')">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 text-center cursor-pointer hover:text-slate-900 dark:hover:text-white" @click="toggleSort('valuation')">
                     估值 {{ sortArrow('valuation') }}
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-right cursor-pointer" @click="toggleSort('marketValue')">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white" @click="toggleSort('marketValue')">
                     市值 {{ sortArrow('marketValue') }}
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-right cursor-pointer min-w-[120px]" @click="toggleSort('weightPct')">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 text-right cursor-pointer min-w-[120px] hover:text-slate-900 dark:hover:text-white" @click="toggleSort('weightPct')">
                     佔比 {{ sortArrow('weightPct') }}
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-right cursor-pointer" @click="toggleSort('deltaPct')">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white" @click="toggleSort('deltaPct')">
                     Delta {{ sortArrow('deltaPct') }}
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-right cursor-pointer" @click="toggleSort('totalDiv')">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white" @click="toggleSort('totalDiv')">
                     預估股息 {{ sortArrow('totalDiv') }}
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-right cursor-pointer" @click="toggleSort('yieldPct')">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3.5 text-right cursor-pointer hover:text-slate-900 dark:hover:text-white" @click="toggleSort('yieldPct')">
                     殖利率 {{ sortArrow('yieldPct') }}
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tbody class="text-xs sm:text-sm">
                 <tr
                   v-for="h in filteredHoldings"
                   :key="h.code + '_' + h.name"
-                  class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition group"
+                  class="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group"
                 >
                   <td
-                    class="sticky-col bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800/50 px-3 py-2.5 border-r border-slate-200 dark:border-slate-800"
-                    :style="{ boxShadow: `inset 4px 0 0 ${getCategoryColor(h.category)}` }"
+                    class="sticky left-0 z-10 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800 px-3 py-2.5 border-b border-r border-l-4 border-b-slate-100 dark:border-b-slate-800 border-r-slate-200 dark:border-r-slate-800 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] dark:shadow-[2px_0_8px_-2px_rgba(0,0,0,0.45)] transition-colors"
+                    :style="{ borderLeftColor: getCategoryColor(h.category) }"
                   >
-                    <div class="flex items-center gap-2 pl-1">
-                      <div>
-                        <div class="flex items-center gap-1.5">
-                          <span class="font-bold text-slate-900 dark:text-white">{{ h.name }}</span>
-                          <span
-                            v-if="h.isCachedPrice"
-                            class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
-                          >
-                            快取
-                          </span>
-                        </div>
-                        <div class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">{{ h.code }}</div>
-                      </div>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-bold text-slate-900 dark:text-white">{{ h.name }}</span>
+                      <span
+                        v-if="h.isCachedPrice"
+                        class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30"
+                      >
+                        快取
+                      </span>
                     </div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">{{ h.code }}</div>
                   </td>
-                  <td class="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300">{{ h.category }}</td>
-                  <td class="px-3 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-200">
+                  <td class="px-3 py-2.5 text-xs text-slate-600 dark:text-slate-300 border-b border-slate-100 dark:border-slate-800">{{ h.category }}</td>
+                  <td class="px-3 py-2.5 text-right tabular-nums text-slate-700 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800">
                     {{ h.shares > 0 ? formatShares(h.shares) : '—' }}
                   </td>
-                  <td class="px-3 py-2.5 text-right tabular-nums font-medium text-slate-900 dark:text-slate-100">
+                  <td class="px-3 py-2.5 text-right tabular-nums font-medium text-slate-900 dark:text-slate-100 border-b border-slate-100 dark:border-slate-800">
                     {{ h.price > 0 ? formatNum(h.price, 2) : '—' }}
                   </td>
-                  <td class="px-3 py-2.5 text-center">
+                  <td class="px-3 py-2.5 text-center border-b border-slate-100 dark:border-slate-800">
                     <span
                       v-if="h.valuationTag"
                       class="px-2 py-0.5 rounded-full text-[11px] font-bold"
@@ -1105,10 +1091,10 @@
                     </span>
                     <span v-else class="text-slate-400 text-xs">—</span>
                   </td>
-                  <td class="px-3 py-2.5 text-right tabular-nums font-semibold text-slate-900 dark:text-white">
+                  <td class="px-3 py-2.5 text-right tabular-nums font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800">
                     {{ h.marketValue > 0 ? formatCurrency(h.marketValue) : '—' }}
                   </td>
-                  <td class="px-3 py-2.5 text-right tabular-nums">
+                  <td class="px-3 py-2.5 text-right tabular-nums border-b border-slate-100 dark:border-slate-800">
                     <div v-if="h.weightPct > 0" class="flex items-center justify-end gap-2">
                       <div class="w-14 h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden hidden sm:block">
                         <div
@@ -1120,7 +1106,7 @@
                     </div>
                     <span v-else class="text-slate-400">—</span>
                   </td>
-                  <td class="px-3 py-2.5 text-right tabular-nums">
+                  <td class="px-3 py-2.5 text-right tabular-nums border-b border-slate-100 dark:border-slate-800">
                     <span
                       v-if="h.deltaPct !== null"
                       class="inline-block px-2 py-0.5 rounded-md text-xs font-bold"
@@ -1131,10 +1117,10 @@
                     </span>
                     <span v-else class="text-slate-400">—</span>
                   </td>
-                  <td class="px-3 py-2.5 text-right tabular-nums text-emerald-600 dark:text-emerald-400 font-medium">
+                  <td class="px-3 py-2.5 text-right tabular-nums text-emerald-600 dark:text-emerald-400 font-medium border-b border-slate-100 dark:border-slate-800">
                     {{ h.totalDiv > 0 ? formatCurrency(h.totalDiv) : '—' }}
                   </td>
-                  <td class="px-3 py-2.5 text-right tabular-nums font-semibold text-slate-700 dark:text-slate-200">
+                  <td class="px-3.5 py-2.5 text-right tabular-nums font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-100 dark:border-slate-800">
                     {{ h.yieldPct > 0 ? h.yieldPct.toFixed(2) + '%' : '—' }}
                   </td>
                 </tr>
@@ -1174,8 +1160,9 @@
           </div>
         </div>
 
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <!-- 每日紀錄明細（比照 family_assets.html 雙向凍結結構） -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+          <div class="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5 flex-wrap">
               <h3 class="text-base sm:text-lg font-bold tracking-tight">每日紀錄明細</h3>
               <span class="text-xs text-slate-500 dark:text-slate-400 tabular-nums">共 {{ displayedDailyRecords.length }} 筆</span>
@@ -1207,34 +1194,34 @@
             </div>
           </div>
 
-          <div class="max-h-[60vh] overflow-auto rounded-xl border border-slate-200 dark:border-slate-800">
-            <table class="freeze-table w-full text-xs sm:text-sm text-left whitespace-nowrap">
-              <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs">
-                <tr>
-                  <th class="sticky-col bg-slate-100 dark:bg-slate-800 px-3 py-3 font-semibold border-b border-r border-slate-200 dark:border-slate-700">
+          <div class="overflow-auto max-h-[60vh] relative">
+            <table class="w-full text-left border-separate border-spacing-0 whitespace-nowrap">
+              <thead>
+                <tr class="text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">
+                  <th class="sticky top-0 left-0 z-30 bg-slate-100 dark:bg-slate-900 border-b border-r border-slate-200 dark:border-slate-800 py-3 px-4 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] dark:shadow-[2px_0_8px_-2px_rgba(0,0,0,0.45)]">
                     日期
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-right">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 text-right">
                     市值
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-right">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 text-right">
                     當日損益
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-right">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-3 text-right">
                     買賣額 (萬)
                   </th>
-                  <th class="px-3 py-3 font-semibold border-b border-slate-200 dark:border-slate-700 text-center">
+                  <th class="sticky top-0 z-20 bg-slate-100 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 py-3 px-4 text-center">
                     操作
                   </th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-slate-800/80">
+              <tbody class="text-xs sm:text-sm">
                 <tr
                   v-for="rec in displayedDailyRecords"
                   :key="rec.id"
-                  class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition group"
+                  class="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors group"
                 >
-                  <td class="sticky-col bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800/50 px-3 py-2.5 border-r border-slate-200 dark:border-slate-800 tabular-nums font-medium">
+                  <td class="sticky left-0 z-10 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:group-hover:bg-slate-800 px-4 py-2.5 border-b border-r border-b-slate-100 dark:border-b-slate-800 border-r-slate-200 dark:border-r-slate-800 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.08)] dark:shadow-[2px_0_8px_-2px_rgba(0,0,0,0.45)] tabular-nums font-medium transition-colors">
                     <div class="flex items-center gap-1.5">
                       <span>{{ rec.date }}</span>
                       <span
@@ -1245,21 +1232,21 @@
                       </span>
                     </div>
                   </td>
-                  <td class="px-3 py-2.5 text-right tabular-nums font-semibold text-slate-900 dark:text-white">
+                  <td class="px-3 py-2.5 text-right tabular-nums font-semibold text-slate-900 dark:text-white border-b border-slate-100 dark:border-slate-800">
                     {{ formatCurrency(rec.marketValue) }}
                   </td>
-                  <td class="px-3 py-2.5 text-right tabular-nums font-semibold" :class="twTrendClass(rec.profitLoss)">
+                  <td class="px-3 py-2.5 text-right tabular-nums font-semibold border-b border-slate-100 dark:border-slate-800" :class="twTrendClass(rec.profitLoss)">
                     {{ formatSignedCurrency(rec.profitLoss) }}
                   </td>
                   <td
-                    class="px-3 py-2.5 text-right tabular-nums font-medium"
+                    class="px-3 py-2.5 text-right tabular-nums font-medium border-b border-slate-100 dark:border-slate-800"
                     :class="rec.buySell > 0 ? 'text-rose-500 dark:text-rose-400' : rec.buySell < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'"
                   >
                     {{ rec.buySell === 0 || rec.buySell === null || rec.buySell === undefined
                       ? '—'
                       : (isMoneyHidden ? '****' : `${rec.buySell > 0 ? '+' : ''}${formatNum(rec.buySell, 2)}`) }}
                   </td>
-                  <td class="px-3 py-2.5 text-center">
+                  <td class="px-4 py-2.5 text-center border-b border-slate-100 dark:border-slate-800">
                     <div class="inline-flex items-center gap-1.5">
                       <button
                         @click="openEditRecordModal(rec)"
@@ -1957,7 +1944,6 @@
       },
     };
 
-    // FIRE 圓環中央徽章 ＋ 色塊內放大字體（支援深／淺色）
     const fireDoughnutPlugin = {
       id: 'fireDoughnutCenterAndLabels',
       afterDatasetsDraw(chart) {
@@ -1975,13 +1961,11 @@
 
         ctx.save();
 
-        // 中央底圓（深色 #0B1930 / 淺色 #ffffff）
         ctx.beginPath();
         ctx.arc(cx, cy, innerR - 1, 0, Math.PI * 2);
         ctx.fillStyle = dark ? '#0B1930' : '#ffffff';
         ctx.fill();
 
-        // #F59E0B 橘色內環
         const ringRadius = innerR * 0.89;
         ctx.beginPath();
         ctx.arc(cx, cy, ringRadius, 0, Math.PI * 2);
@@ -1989,7 +1973,6 @@
         ctx.lineWidth = Math.max(2.5, innerR * 0.034);
         ctx.stroke();
 
-        // 漸層 FIRE 文字（放大更清晰）
         const fireFontSize = Math.max(30, Math.min(58, innerR * 0.48));
         const grad = ctx.createLinearGradient(cx - fireFontSize, cy - fireFontSize * 0.5, cx + fireFontSize, cy + fireFontSize * 0.4);
         if (dark) {
@@ -2008,14 +1991,12 @@
         ctx.fillStyle = grad;
         ctx.fillText('FIRE', cx, cy - innerR * 0.12);
 
-        // 副標：Financial Independence / Retire Early（放大更易讀）
         const subFontSize = Math.max(11, Math.min(14, innerR * 0.13));
         ctx.font = `600 ${subFontSize}px Inter, sans-serif`;
         ctx.fillStyle = dark ? '#93B4E8' : '#475569';
         ctx.fillText('Financial Independence', cx, cy + innerR * 0.22);
         ctx.fillText('Retire Early', cx, cy + innerR * 0.38);
 
-        // 色塊內標類別名與 %（字體明顯加大）
         if (total > 0) {
           meta.data.forEach((arc, i) => {
             const val = Number(dataset.data[i]) || 0;
@@ -2048,7 +2029,7 @@
       },
     };
 
-    // 前 10 大橫條圖：以市值為 X 軸，字體放大至 14px，寬度不足自動移到右側外側
+    // 前 10 大橫條圖標籤：桌面維持原樣；手機拉長 bar 體並將文字清晰壓在 bar 上
     const top10BarLabelPlugin = {
       id: 'top10BarLabels',
       afterDatasetsDraw(chart) {
@@ -2059,11 +2040,16 @@
         const rawMeta = chart.config.options._metaItems || [];
         const isDark = document.documentElement.classList.contains('dark');
         const hidden = Boolean(chart.config.options._isMoneyHidden);
-        const fontSize = chart.width < 460 ? 13 : 14;
+        const isMobile = Boolean(chart.config.options._isMobile);
+        const fontSize = isMobile ? 13 : 14;
 
         ctx.save();
         ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
         ctx.font = `700 ${fontSize}px "Noto Sans TC", Inter, sans-serif`;
+
+        const barLeft = chart.scales.x.left;
+        const chartRight = chart.chartArea.right;
 
         meta.data.forEach((bar, i) => {
           const item = rawMeta[i];
@@ -2073,22 +2059,32 @@
           const pctText = `${Number(item?.weightPct || 0).toFixed(1)}%`;
           const text = `${labels[i]}  ${mvText} (${pctText})`;
 
-          const barLeft = chart.scales.x.left;
           const barWidth = Math.max(0, bar.x - barLeft);
+          const rightSpace = Math.max(0, chartRight - bar.x);
           const textW = ctx.measureText(text).width;
 
-          if (barWidth >= textW + 22) {
-            ctx.textAlign = 'left';
+          if (barWidth >= textW + 18) {
+            // 完整放在 bar 體內
             ctx.fillStyle = '#ffffff';
-            ctx.shadowColor = 'rgba(0,0,0,0.38)';
+            ctx.shadowColor = 'rgba(0,0,0,0.42)';
             ctx.shadowBlur = 3;
-            ctx.fillText(text, barLeft + 12, bar.y);
-          } else {
-            ctx.textAlign = 'left';
+            ctx.fillText(text, barLeft + 10, bar.y);
+          } else if (!isMobile || rightSpace >= textW + 14) {
+            // 桌面版或手機版右側空間足夠時，放在 bar 右側
             ctx.shadowColor = 'transparent';
             ctx.shadowBlur = 0;
             ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
-            ctx.fillText(text, bar.x + 10, bar.y);
+            ctx.fillText(text, bar.x + 8, bar.y);
+          } else {
+            // 手機版中短 bar：直接從左端壓在 bar 上繪製並加清晰描邊，避免裁切
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 3.5;
+            ctx.strokeStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.94)';
+            ctx.strokeText(text, barLeft + 10, bar.y);
+            ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
+            ctx.fillText(text, barLeft + 10, bar.y);
           }
         });
         ctx.restore();
@@ -2181,6 +2177,7 @@
         let allocChart = null;
         let top10Chart = null;
         let historyDivChart = null;
+        let lastIsMobileViewport = window.innerWidth < 640;
 
         // ===================== Toast & 格式化 =====================
         let toastSeq = 0;
@@ -2640,23 +2637,20 @@
           Math.max(250, top10Holdings.value.length * 46 + 40)
         );
 
+        // 僅列出「有庫存張數 (shares > 0)」的類別，庫存空白者略過
         const availableCategories = computed(() => {
-          const seen = new Set();
-          const list = [];
-          allocationAllItems.value.forEach((a) => {
-            if (!seen.has(a.category)) {
-              seen.add(a.category);
-              list.push({ category: a.category, color: a.color });
-            }
-          });
+          const bucket = new Map();
           holdings.value.forEach((h) => {
+            if (!(Number(h.shares) > 0)) return;
             const c = h.category || '未分類';
-            if (!seen.has(c)) {
-              seen.add(c);
-              list.push({ category: c, color: getCategoryColor(c) });
-            }
+            bucket.set(c, (bucket.get(c) || 0) + (Number(h.marketValue) || 0));
           });
-          return list;
+          return [...bucket.entries()]
+            .sort((a, b) => b[1] - a[1])
+            .map(([category]) => ({
+              category,
+              color: getCategoryColor(category),
+            }));
         });
 
         const filteredHoldings = computed(() => {
@@ -2863,6 +2857,7 @@
 
           const ctx = top10Canvas.value.getContext('2d');
           const dark = isDark.value;
+          const isMobile = window.innerWidth < 640;
           const maxMV = Math.max(...list.map((h) => h.marketValue), 100000);
 
           top10Chart = new Chart(ctx, {
@@ -2886,7 +2881,9 @@
               maintainAspectRatio: false,
               _metaItems: list,
               _isMoneyHidden: isMoneyHidden.value,
-              layout: { padding: { right: 165, left: 2 } },
+              _isMobile: isMobile,
+              // 手機版拉長 bar 體（右側僅留 8px）；桌面版維持原本設定
+              layout: { padding: { right: isMobile ? 8 : 165, left: 2 } },
               onClick(_evt, els) {
                 if (els && els.length > 0) {
                   const h = list[els[0].index];
@@ -2912,10 +2909,11 @@
               scales: {
                 x: {
                   min: 0,
-                  suggestedMax: maxMV * 1.12,
+                  suggestedMax: isMobile ? maxMV * 1.02 : maxMV * 1.12,
                   ticks: {
                     color: dark ? '#94a3b8' : '#475569',
-                    font: { size: 12 },
+                    font: { size: isMobile ? 11 : 12 },
+                    maxTicksLimit: isMobile ? 5 : 8,
                     callback: (v) => (isMoneyHidden.value ? '****' : `${Math.round(Number(v) / 10000)}萬`),
                   },
                   grid: { color: dark ? 'rgba(148,163,184,0.12)' : 'rgba(148,163,184,0.2)' },
@@ -3128,7 +3126,7 @@
           showToast('已清除年度股利目標');
         }
 
-        // ===================== 捲動監聽 =====================
+        // ===================== 捲動與視窗寬度監聽 =====================
         let ticking = false;
         function handleScroll() {
           if (ticking) return;
@@ -3152,6 +3150,16 @@
             activeSectionId.value = current;
             ticking = false;
           });
+        }
+
+        let resizeTimer = null;
+        function handleResize() {
+          const nowMobile = window.innerWidth < 640;
+          if (nowMobile !== lastIsMobileViewport) {
+            lastIsMobileViewport = nowMobile;
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => renderTop10Chart(), 150);
+          }
         }
 
         // ===================== 本機快取存取 =====================
@@ -3612,6 +3620,7 @@
         onMounted(() => {
           loadLocalCache();
           window.addEventListener('scroll', handleScroll, { passive: true });
+          window.addEventListener('resize', handleResize, { passive: true });
           handleScroll();
           nextTick(() => renderAllCharts());
 
@@ -3630,6 +3639,8 @@
 
         onUnmounted(() => {
           window.removeEventListener('scroll', handleScroll);
+          window.removeEventListener('resize', handleResize);
+          clearTimeout(resizeTimer);
           if (pnlChart) pnlChart.destroy();
           if (allocChart) allocChart.destroy();
           if (top10Chart) top10Chart.destroy();

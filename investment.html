@@ -2347,27 +2347,72 @@
           return d.isValid() ? d.format('YYYY-MM-DD HH:mm') : lastSyncIso.value;
         });
 
-        const heroTodayChange = computed(() => {
-          const s = dailySummary.value || {};
-          const explicit = cleanNumber(s.todayChange ?? s.dailyChange ?? s.todayPnl ?? s.profitLoss);
-          if (Number.isFinite(explicit)) return explicit;
-          if (dailyLogs.value.length > 0) {
-            const lastLog = dailyLogs.value[dailyLogs.value.length - 1];
-            if (Number.isFinite(lastLog.profitLoss)) return lastLog.profitLoss;
+        // 合併 Sheet dailyLogs 與 Firestore 每日紀錄（同一天以 Firestore 為主）
+        const mergedDailyTimeline = computed(() => {
+          const map = new Map();
+          dailyLogs.value.forEach((l) => {
+            if (l.date && l.marketValue > 0) {
+              map.set(l.date, {
+                date: l.date,
+                marketValue: l.marketValue,
+                profitLoss: l.profitLoss || 0,
+                buySell: 0,
+                manuallyEdited: false,
+              });
+            }
+          });
+          sortedRecordsAsc.value.forEach((r) => {
+            if (r.date && r.marketValue > 0) {
+              map.set(r.date, r);
+            }
+          });
+          return [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+        });
+
+        // 抓「日期 < 今天」的最新一筆收盤紀錄（例如 12/21 會抓到 12/18 的 13,101,834）
+        const prevCloseRecord = computed(() => {
+          const todayStr = dayjs().format('YYYY-MM-DD');
+          const list = mergedDailyTimeline.value;
+          for (let i = list.length - 1; i >= 0; i--) {
+            if (list[i].date < todayStr) return list[i];
           }
+          return null;
+        });
+
+        const todayRecord = computed(() => {
+          const todayStr = dayjs().format('YYYY-MM-DD');
+          return sortedRecordsAsc.value.find((r) => r.date === todayStr) || null;
+        });
+
+        const heroTodayChange = computed(() => {
+          const curMV = heroMarketValue.value;
+          const prev = prevCloseRecord.value;
+          const todayRec = todayRecord.value;
+
+          if (prev && prev.marketValue > 0 && curMV > 0) {
+            // 若今天已有手動編輯紀錄且市值幾乎一致，直接用該筆損益
+            if (todayRec && todayRec.manuallyEdited && Math.abs(curMV - todayRec.marketValue) < 100) {
+              return todayRec.profitLoss || 0;
+            }
+            const todayBuySell = Number(todayRec?.buySell) || 0;
+            // 若市值與前一收盤完全相同（例如週末休市）且無當日買賣，顯示上個交易日收盤損益
+            if (Math.round(curMV) === Math.round(prev.marketValue) && todayBuySell === 0) {
+              return prev.profitLoss || 0;
+            }
+            // 盤中／當日即時漲跌 = 目前總市值 - 前日收盤市值 + 當日買賣額(萬)*10000（負買正賣）
+            return Math.round(curMV - prev.marketValue + todayBuySell * 10000);
+          }
+
           if (latestRecord.value) return latestRecord.value.profitLoss || 0;
           return 0;
         });
 
         const heroTodayChangePct = computed(() => {
-          const s = dailySummary.value || {};
-          const explicitPct = cleanNumber(s.todayChangePct ?? s.dailyChangePct);
-          if (Number.isFinite(explicitPct)) {
-            const raw = String(s.todayChangePct ?? s.dailyChangePct ?? '');
-            return !raw.includes('%') && Math.abs(explicitPct) < 0.5 ? explicitPct * 100 : explicitPct;
-          }
-          const prevMV = heroMarketValue.value - heroTodayChange.value;
-          if (prevMV > 0) return (heroTodayChange.value / prevMV) * 100;
+          const prev = prevCloseRecord.value;
+          const baseMV = (prev && prev.marketValue > 0 && Math.round(heroMarketValue.value) !== Math.round(prev.marketValue))
+            ? prev.marketValue
+            : (heroMarketValue.value - heroTodayChange.value);
+          if (baseMV > 0) return (heroTodayChange.value / baseMV) * 100;
           return null;
         });
 

@@ -2037,7 +2037,7 @@
       },
     };
 
-    // 前 10 大橫條圖標籤：桌面維持原樣；手機拉長 bar 體並將文字清晰壓在 bar 上
+    // 前 10 大橫條圖標籤：手機版全部統一靠左寫在 bar 體內（無黑框、風格一致）；桌面版維持原本呈現
     const top10BarLabelPlugin = {
       id: 'top10BarLabels',
       afterDatasetsDraw(chart) {
@@ -2057,7 +2057,6 @@
         ctx.font = `700 ${fontSize}px "Noto Sans TC", Inter, sans-serif`;
 
         const barLeft = chart.scales.x.left;
-        const chartRight = chart.chartArea.right;
 
         meta.data.forEach((bar, i) => {
           const item = rawMeta[i];
@@ -2066,30 +2065,55 @@
             : `${(Number(item?.marketValue || 0) / 10000).toFixed(1)}萬`;
           const pctText = `${Number(item?.weightPct || 0).toFixed(1)}%`;
           const text = `${labels[i]}  ${mvText} (${pctText})`;
-
           const barWidth = Math.max(0, bar.x - barLeft);
-          const rightSpace = Math.max(0, chartRight - bar.x);
           const textW = ctx.measureText(text).width;
 
-          if (barWidth >= textW + 18) {
-            ctx.fillStyle = '#ffffff';
-            ctx.shadowColor = 'rgba(0,0,0,0.42)';
-            ctx.shadowBlur = 3;
-            ctx.fillText(text, barLeft + 10, bar.y);
-          } else if (!isMobile || rightSpace >= textW + 14) {
-            ctx.shadowColor = 'transparent';
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
-            ctx.fillText(text, bar.x + 8, bar.y);
+          if (isMobile) {
+            if (isDark) {
+              ctx.fillStyle = '#ffffff';
+              ctx.shadowColor = 'rgba(0,0,0,0.42)';
+              ctx.shadowBlur = 3;
+              ctx.fillText(text, barLeft + 10, bar.y);
+            } else {
+              // 淺色模式：無描邊，bar 內白字、超出短 bar 的部分自動轉深色字
+              const clipTop = bar.y - 22;
+              const clipH = 44;
+
+              ctx.save();
+              ctx.beginPath();
+              ctx.rect(barLeft, clipTop, barWidth, clipH);
+              ctx.clip();
+              ctx.fillStyle = '#ffffff';
+              ctx.shadowColor = 'rgba(0,0,0,0.32)';
+              ctx.shadowBlur = 2;
+              ctx.fillText(text, barLeft + 10, bar.y);
+              ctx.restore();
+
+              if (barLeft + 10 + textW > bar.x) {
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(bar.x, clipTop, Math.max(0, chart.width - bar.x), clipH);
+                ctx.clip();
+                ctx.shadowColor = 'transparent';
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#0f172a';
+                ctx.fillText(text, barLeft + 10, bar.y);
+                ctx.restore();
+              }
+            }
           } else {
-            ctx.shadowColor = 'transparent';
-            ctx.shadowBlur = 0;
-            ctx.lineJoin = 'round';
-            ctx.lineWidth = 3.5;
-            ctx.strokeStyle = isDark ? 'rgba(15, 23, 42, 0.92)' : 'rgba(255, 255, 255, 0.94)';
-            ctx.strokeText(text, barLeft + 10, bar.y);
-            ctx.fillStyle = isDark ? '#ffffff' : '#0f172a';
-            ctx.fillText(text, barLeft + 10, bar.y);
+            // 桌面版維持原樣
+            if (barWidth >= textW + 18) {
+              ctx.fillStyle = '#ffffff';
+              ctx.shadowColor = 'rgba(0,0,0,0.42)';
+              ctx.shadowBlur = 3;
+              ctx.fillText(text, barLeft + 10, bar.y);
+            } else {
+              ctx.shadowColor = 'transparent';
+              ctx.shadowBlur = 0;
+              ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
+              ctx.fillText(text, bar.x + 8, bar.y);
+            }
           }
         });
         ctx.restore();

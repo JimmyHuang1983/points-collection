@@ -1,65 +1,67 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <!-- PWA Manifest 與 主畫面圖示設定 -->
-    <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#111827">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>我的閱讀心得知識庫</title>
-    
+
+    <!-- 引入 Tailwind CSS, Vue 3, Ionicons -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
     <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
 
     <style>
-        /* --- 核心觀念列表樣式 --- */
-        ul.concept-list { list-style: none; padding: 0; }
-        ul.concept-list li {
-            font-size: 1.1rem; line-height: 1.8; margin-bottom: 20px;
-            background: white; padding: 20px; border-radius: 10px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-left: 4px solid #ddd;
+        /* 模擬實體書封立體書脊效果 */
+        .book-cover {
+            position: relative;
+            aspect-ratio: 2 / 3;
+            border-radius: 4px 10px 10px 4px;
+            box-shadow: 0 10px 20px -5px rgba(0, 0, 0, 0.25), inset 4px 0 10px rgba(0, 0, 0, 0.15);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
         }
-        ul.concept-list li strong { color: #d97706; font-size: 1.2rem; display: block; margin-bottom: 8px; }
+        .book-cover::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; bottom: 0;
+            width: 12px;
+            background: linear-gradient(90deg, rgba(255,255,255,0.25) 0%, rgba(0,0,0,0.2) 40%, rgba(255,255,255,0.15) 70%, transparent 100%);
+            border-radius: 4px 0 0 4px;
+            pointer-events: none;
+            z-index: 10;
+        }
+        .book-cover:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 30px -8px rgba(0, 0, 0, 0.35);
+        }
 
-        /* --- 金句互動卡片 (Hover 效果) --- */
-        .quote-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
-        .quote-box {
-            background: white; padding: 20px; border-radius: 12px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.08); border: 1px solid #eee;
-            position: relative; cursor: help; overflow: hidden;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-        .quote-box:hover { transform: translateY(-3px); box-shadow: 0 10px 20px rgba(0,0,0,0.15); border-color: #1abc9c; }
-        
-        .hover-hint { position: absolute; top: 10px; right: 15px; font-size: 0.75rem; color: #9ca3af; text-transform: uppercase; }
-        .quote-main { font-size: 1.25rem; font-weight: bold; color: #1f2937; margin-bottom: 8px; line-height: 1.5; }
-        .quote-source { font-family: "Georgia", serif; font-style: italic; color: #6b7280; font-size: 1rem; }
-        
-        /* 隱藏內容與展開動畫 */
+        /* 金句互動卡片：電腦版 Hover 展開，手機版點擊展開 */
         .quote-context {
-            max-height: 0; opacity: 0; overflow: hidden;
-            transition: all 0.5s ease-in-out; background-color: #f9fafb;
-            margin-top: 0; padding: 0 15px; border-radius: 8px;
-            border-left: 4px solid #3b82f6; color: #4b5563; font-size: 1rem; line-height: 1.6;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            margin-top: 0;
+            padding: 0 16px;
         }
-        .quote-box:hover .quote-context { max-height: 500px; opacity: 1; margin-top: 15px; padding: 15px; }
+        .quote-box:hover .quote-context,
+        .quote-box.is-open .quote-context {
+            max-height: 500px;
+            opacity: 1;
+            margin-top: 16px;
+            padding: 16px;
+        }
 
-        /* 手機版適配微調 */
-        @media (max-width: 768px) {
-            .quote-box:active .quote-context { max-height: 500px; opacity: 1; margin-top: 15px; padding: 15px; } /* 手機點擊也能展開 */
-        }
-        
-        /* 滑入動畫 */
+        /* 側邊選單滑入動畫 */
         .slide-enter-active, .slide-leave-active { transition: transform 0.3s ease; }
         .slide-enter-from, .slide-leave-to { transform: translateX(-100%); }
     </style>
 </head>
-<body class="bg-gray-100 text-gray-800 h-screen overflow-hidden">
+<body class="bg-gray-100 text-gray-800 min-h-screen">
 
-    <div id="app" class="flex h-full flex-col md:flex-row relative">
+    <div id="app" class="min-h-screen flex flex-col">
 
+        <!-- 1. 全域側邊功能選單 -->
         <transition name="slide">
             <div v-if="isMenuOpen" class="fixed top-0 left-0 h-full w-64 bg-gray-800 shadow-xl z-50 p-6">
                 <div class="flex justify-between items-center mb-6">
@@ -69,80 +71,193 @@
                     </button>
                 </div>
                 <nav>
-                    <ul class="space-y-4">
-                        <li><a href="index.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white"><ion-icon name="star-outline" class="text-2xl"></ion-icon> 親子集點</a></li>
-                        <li><a href="investment.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white"><ion-icon name="analytics-outline" class="text-2xl"></ion-icon> 投資紀錄</a></li>
-                        <li><a href="family_assets.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white"><ion-icon name="wallet-outline" class="text-2xl"></ion-icon> 家庭資產</a></li>
-                        <li><a href="caregiver.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white"><ion-icon name="heart-outline" class="text-2xl"></ion-icon> 看護薪資</a></li>
-                        <li><a href="study_plan.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white"><ion-icon name="school-outline" class="text-2xl"></ion-icon> 段考複習</a></li>
-                        <li><a href="weight.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white"><ion-icon name="body-outline" class="text-2xl"></ion-icon> 體重管理</a></li>
+                    <ul class="space-y-3">
                         <li>
-                            <li>
-                            <a href="fitness.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white">
-                                <ion-icon name="barbell-outline" class="text-2xl"></ion-icon>
-                                健身紀錄
+                            <a href="index.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
+                                <ion-icon name="star-outline" class="text-2xl"></ion-icon> 親子集點
                             </a>
                         </li>
+                        <li>
+                            <a href="investment.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
+                                <ion-icon name="analytics-outline" class="text-2xl"></ion-icon> 投資紀錄
+                            </a>
                         </li>
-                        <li><a href="currency.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white"><ion-icon name="cash-outline" class="text-2xl"></ion-icon> 匯率換算</a></li>
-                        <li><a href="book_list.html" class="flex items-center gap-3 text-lg text-blue-400 font-bold"><ion-icon name="book-outline" class="text-2xl"></ion-icon> 閱讀書單</a></li>
+                        <li>
+                            <a href="weight.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
+                                <ion-icon name="body-outline" class="text-2xl"></ion-icon> 體重管理
+                            </a>
+                        </li>
+                        <li>
+                            <a href="currency.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
+                                <ion-icon name="cash-outline" class="text-2xl"></ion-icon> 匯率換算
+                            </a>
+                        </li>
+                        <li>
+                            <a href="book_list.html" class="flex items-center gap-3 text-lg text-blue-400 font-semibold py-2">
+                                <ion-icon name="book-outline" class="text-2xl"></ion-icon> 閱讀書單
+                            </a>
+                        </li>
                     </ul>
                 </nav>
             </div>
         </transition>
 
+        <!-- 遮罩 -->
         <div v-if="isMenuOpen" @click="isMenuOpen = false" class="fixed inset-0 bg-black bg-opacity-50 z-40"></div>
 
-        <div class="md:hidden flex items-center justify-between bg-white p-4 shadow-sm z-30 shrink-0">
-            <button @click="isMenuOpen = true" class="text-gray-700">
-                <ion-icon name="menu-outline" class="text-3xl"></ion-icon>
-            </button>
-            <h1 class="text-xl font-bold text-gray-800">閱讀心得</h1>
-            <div class="w-8"></div> </div>
-
-        <div class="flex flex-1 overflow-hidden relative">
-            
-            <div :class="['bg-gray-800 text-gray-100 overflow-y-auto flex-shrink-0 transition-all duration-300', 
-                         mobileShowDetail ? 'hidden md:block md:w-80' : 'w-full md:w-80']">
-                
-                <div class="hidden md:flex items-center p-4 border-b border-gray-700">
-                    <button @click="isMenuOpen = !isMenuOpen" class="text-gray-400 hover:text-white mr-3">
-                        <ion-icon name="menu-outline" class="text-2xl"></ion-icon>
+        <!-- 2. 頂部導航列 -->
+        <header class="bg-white shadow-sm sticky top-0 z-30">
+            <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <button @click="isMenuOpen = true" class="text-gray-700 hover:text-teal-600 transition p-1">
+                        <ion-icon name="menu-outline" class="text-3xl align-middle"></ion-icon>
                     </button>
-                    <h2 class="text-xl font-bold">書架</h2>
+                    <h1 @click="selectedBook = null" class="text-xl md:text-2xl font-bold text-gray-800 cursor-pointer flex items-center gap-2">
+                        📚 我的閱讀知識庫
+                    </h1>
                 </div>
 
-                <div class="p-4 space-y-2">
-                    <div v-for="(book, index) in books" :key="book.id" 
-                         @click="selectBook(index)"
-                         :class="['p-4 rounded-lg cursor-pointer transition flex items-center justify-between', 
-                                  currentIndex === index ? 'bg-teal-600 text-white shadow-lg' : 'hover:bg-gray-700 text-gray-300']">
-                        <span class="font-medium text-lg">{{ book.title }}</span>
-                        <ion-icon name="chevron-forward-outline" class="md:hidden"></ion-icon>
+                <!-- 年份篩選器 (只在書櫃主頁顯示) -->
+                <div v-if="!selectedBook" class="flex gap-2">
+                    <button v-for="yr in ['全部', 2026, 2025]" :key="yr"
+                            @click="selectedYear = yr"
+                            :class="['px-3 py-1.5 rounded-full text-sm font-bold transition',
+                                     selectedYear === yr ? 'bg-teal-600 text-white shadow' : 'bg-gray-100 text-gray-600 hover:bg-gray-200']">
+                        {{ yr === '全部' ? '全部' : yr + ' 年' }}
+                    </button>
+                </div>
+
+                <!-- 返回書櫃按鈕 (只在內容頁顯示) -->
+                <button v-else @click="closeBook"
+                        class="flex items-center gap-1 bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg font-bold text-sm md:text-base shadow transition">
+                    <ion-icon name="arrow-back-outline" class="text-xl"></ion-icon>
+                    返回書櫃
+                </button>
+            </div>
+        </header>
+
+        <!-- 3. 主內容區 -->
+        <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+
+            <!-- 視圖 A：書封牆主頁 (依年份分組) -->
+            <div v-if="!selectedBook" class="space-y-12">
+                <section v-for="group in groupedBooks" :key="group.year">
+                    <div class="flex items-center gap-3 mb-6 border-b-2 border-gray-200 pb-3">
+                        <span class="bg-teal-600 text-white text-lg font-bold px-4 py-1 rounded-lg shadow-sm">
+                            {{ group.year }} 年
+                        </span>
+                        <span class="text-gray-500 font-medium">共 {{ group.books.length }} 本</span>
+                    </div>
+
+                    <!-- 響應式書封網格 -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-6 md:gap-8">
+                        <div v-for="book in group.books" :key="book.id"
+                             @click="openBook(book)"
+                             class="cursor-pointer group flex flex-col">
+
+                            <!-- 書封本體 -->
+                            <div :class="['book-cover overflow-hidden flex flex-col justify-between p-4 text-white select-none', book.color]">
+                                <!-- 如果有填真實圖片網址，就顯示圖片 -->
+                                <img v-if="book.cover" :src="book.cover" :alt="book.title" class="absolute inset-0 w-full h-full object-cover z-0">
+
+                                <!-- 沒有圖片時顯示質感虛擬書封 -->
+                                <template v-else>
+                                    <div class="flex justify-between items-start z-10">
+                                        <span class="text-[11px] uppercase tracking-wider bg-black/25 px-2 py-0.5 rounded backdrop-blur-sm">
+                                            {{ book.tag }}
+                                        </span>
+                                    </div>
+                                    <div class="my-auto z-10 pl-2">
+                                        <h3 class="font-bold text-base md:text-lg leading-snug drop-shadow line-clamp-4">
+                                            {{ book.title }}
+                                        </h3>
+                                    </div>
+                                    <div class="z-10 pl-2 border-t border-white/25 pt-2">
+                                        <p class="text-xs text-white/90 truncate">{{ book.author }}</p>
+                                    </div>
+                                </template>
+                            </div>
+
+                            <!-- 書封下方文字標題 -->
+                            <div class="mt-3 px-1">
+                                <h4 class="font-bold text-gray-800 text-sm md:text-base group-hover:text-teal-600 transition line-clamp-2">
+                                    {{ book.title }}
+                                </h4>
+                                <p class="text-xs text-gray-500 mt-0.5">{{ book.author }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- 視圖 B：單本書的閱讀心得與金句頁 -->
+            <div v-else class="max-w-4xl mx-auto pb-16">
+                <!-- 書本標頭 -->
+                <div class="bg-white rounded-2xl shadow-sm p-6 md:p-8 mb-8 border-t-8 border-teal-500">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <span class="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-full">{{ selectedBook.year }} 年閱讀</span>
+                        <span class="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">{{ selectedBook.tag }}</span>
+                    </div>
+                    <h1 class="text-2xl md:text-4xl font-bold text-gray-900 mb-2 leading-tight">{{ selectedBook.title }}</h1>
+                    <p class="text-gray-500 text-base md:text-lg">作者：{{ selectedBook.author }}</p>
+                </div>
+
+                <!-- 核心觀念區塊 -->
+                <div class="mb-10">
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-5 flex items-center bg-teal-50 p-3.5 rounded-xl border-l-8 border-teal-600">
+                        📖 {{ selectedBook.concepts.length }} 個核心觀念
+                    </h2>
+                    <ul class="space-y-4">
+                        <li v-for="(item, idx) in selectedBook.concepts" :key="idx"
+                            class="bg-white p-5 md:p-6 rounded-xl shadow-sm border-l-4 border-gray-300 hover:border-teal-500 transition">
+                            <strong class="block text-amber-600 text-lg md:text-xl mb-2">
+                                {{ idx + 1 }}. {{ item.title }}
+                            </strong>
+                            <p class="text-gray-700 text-base md:text-lg leading-relaxed whitespace-pre-line">
+                                {{ item.desc }}
+                            </p>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 智慧金句區塊 -->
+                <div>
+                    <h2 class="text-xl md:text-2xl font-bold text-gray-800 mb-5 flex items-center bg-teal-50 p-3.5 rounded-xl border-l-8 border-teal-600">
+                        💡 智慧金句（滑鼠移過去或點擊查看上下文）
+                    </h2>
+                    <div class="space-y-5">
+                        <div v-for="(q, idx) in selectedBook.quotes" :key="idx"
+                             @click="toggleQuote(idx)"
+                             :class="['quote-box bg-white p-6 rounded-xl shadow-sm border border-gray-200 cursor-pointer relative transition hover:shadow-md hover:border-teal-400',
+                                      openQuotes[idx] ? 'is-open border-teal-400' : '']">
+                            <div class="text-xs text-gray-400 mb-2 flex justify-end items-center gap-1">
+                                <span>🖱️ 查看上下文</span>
+                            </div>
+                            <div class="text-lg md:text-xl font-bold text-gray-800 leading-relaxed mb-2">
+                                {{ q.main }}
+                            </div>
+                            <div class="font-serif italic text-gray-500 text-base">
+                                —— {{ q.source }}
+                            </div>
+                            <div class="quote-context bg-gray-50 rounded-lg border-l-4 border-blue-500 text-gray-600 text-base leading-relaxed">
+                                <strong class="text-blue-700 block mb-1">上下文回顧：</strong>
+                                {{ q.context }}
+                            </div>
+                        </div>
                     </div>
                 </div>
+
+                <!-- 底部返回按鈕 -->
+                <div class="mt-12 text-center">
+                    <button @click="closeBook"
+                            class="inline-flex items-center gap-2 bg-gray-800 hover:bg-gray-900 text-white px-6 py-3 rounded-xl font-bold shadow transition">
+                        <ion-icon name="arrow-back-outline" class="text-xl"></ion-icon>
+                        返回閱讀書櫃
+                    </button>
+                </div>
             </div>
 
-            <div :class="['flex-1 bg-white overflow-y-auto p-6 md:p-12 relative', 
-                         mobileShowDetail ? 'block' : 'hidden md:block']">
-                
-                <button @click="backToList" class="md:hidden mb-6 flex items-center text-gray-600 hover:text-gray-900 font-bold">
-                    <ion-icon name="arrow-back-outline" class="text-xl mr-2"></ion-icon>
-                    返回書單
-                </button>
-
-                <div v-if="currentBook" class="max-w-4xl mx-auto pb-20">
-                    <div v-html="currentBook.content"></div>
-                </div>
-                
-                <div v-else class="h-full flex flex-col items-center justify-center text-gray-400">
-                    <ion-icon name="book-outline" class="text-6xl mb-4"></ion-icon>
-                    <p class="text-xl">請從左側選擇一本書開始閱讀</p>
-                </div>
-
-            </div>
-        </div>
-
+        </main>
     </div>
 
     <script>
@@ -152,448 +267,693 @@
             data() {
                 return {
                     isMenuOpen: false,
-                    currentIndex: 0, // 預設選擇第一本
-                    mobileShowDetail: false, // 手機版是否顯示內容頁
-                    // 這裡放入您原本的資料
+                    selectedYear: '全部',
+                    selectedBook: null,
+                    openQuotes: {},
                     books: [
+                        // ==================== 2026 年書單 (14 本) ====================
+                        {
+                            id: 101,
+                            year: 2026,
+                            tag: "指數投資",
+                            color: "bg-gradient-to-br from-emerald-700 to-teal-900",
+                            cover: "",
+                            title: "長期買進：財金教授周冠男的42堂自制力投資課",
+                            author: "周冠男",
+                            concepts: [
+                                { title: "躺平才是最高級的策略", desc: "大多數投資人輸給大盤，不是因為不夠聰明，而是因為「手太癢」。買進全市場指數 ETF（如 0050）並長期持有，就能贏過市場上八成以上的主動操作者。" },
+                                { title: "高股息的「左手換右手」迷思", desc: "股息不是多賺的錢，除息後股價會等額扣除。過度追求高股息不僅可能多繳稅與二代健保，還會犧牲資產的長期複利成長空間。" },
+                                { title: "行為財務學：最大敵人是自己", desc: "人類天性有「處分效應」（急著賣掉賺錢的股票、死抱賠錢的股票）與過度自信。建立機械化的定期定額紀律，就是為了對抗人性弱點。" },
+                                { title: "時間複利 > 選股能力", desc: "在股市待得夠久（Time in the market），遠比預測進出時機（Timing the market）重要得多。錯過漲幅最大的幾天，長期報酬率就會腰斬。" },
+                                { title: "別把投資當成娛樂", desc: "如果投資讓你覺得很刺激、每天想盯盤，代表你正在做錯的事。正確的投資應該像看油漆變乾一樣無聊，把精力留給本業與生活。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「正確的投資方法，其實無聊到像看著油漆變乾一樣。」",
+                                    source: "關於投資紀律",
+                                    context: "周冠男教授在書中反覆提醒，大眾容易被市場新聞和短期波動吸引，把股市當成賭場。真正能累積財富的指數化投資只需要「持續買進、長期持有、蓋牌不看」，把時間省下來陪伴家人或提升本業。"
+                                },
+                                {
+                                    main: "「左手換右手不會讓你變有錢，總報酬率才是重點。」",
+                                    source: "破除高股息迷思",
+                                    context: "台灣投資人特別偏愛配息，常有「領息安心」的心理帳戶偏誤。教授用財務學原理拆解：公司發股息只是把帳上現金移到你口袋，公司價值同步下降；若真的需要用錢，自己賣掉部分市值型 ETF 也能自製現金流。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 102,
+                            year: 2026,
+                            tag: "財富傳承",
+                            color: "bg-gradient-to-br from-amber-700 to-stone-900",
+                            cover: "",
+                            title: "洛克菲勒寫給兒子的38封信",
+                            author: "約翰・D・洛克菲勒",
+                            concepts: [
+                                { title: "起點不影響終點", desc: "出身貧寒或遭遇挫折都不是失敗的理由，真正決定命運的是你對待逆境的態度與野心。" },
+                                { title: "運氣是策劃的結果", desc: "世上沒有憑空掉下來的幸運。所謂的好運，是把每一個細節都準備好，並在機會來臨時果斷出手。" },
+                                { title: "地獄裡住滿了找藉口的人", desc: "藉口是思想的麻痺劑。一旦開始為失敗找理由，你就停止了成長；強者只問「怎麼解決」。" },
+                                { title: "用人與合作的力量", desc: "一個人的力量有限，建立團隊、懂得激勵比自己更聰明的人為你工作，才是商業帝國擴張的核心。" },
+                                { title: "財富伴隨責任", desc: "金錢是好的僕人，卻是壞的主人。賺錢的最終目的不是奢靡揮霍，而是創造價值並回饋社會。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「天堂裡沒有藉口，地獄裡住滿了找藉口的人。」",
+                                    source: "關於自我負責",
+                                    context: "洛克菲勒在信中嚴厲告誡兒子小約翰，平庸的人總能為自己的不作為找到看似合理的藉口（沒背景、沒資金、時機不對）。唯有徹底杜絕藉口，才能掌握自己的人生主導權。"
+                                },
+                                {
+                                    main: "「如果你把我剝得一文不名丟在沙漠裡，只要有一支商隊經過，我很快就能再次成為億萬富翁。」",
+                                    source: "關於商業能力",
+                                    context: "這句話展現了洛克菲勒對「賺錢能力」的絕對自信。財富本身可能會因戰爭或危機消失，但刻在骨子裡的商業洞察力、談判手腕與信用，才是永遠帶不走的真資產。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 103,
+                            year: 2026,
+                            tag: "心理成長",
+                            color: "bg-gradient-to-br from-sky-600 to-indigo-900",
+                            cover: "",
+                            title: "心流：高手都在研究的最優體驗心理學",
+                            author: "米哈里・契克森米哈伊",
+                            concepts: [
+                                { title: "什麼是心流 (Flow)", desc: "當你全神貫注投入一項活動，忘記時間流逝、忘記自我存在，這種極致專注且充滿愉悅的狀態就是心流。" },
+                                { title: "挑戰與技能的黃金平衡", desc: "任務太難會產生「焦慮」，任務太簡單會感到「無聊」。只有當挑戰略高於你目前的技能水平時，最容易進入心流。" },
+                                { title: "明確目標與即時回饋", desc: "為什麼打電動容易上癮？因為目標清楚、每一步都有回饋。把工作或閱讀拆解成有明確進度與回饋的任務，也能創造心流。" },
+                                { title: "快樂是主動創造的，不是被動享受", desc: "癱在沙發滑手機或看電視只能帶來短暫的「享樂」，卻容易空虛；唯有投入注意力克服挑戰，才能獲得深層的「樂趣」與自我成長。" },
+                                { title: "掌控注意力就是掌控人生", desc: "意識如果沒有秩序就會陷入「精神熵」（混亂與焦慮）。把注意力主動導向有意義的目標，就能在任何環境下感到充實。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「最美好的時刻，通常發生在一個人的身心為了完成某件困難且有價值的事情，而發揮到極限的時候。」",
+                                    source: "關於最優體驗",
+                                    context: "作者研究了數千名運動員、藝術家、外科醫師與普通上班族，顛覆了「放空休息最幸福」的迷思。人們回憶起人生中最快樂的片段，幾乎都是全心投入、克服難關的過程。"
+                                },
+                                {
+                                    main: "「你無法控制外界發生什麼，但你能控制自己把注意力放在哪裡。」",
+                                    source: "關於精神秩序",
+                                    context: "書中提到即使在集中營或極端孤獨的環境下，仍有極少數人能保持心靈平靜，秘訣在於他們主動為自己設立心智挑戰（如背詩、下盲棋），不讓混亂的負面念頭佔據大腦。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 104,
+                            year: 2026,
+                            tag: "價值投資",
+                            color: "bg-gradient-to-br from-slate-700 to-zinc-900",
+                            cover: "",
+                            title: "投資最重要的事",
+                            author: "霍華・馬克斯",
+                            concepts: [
+                                { title: "第二層思考 (Second-Level Thinking)", desc: "第一層思考說「這是家好公司，買進」；第二層思考問「大家也都知道它是好公司，股價是不是已經貴到沒肉了？」。要打敗市場，必須想得比別人更深、更不同。" },
+                                { title: "買得好，比買好東西更重要", desc: "沒有哪項資產好到無論什麼價格都值得買，也沒有哪項資產爛到便宜到極點還不能買。價格與價值的落差才是利潤來源。" },
+                                { title: "風險不是波動，而是永久資本損失", desc: "真正的風險往往隱藏在「大家都覺得最安全」的高點；當市場崩盤、人人恐慌時，風險反而最低。" },
+                                { title: "景氣與情緒永遠在擺盪", desc: "市場像鐘擺一樣，永遠在「極度貪婪」與「極度恐懼」之間擺盪，很少停在中間。認清我們現在處於週期的哪個位置，就能決定該進攻還是防守。" },
+                                { title: "防守優先於進攻", desc: "投資是一場「輸家的遊戲」。比起打出全壘打，更重要的是避免致命的大虧損——只要少犯錯，複利自然會幫你贏。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「我們永遠不知道市場接下來會去哪裡，但我們應該要知道自己現在身在何處。」",
+                                    source: "關於掌握市場週期",
+                                    context: "霍華・馬克斯從不預測明天股市漲跌，但他會透過觀察市場情緒、估值水位與信貸寬鬆度來「測量市場溫度」。當市場過熱時提高警覺、增加現金，過冷時勇敢進場。"
+                                },
+                                {
+                                    main: "「要獲得非凡的績效，你必須做與眾不同的事，而且還要做對。」",
+                                    source: "關於逆向投資",
+                                    context: "跟著群眾走只能拿到平均報酬。第二層思考要求我們在群眾樂觀時保持懷疑，在群眾絕望時尋找被錯殺的價值，這非常違反人性，卻是超額報酬的唯一來源。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 105,
+                            year: 2026,
+                            tag: "財商實戰",
+                            color: "bg-gradient-to-br from-purple-700 to-indigo-950",
+                            cover: "",
+                            title: "富爸爸財富執行力：年輕退休，年輕富有",
+                            author: "羅勃特・T・清崎",
+                            concepts: [
+                                { title: "槓桿 (Leverage) 是致富加速器", desc: "靠死薪水存錢太慢了。富人之所以能年輕退休，是因為善用「財務槓桿」（借好債買生息資產）與「時間槓桿」（建立系統）。" },
+                                { title: "先改變思維，再改變行動", desc: "「我做不到」是窮人的語境；「我該怎麼做才能做到？」才是富人的思維。心智是最強大的槓桿。" },
+                                { title: "好債 vs 壞債", desc: "壞債是借錢買消耗品（車貸、卡債），讓你越來越窮；好債是借錢買能產生正向現金流的資產（如租金大於房貸的出租屋），由別人幫你還債。" },
+                                { title: "加速學習與犯錯", desc: "不要害怕在投資初期犯小錯，每一次失敗都是寶貴的財商學費。重點是快速覆盤，而不是原地踏步。" },
+                                { title: "把目標訂在「現金流」而非「存款數字」", desc: "年輕退休的關鍵不是存到一億元，而是建立足夠覆蓋生活費的被動現金流系統。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「你最有力量的槓桿，就是你的大腦。」",
+                                    source: "關於心智槓桿",
+                                    context: "清崎在書中分享自己與太太如何在不到十年內從破產走到財務自由。他強調，槓桿本身沒有好壞，如果大腦沒有受過財商訓練，使用高槓桿只會加速毀滅；反之則能倍增財富。"
+                                },
+                                {
+                                    main: "「如果你不願意改變你的想法，你的現實就永遠不會改變。」",
+                                    source: "關於執行力",
+                                    context: "許多人讀了很多理財書卻依然沒有行動，因為潛意識裡仍抱著「高薪才安全」、「負債都很危險」的舊觀念。唯有打破舊框架並踏出第一步，改變才會發生。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 106,
+                            year: 2026,
+                            tag: "思維模型",
+                            color: "bg-gradient-to-br from-stone-700 to-neutral-900",
+                            cover: "",
+                            title: "窮查理的普通常識",
+                            author: "查理・蒙格",
+                            concepts: [
+                                { title: "多元思維模型 (Latticework of Mental Models)", desc: "不要只拿著一把鐵鎚（單一學科知識），否則看什麼都像釘子。要跨界學習數學、物理、心理學與經濟學的核心原理，建構自己的決策網。" },
+                                { title: "逆向思考 (Invert, Always Invert)", desc: "想著「如何成功」很難，但想著「如何避免失敗」容易得多。避開所有會導致人生毀滅的愚蠢行為，自然就會走向成功。" },
+                                { title: "人類誤判心理學", desc: "蒙格總結了 25 種大腦容易犯的認知偏誤（如激勵機制偏誤、從眾心理、錨定效應）。了解人性弱點，才能避免掉進商業與投資陷阱。" },
+                                { title: "Lollapalooza 效應", desc: "當多種心理傾向或商業優勢朝同一個方向疊加時，會產生核爆級的複合威力（例如可口可樂的品牌、通路與成癮性結合）。" },
+                                { title: "終身學習與大量閱讀", desc: "蒙格被孩子戲稱為「長了兩條腿的書」。他認為這輩子見過的聰明人，沒有一個不是每天大量閱讀的。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「如果我知道我會死在哪裡，我就永遠不去那個地方。」",
+                                    source: "關於逆向思考",
+                                    context: "這是蒙格最著名的幽默名言。無論是投資還是人生，與其費盡心思追求高難度的成功，不如先列出「一定會失敗的原因」（如高槓桿、與無良之人合作、染上惡習），並徹底避開它們。"
+                                },
+                                {
+                                    main: "「要得到你想要的東西，最可靠的方法就是讓自己配得上它。」",
+                                    source: "關於人生哲學",
+                                    context: "蒙格在南加大法學院演講時提出的金律。這句話適用於婚姻、友誼、事業與財富——不要只顧著索取，先把自己打磨成值得信賴、有價值的人，好東西自然會流向你。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 107,
+                            year: 2026,
+                            tag: "穩健投資",
+                            color: "bg-gradient-to-br from-blue-700 to-cyan-900",
+                            cover: "",
+                            title: "阿甘投資法：不看盤、不選股、不挑買點也能穩穩賺",
+                            author: "闕又上",
+                            concepts: [
+                                { title: "找一流企業幫你打工", desc: "就像阿甘無意間買了蘋果股票一樣，普通人不需要當選股大師，直接買進代表美國最強 500 家企業的 S&P 500 或台灣 0050，就能共享世界級企業的獲利。" },
+                                { title: "慢就是快", desc: "追求短期暴富往往伴隨巨大風險，甚至歸零。透過年化 8%~10% 的穩健複利，拉長時間就能滾出驚人的退休金。" },
+                                { title: "股災是最好的打折季", desc: "定期定額的人最該開心的不是股市天天漲，而是股市大跌時能用同樣的錢買到更多便宜的股數（微笑曲線）。" },
+                                { title: "分批進場克服恐懼", desc: "不要想著精準抄底，因為沒人猜得到最低點。透過分批與定期投入，能大幅降低心理壓力，確保自己留在場內。" },
+                                { title: "資產配置讓你睡得著覺", desc: "光買股票在熊市時可能腰斬，搭配適當比例的公債或現金，能在市場震盪時提供保護傘，防止你在恐慌中賣在阿呆谷。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「把聰明才智用在選股上，不如把耐心用在等待複利發酵上。」",
+                                    source: "關於阿甘精神",
+                                    context: "闕又上指出，華爾街無數頂尖分析師每天盯盤研究，長期下來卻有八成輸給大盤。承認自己無法預測市場，老老實實跟著國運與一流企業成長，反而是大智若愚的贏家策略。"
+                                },
+                                {
+                                    main: "「投資就像種樹，你不能每天把樹拔起來看它有沒有長根。」",
+                                    source: "關於長期持有",
+                                    context: "頻繁查看帳面損益只會放大焦慮、誘發錯誤交易。選好體質優良的大盤指數後，給予足夠的時間與耐心，就能收穫茂密的果實。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 108,
+                            year: 2026,
+                            tag: "矽谷哲學",
+                            color: "bg-gradient-to-br from-zinc-800 to-black",
+                            cover: "",
+                            title: "納瓦爾寶典",
+                            author: "艾瑞克・喬根森",
+                            concepts: [
+                                { title: "追求財富，而非金錢或地位", desc: "財富是「在你睡覺時也能幫你賺錢的資產」；地位只是零和遊戲（你升上去別人就得下來）。專注創造正和的財富。" },
+                                { title: "靠「出租時間」永遠無法致富", desc: "領時薪或月薪的人，收入與時間直接掛鉤。你必須擁有某種「股權」（公司股份、產品、智慧財產權）才能脫離時間束縛。" },
+                                { title: "無需許可的槓桿：程式碼與自媒體", desc: "過去的槓桿需要資金或人力（需別人許可）；現代最強的槓桿是「寫程式」與「創作內容（書、影片、文章）」，複製成本為零，能 24 小時幫你服務全世界。" },
+                                { title: "打造你的「專長知識 (Specific Knowledge)」", desc: "專長知識無法透過學校培訓獲得，它源於你天生的好奇心與熱情。對你來說像玩樂，但對別人來說像工作的事情，就是你的護城河。" },
+                                { title: "幸福是一種可以練習的技能", desc: "慾望是你和自己簽訂的「不快樂合約」——在得到它之前你都不快樂。減少無謂的慾望、活在當下，平靜就是幸福的基礎。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「透過產品化你自己，獲得財富與自由。」",
+                                    source: "關於個人槓桿",
+                                    context: "納瓦爾將致富濃縮成這句話。「你自己」代表獨一無二的專長與信譽，「產品化」代表利用程式碼、媒體或資本將你的價值放大千百倍，不再受限於每天 24 小時。"
+                                },
+                                {
+                                    main: "「與長期主義者玩長期遊戲。」",
+                                    source: "關於複利與人際",
+                                    context: "人生中所有的回報——無論是財富、人際關係還是知識——都來自複利。選擇誠信、有遠見的夥伴長期合作，信任的累積會讓交易成本趨近於零。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 109,
+                            year: 2026,
+                            tag: "數據理財",
+                            color: "bg-gradient-to-br from-rose-700 to-red-950",
+                            cover: "",
+                            title: "持續買進：資料科學家的投資終極解答",
+                            author: "尼克・馬朱利",
+                            concepts: [
+                                { title: "前期靠存錢，後期靠投資", desc: "資產還小時，與其花精力研究如何多賺 2% 報酬率，不如專注提高本業收入與儲蓄率；等資產規模變大後，投資報酬才會成為主力。" },
+                                { title: "別等低點，有錢就買 (Just Keep Buying)", desc: "作者用歷史數據回測證明：就算是「上帝」能精準買在每次大跌的最低點，如果他一直握著現金等崩盤，長期報酬竟然還會輸給「有錢就立刻買進」的普通人！" },
+                                { title: "2 倍法則消除花錢罪惡感", desc: "想買非必需的奢侈品時，把同樣金額拿去投資（或捐款）。只要你負擔得起「雙倍價格」，就安心買下去，不再為消費焦慮。" },
+                                { title: "買房不是為了賺錢，而是為了生活", desc: "從數據來看，自住房的長期投資報酬率往往不如股市。買房應該基於生活穩定與家庭需求，不要把它當成致富捷徑。" },
+                                { title: "不要只節流，開源沒有上限", desc: "省錢有極限（你不可能花費為負），但增加收入沒有天花板。用你的技能、副業與職涯躍升來擴大現金流，才是致富正解。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「就算上帝能精準預測底部，長期下來也贏不了『持續買進』的人。」",
+                                    source: "關於擇時進出",
+                                    context: "這是書中最震撼的數據實證。因為股市長期向上，等待下跌的過程中會錯過大量的上漲與股息複利。對普通人而言，有閒錢就立刻投入生息資產，勝率最高。"
+                                },
+                                {
+                                    main: "「把省錢的焦慮，轉化為增加收入的動力。」",
+                                    source: "關於理財心態",
+                                    context: "許多理財建議都在教你少喝一杯拿鐵，卻讓人活得很痛苦。作者用數據指出，比起斤斤計較小錢，把時間拿來提升專業能力或加薪，對財務的幫助大上數十倍。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 110,
+                            year: 2026,
+                            tag: "時間管理",
+                            color: "bg-gradient-to-br from-orange-500 to-amber-700",
+                            cover: "",
+                            title: "Make Time: How to Focus on What Matters Every Day",
+                            author: "Jake Knapp & John Zeratsky",
+                            concepts: [
+                                { title: "每天只選一個「重點 (Highlight)」", desc: "不要被滿滿的待辦清單壓垮。每天早上只決定一件「今天做完會最有成就感」的事，給它 60~90 分鐘的專屬時間。" },
+                                { title: "對抗「無限水池 (Infinity Pools)」", desc: "社群媒體、新聞、信箱都是永遠滑不完的無底洞。透過刪除手機 App、登出帳號、關閉通知來「增加分心的阻力」。" },
+                                { title: "雷射專注 (Laser Mode)", desc: "進入重點工作時，把自己變成雷射光束：設定計時器、開啟勿擾模式、清掉桌面干擾，一次只做一件事。" },
+                                { title: "精力管理 (Energize)", desc: "沒有體力就沒有專注力。每天適度運動、吃原型食物、聰明喝咖啡（起床後 1 小時再喝）、早睡，把大腦維持在最佳狀態。" },
+                                { title: "每天睡前花 2 分鐘覆盤 (Reflect)", desc: "像科學家一樣做實驗：今天有沒有完成 Highlight？哪個防分心技巧有效？微調明天的策略，而不是自責。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「你不需要更有效率地完成所有雜事，你需要的是為真正重要的事『創造時間』。」",
+                                    source: "關於 Make Time 核心",
+                                    context: "兩位作者曾是 Google 與 YouTube 的設計師，深知科技產品如何劫持人類注意力。他們提醒，傳統時間管理只會讓你塞進更多雜事，真正該做的是主動設計每天的「焦點時刻」。"
+                                },
+                                {
+                                    main: "「意志力很不可靠，改變環境設定才是最省力的專注法。」",
+                                    source: "關於對抗分心",
+                                    context: "不要考驗自己看到手機紅點會不會點開。直接把手機放到另一個房間，或把社群軟體從主畫面移除，只要多增加幾秒鐘的「摩擦力」，大腦就會自動放棄分心。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 111,
+                            year: 2026,
+                            tag: "資產配置",
+                            color: "bg-gradient-to-br from-cyan-700 to-blue-950",
+                            cover: "",
+                            title: "你沒有學到的資產配置：巴菲特默默在做的事",
+                            author: "闕又上",
+                            concepts: [
+                                { title: "資產配置決定 90% 的長期績效", desc: "決定你投資成敗的，往往不是選中哪支飆股，而是你的股票、債券、現金比例怎麼分配。" },
+                                { title: "股債搭配：矛與盾的藝術", desc: "股票是進攻的矛，負責創造高成長；美國公債是防守的盾，通常在股災時逆勢上漲，幫你穩住軍心。" },
+                                { title: "再平衡 (Rebalancing) 的威力", desc: "每年定期把漲多的資產賣掉一點、補進跌多的資產，維持原本比例。這等於用機械化的方式強迫自己「高賣低買」。" },
+                                { title: "巴菲特的 90/10 遺囑配置", desc: "巴菲特在遺囑中交代，把留給妻子的資產 90% 投入 S&P 500 指數基金、10% 投入短期美國公債，這是最簡單卻極度強大的配置範本。" },
+                                { title: "配置要隨年齡與風險承受度調整", desc: "年輕時工作收入穩定，股票比例可以高；接近退休時，逐步提高債券與現金比例，避免在退休前夕遇到腰斬而無力回天。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「資產配置是投資界唯一免費的午餐。」",
+                                    source: "關於分散風險",
+                                    context: "引用諾貝爾經濟學獎得主馬可維茲的名言。透過搭配低相關性的資產（如股票與公債），你可以在不大幅犧牲報酬率的前提下，顯著降低投資組合的波動與痛苦感。"
+                                },
+                                {
+                                    main: "「沒有完美的單一資產，只有能陪你走過牛熊的完美組合。」",
+                                    source: "關於長期生存",
+                                    context: "多頭市場時大家只想要 100% 股票，覺得債券拖累績效；但唯有經歷過大崩盤的人才知道，能在絕望時刻讓你睡得著覺、甚至有子彈加碼的，正是當初覺得無聊的防禦配置。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 112,
+                            year: 2026,
+                            tag: "猶太智慧",
+                            color: "bg-gradient-to-br from-yellow-600 to-amber-900",
+                            cover: "",
+                            title: "塔木德：世界首富私藏的致富秘方",
+                            author: "王晴天",
+                            concepts: [
+                                { title: "智慧是別人搶不走的財富", desc: "猶太民族歷經流亡，深知房子與金銀都可能被奪走，唯有裝在腦袋裡的知識與經商智慧，走到哪裡都能重新變現。" },
+                                { title: "時間就是金錢，絕不浪費", desc: "猶太人極度重視時間效率，認為拖延與虛度光陰等同於偷竊自己的財富。" },
+                                { title: "誠信與契約高於一切", desc: "在商業世界裡，信用是最值錢的通行證。寧可這筆生意虧本，也要履約到底，因為失去信用就失去了未來所有的生意。" },
+                                { title: "重視資訊與情報", desc: "財富往往來自於「資訊落差」。比別人早一步掌握市場變化與趨勢，就能佔得先機。" },
+                                { title: "理性看待金錢，懂得回饋", desc: "猶太人從不避諱談錢，認為合法賺錢是光榮的；同時也強調「十一奉獻」的慈善精神，讓財富流動並造福社會。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「如果家裡失火了，你要先搶救什麼？答案是：搶救你腦袋裡的智慧。」",
+                                    source: "關於真正的資產",
+                                    context: "這是《塔木德》最經典的親子問答。猶太父母從小就灌輸孩子這個觀念：有形的財產可能毀於一旦，只有持續學習與思考能力，才是能陪伴一生的護身符。"
+                                },
+                                {
+                                    main: "「和別人不一樣，才是賺錢的開始。」",
+                                    source: "關於商業眼光",
+                                    context: "當所有人都一窩蜂擠進同一個市場時，利潤就會被殺到見骨。猶太商人擅長逆向思考，尋找別人忽略的縫隙市場與真實痛點。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 113,
+                            year: 2026,
+                            tag: "人物傳記",
+                            color: "bg-gradient-to-br from-lime-600 to-green-900",
+                            cover: "",
+                            title: "輝達黃仁勳：人工智慧晶片的成吉思汗",
+                            author: "伍忠賢",
+                            concepts: [
+                                { title: "押注未來的遠見（CUDA 生態系）", desc: "早在沒人看好 AI 時，黃仁勳就堅持投入龐大資金打造 CUDA 軟體平台，忍受多年華爾街質疑，最終築起無人能敵的 AI 護城河。" },
+                                { title: "極度扁平化的管理結構", desc: "輝達有高達數十位高管直接向黃仁勳匯報，沒有層層官僚。他強調資訊要「光速流動」，讓組織保持像新創公司一樣的敏捷。" },
+                                { title: "永遠保持危機感", desc: "「我們離破產永遠只有 30 天」是他的名言。這種居安思危的緊迫感，讓輝達在多次瀕臨絕境時成功翻盤。" },
+                                { title: "定義新市場，而不是搶舊市場", desc: "他不喜歡在紅海裡跟對手打價格戰，而是專注尋找「零億美元市場」——目前還不存在、但未來會爆發的新領域。" },
+                                { title: "從洗碗工到執行長的韌性", desc: "黃仁勳常說自己希望員工經歷足夠的「痛苦與磨難」，因為唯有在逆境中鍛鍊出的品格與抗壓性，才能成就偉大。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「跑起來，不要用走的！（Run, don't walk.）」",
+                                    source: "關於執行速度",
+                                    context: "黃仁勳在台大畢業典禮與內部會議中反覆強調的精神。在 AI 時代，科技演進的速度前所未有，要嘛為了獵食而奔跑，要嘛為了不被吃掉而奔跑。"
+                                },
+                                {
+                                    main: "「偉大不是來自聰明才智，而是來自品格，而品格是由磨難塑造出來的。」",
+                                    source: "關於抗壓與韌性",
+                                    context: "面對史丹佛大學的頂尖高材生，黃仁勳反而祝他們「經歷大量的痛苦與磨難」。因為高期望的人往往抗壓性低，唯有熬過失敗與挫折，才能走得長遠。"
+                                }
+                            ]
+                        },
+                        {
+                            id: 114,
+                            year: 2026,
+                            tag: "投資經典",
+                            color: "bg-gradient-to-br from-indigo-700 to-slate-900",
+                            cover: "",
+                            title: "漫步華爾街的10條投資金律",
+                            author: "伯頓・墨基爾",
+                            concepts: [
+                                { title: "隨機漫步理論", desc: "短期股價走勢就像喝醉酒的人走路一樣無法預測。任何號稱能靠技術線圖精準預測明天漲跌的人，通常只是在賣你課程或賺手續費。" },
+                                { title: "費用是投資最大的隱形殺手", desc: "你無法控制市場報酬，但你能 100% 控制投資成本。選擇管理費極低的指數型基金，長期下來能為你省下數十萬甚至數百萬。" },
+                                { title: "分散投資，別把雞蛋放同一個籃子", desc: "單一公司可能倒閉、單一國家可能衰退，透過全球或廣泛市場指數分散風險，能有效消除非系統性風險。" },
+                                { title: "避開市場狂熱與泡沫", desc: "從鬱金香狂熱到網路泡沫，歷史一再重演。當連計程車司機都在跟你報明牌時，就是最該保持冷靜的時候。" },
+                                { title: "及早開始，善用複利與省稅帳戶", desc: "時間是普通投資人最強的盟友。越早開始定期定額並堅持下去，達到財務目標所需的本金就越少。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「一隻蒙住眼睛的猴子對著報紙股市版丟飛鏢，選出的投資組合表現往往跟專家一樣好。」",
+                                    source: "關於主動選股的真相",
+                                    context: "這是墨基爾最經典的比喻，直接挑戰華爾街基金經理人的高昂收費。既然專家長期都很難打敗大盤，投資人不如直接用極低成本買下整個市場。"
+                                },
+                                {
+                                    main: "「投資最昂貴的四個字就是：『這次不一樣』。」",
+                                    source: "關於市場泡沫",
+                                    context: "每當市場陷入瘋狂、估值高到離譜時，總會有人發明新名詞來合理化高股價。歷史證明，地心引力永遠有效，基本面終究會回歸。"
+                                }
+                            ]
+                        },
+
+                        // ==================== 2025 年與經典書單 (11 本) ====================
                         {
                             id: 1,
+                            year: 2025,
+                            tag: "人生哲學",
+                            color: "bg-gradient-to-br from-teal-600 to-emerald-900",
+                            cover: "",
                             title: "股神巴菲特給兒女的忠告",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">股神巴菲特給兒女的忠告</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 7 個核心觀念</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 獨立思考是財富的源頭</strong> 不要在意別人的看法。如果因為別人同意你而覺得自己是對的，這在投資上非常危險。你必須基於事實和推理來判斷。</li>
-                                    <li><strong>2. 工作的定義</strong> 每天早上起床時，你是否期待接下來的一天？找一份你願意「跳著踢踏舞」去上班的工作，金錢自然會隨之而來。</li>
-                                    <li><strong>3. 關於借貸與負債</strong> 如果你夠聰明，你不需要借錢也能賺錢；如果你不聰明，借錢只會讓你破產得更快。永遠不要讓自己陷入無法翻身的債務中。</li>
-                                    <li><strong>4. 誠信是無形資產</strong> 能力和活力固然重要，但如果沒有誠信（Integrity），前兩者會毀了你。</li>
-                                    <li><strong>5. 習慣的鎖鏈</strong> 人很難改變習慣。在壞習慣養成之前，它們輕得讓人感覺不到；一旦養成，它們重得讓人無法掙脫。</li>
-                                    <li><strong>6. 避免「流動性詛咒」</strong> 巴菲特不留巨額遺產給子女，因為這會讓他們喪失奮鬥的動力。他給的錢「足以讓他們做任何事，但不足以讓他們無所事事」。</li>
-                                    <li><strong>7. 投資自己</strong> 這是唯一不會被通膨吃掉、不會被課稅、不會被偷走的資產。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"It takes 20 years to build a reputation and five minutes to ruin it."</div>
-                                        <div class="quote-source">—— 關於名譽</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            巴菲特在所羅門兄弟醜聞案時，對員工說了這句話。他強調，公司可以賠錢（甚至是很多錢），但他絕不容忍賠掉公司的聲譽。這提醒我們，在做任何決策時，都要考慮「如果這件事明天登上報紙頭條，我是否還願意做？」
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"The most important investment you can make is in yourself."</div>
-                                        <div class="quote-source">—— 關於自我成長</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            有人問巴菲特抗通膨最好的方法是什麼？他回答：是你自己的賺錢能力。無論貨幣如何貶值，醫生、律師或優秀工程師的技能永遠有需求，社會願意支付其價值的「購買力」是不變的。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            author: "華倫・巴菲特",
+                            concepts: [
+                                { title: "獨立思考是財富的源頭", desc: "不要在意別人的看法。你對或錯不是因為別人同意你，而是因為你的事實與推理正確。" },
+                                { title: "找一份跳著踢踏舞去上班的工作", desc: "每天早上起床時期待接下來的一天，做你熱愛的事，金錢自然會成為副產品。" },
+                                { title: "誠信是無形資產", desc: "能力和活力固然重要，但如果沒有誠信（Integrity），前兩者反而會毀了你。" },
+                                { title: "避免「流動性詛咒」", desc: "給孩子足夠的錢讓他們可以做任何事，但不足以讓他們無所事事。" },
+                                { title: "投資自己", desc: "這是唯一不會被通膨吃掉、不會被課稅、不會被偷走的資產。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "\"It takes 20 years to build a reputation and five minutes to ruin it.\"",
+                                    source: "關於名譽",
+                                    context: "巴菲特在所羅門兄弟醜聞案時對員工說了這句話。做任何決策前都要問：「如果這件事明天登上報紙頭條，我是否還願意做？」"
+                                },
+                                {
+                                    main: "\"The most important investment you can make is in yourself.\"",
+                                    source: "關於自我成長",
+                                    context: "抗通膨最好的方法就是你自己的賺錢能力。無論貨幣如何貶值，優秀技能永遠有市場需求。"
+                                }
+                            ]
                         },
                         {
                             id: 2,
+                            year: 2025,
+                            tag: "理財心態",
+                            color: "bg-gradient-to-br from-amber-600 to-yellow-900",
+                            cover: "",
                             title: "致富心態",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">致富心態</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 6 個核心觀念</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 沒人是瘋子 (No One's Crazy)</strong> 每個人的理財觀都基於他們獨特的生長背景。經歷過大蕭條的人與經歷過科技泡沫的人，對風險的看法截然不同。不要輕易評判別人的理財決定。</li>
-                                    <li><strong>2. 運氣與風險是親兄弟</strong> 成功不僅靠努力，還有運氣；失敗也不全是因為懶惰，還有風險。承認這點，你會對自己寬容，對他人謙卑。</li>
-                                    <li><strong>3. 存錢是為了「容錯空間」</strong> 你不需要為了購買特定東西才存錢。你存錢是為了應對那些「無法預測的糟糕事」。現金提供了生存的權利。</li>
-                                    <li><strong>4. 財富是你看不到的東西</strong> 花錢買名車名錶，你得到的是車和錶，失去的是錢。真正的財富是「沒有被花掉的收入」。</li>
-                                    <li><strong>5. 長尾效應</strong> 股神的財富 99% 來自 50 歲之後。投資的重點不在於每次都對，而在於當那 1% 的暴漲時刻來臨時，你「在場」。</li>
-                                    <li><strong>6. 自由是最高的紅利</strong> 金錢最大的價值，不是買東西，而是讓你擁有「在想做的時間，跟想做的人，做想做的事」的權利。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"Spending money to show people how much money you have is the fastest way to have less money."</div>
-                                        <div class="quote-source">—— 關於炫富</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            作者提到「超跑悖論」：當你開著名車經過，你以為大家在看你，覺得你很酷。其實大家看的是「車」，並且在想像「自己」開那輛車的樣子。根本沒人在乎駕駛是誰。透過消費來尋求尊重是徒勞的。
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"Planning is important, but the most important part of every plan is to plan on the plan not going according to plan."</div>
-                                        <div class="quote-source">—— 關於安全邊際</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            也就是所謂的「容錯空間」。如果你計算出未來年回報率要有 8% 才能退休，那你的計畫就很脆弱。如果你假設回報率只有 4% 也能活下去，你的財務計畫才具備韌性。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            author: "摩根・豪瑟",
+                            concepts: [
+                                { title: "沒人是瘋子 (No One's Crazy)", desc: "每個人的理財觀都基於獨特的生長背景，不要輕易評判別人的理財決定。" },
+                                { title: "存錢是為了「容錯空間」", desc: "你不需要為了買特定東西才存錢，存錢是為了應對那些無法預測的糟糕事。" },
+                                { title: "財富是你看不到的東西", desc: "花錢買名車名錶你得到的是物品，失去的是錢。真正的財富是「沒有被花掉的收入」。" },
+                                { title: "長尾效應", desc: "投資的重點不在於每次都對，而在於當那 1% 的關鍵時刻來臨時，你「在場」。" },
+                                { title: "自由是最高的紅利", desc: "金錢最大的價值，是讓你擁有「控制時間」的權利。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "\"Spending money to show people how much money you have is the fastest way to have less money.\"",
+                                    source: "關於炫富",
+                                    context: "作者提到「超跑悖論」：當你開名車經過，大家看的是車，並且想像自己開那輛車的樣子，根本沒人在乎駕駛是誰。"
+                                },
+                                {
+                                    main: "\"Controlling your time is the highest dividend money pays.\"",
+                                    source: "關於自由",
+                                    context: "在想做的時間、跟想做的人、做想做的事，這是金錢能帶給人類最持久的幸福感。"
+                                }
+                            ]
                         },
                         {
                             id: 3,
-                            title: "財務自由, 提早過你真正想過的生活",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">財務自由, 提早過你真正想過的生活</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 5 個核心觀念</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 你的技能都有市場價</strong> 不要只看死薪水。盤點你會的所有技能（寫作、遛狗、設計），思考如何將其變現。副業是加速 FIRE 的關鍵。</li>
-                                    <li><strong>2. 居住成本是最大的漏洞</strong> 大多數人花 30-50% 收入在住房。如果你能透過「房屋駭客 (House Hacking)」（如分租房間、住較小的房子）將此降至 10% 甚至 0%，你退休的速度會快兩倍。</li>
-                                    <li><strong>3. 複利不只是金錢</strong> 知識、人脈、健康都有複利效應。你在 20 歲學的一項技能，可能在 40 歲時為你帶來巨大回報。</li>
-                                    <li><strong>4. 跨越「生存」到「生活」</strong> 財務自由有七個階段。從「依賴」到「勉強糊口」，再到「擁有緩衝金」。不需要等到終極目標達成，每跨越一個階段，你的焦慮就會減少一分。</li>
-                                    <li><strong>5. 錢是無限的，時間是有限的</strong> 你可以隨時賺更多的錢，但你無法賺回逝去的一秒鐘。用錢買時間（外包不喜歡的家務）通常是值得的。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"You are not your job. You are not how much money you have in the bank."</div>
-                                        <div class="quote-source">—— 關於自我價值</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            在追求財務自由的過程中，很容易變得執著於數字（淨資產）。作者提醒，FIRE 的目的不是為了變成守財奴，而是為了找回「你是誰」。不要讓存款數字定義你的價值。
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"Retirement is not an age. It’s a financial number."</div>
-                                        <div class="quote-source">—— 關於退休定義</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            傳統觀念認為 65 歲才能退休。但作者指出，只要你的被動收入 > 生活支出，你當下就是退休狀態。這可能發生在 30 歲，也可能發生在 50 歲，重點在於數學算式，而非年齡。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            year: 2025,
+                            tag: "FIRE 運動",
+                            color: "bg-gradient-to-br from-sky-700 to-blue-950",
+                            cover: "",
+                            title: "財務自由，提早過你真正想過的生活",
+                            author: "葛蘭・薩巴帝爾",
+                            concepts: [
+                                { title: "你的技能都有市場價", desc: "不要只看死薪水，盤點你會的所有技能並思考如何變現，副業是加速 FIRE 的關鍵。" },
+                                { title: "居住成本是最大的漏洞", desc: "若能有效降低住房與交通這兩大固定支出，你的儲蓄率與退休速度會大幅提升。" },
+                                { title: "複利不只是金錢", desc: "知識、人脈、健康都有複利效應，越早開始越好。" },
+                                { title: "錢是無限的，時間是有限的", desc: "你可以隨時賺更多錢，但無法賺回逝去的一秒鐘。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "\"Retirement is not an age. It’s a financial number.\"",
+                                    source: "關於退休定義",
+                                    context: "只要你的被動收入大於生活支出，你當下就是退休狀態，重點在於數學算式，而非 65 歲的年齡門檻。"
+                                }
+                            ]
                         },
                         {
                             id: 4,
+                            year: 2025,
+                            tag: "認知升級",
+                            color: "bg-gradient-to-br from-indigo-600 to-purple-900",
+                            cover: "",
                             title: "通往財富自由之路",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">通往財富自由之路</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 6 個核心觀念</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 注意力 > 時間 > 金錢</strong> 這是全書最重要的公式。我們會為了省幾塊錢（金錢）花幾小時排隊（時間），卻在排隊時滑無意義的手機（注意力）。這是在賤賣你最寶貴的資產。</li>
-                                    <li><strong>2. 抱怨是無能的表現</strong> 抱怨不僅解決不了問題，還會向大腦暗示「我對此無能為力」，這會讓你陷入受害者心態。遇到問題，要嘛解決，要嘛承受，絕不抱怨。</li>
-                                    <li><strong>3. 做自己的貴人</strong> 不要等著別人來幫你。當你足夠優秀、一直在進步時，自然會吸引到想與你合作的人（貴人）。這叫「瑟倫迪皮蒂 (Serendipity)」效應。</li>
-                                    <li><strong>4. 什麼是「個人商業模式」</strong> 第一級：一份時間賣一次（打工）。第二級：一份時間賣很多次（寫書、做課程）。第三級：購買他人的時間再賣出（創業）。要努力向高等級移動。</li>
-                                    <li><strong>5. 元認知能力 (Metacognition)</strong> 你能不能意識到「自己正在思考」？當你生氣時，能跳出來看著自己說「喔，我現在在生氣」嗎？這是人類進化的關鍵能力。</li>
-                                    <li><strong>6. 活在未來</strong> 投資就是「用現在的資源換取未來的資源」。你必須相信未來會更好，並且現在就按照未來的標準來要求自己。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">「我們不是要『管理時間』，我們要是『管理自己』。」</div>
-                                        <div class="quote-source">—— 關於時間管理</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            時間是勻速流動的，你無法管理它（你不能讓它變慢）。你只能管理「自己在時間裡的行為」。所以不要說「我沒時間」，要說「這件事目前不在我的優先順序裡」。
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">「財富自由的本質，是可以不再為了生活必需而出售自己的時間。」</div>
-                                        <div class="quote-source">—— 定義自由</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            很多人誤以為財富自由就是「有很多錢」。李笑來定義得很精準：重點是將時間的所有權贖回。之後你還是可以工作，但那是為了「成長」或「興趣」，而不是為了「生存」。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            author: "李笑來",
+                            concepts: [
+                                { title: "注意力 > 時間 > 金錢", desc: "絕不要為了省一點小錢而浪費大量時間與寶貴的注意力。" },
+                                { title: "個人商業模式升級", desc: "從「一份時間賣一次（打工）」，努力升級到「一份時間賣很多次（產品/內容）」或「購買他人時間（投資/創業）」。" },
+                                { title: "元認知能力", desc: "能夠跳出來觀察自己「正在思考什麼」的能力，是自我進化的核心。" },
+                                { title: "做自己的貴人", desc: "當你足夠優秀且持續進步時，自然會吸引貴人與你合作。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「財富自由的本質，是可以不再為了生活必需而出售自己的時間。」",
+                                    source: "定義自由",
+                                    context: "重點是把時間的所有權贖回來。之後你還是可以工作，但那是為了成長與興趣，而不是為了生存。"
+                                }
+                            ]
                         },
                         {
                             id: 5,
+                            year: 2025,
+                            tag: "名人傳記",
+                            color: "bg-gradient-to-br from-blue-600 to-slate-800",
+                            cover: "",
                             title: "雪球：巴菲特傳",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">雪球：巴菲特傳</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 5 個核心觀念</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 內部計分卡 vs 外部計分卡</strong> 你是為了別人的掌聲而活（外部），還是為了自己內心的標準而活（內部）？巴菲特穿舊西裝、住老房子，因為他只在乎內部計分卡。</li>
-                                    <li><strong>2. 專注 (Focus)</strong> 巴菲特和比爾蓋茲第一次見面時，蓋茲的父親讓大家寫下成功的一個詞，兩人都寫了「Focus」。巴菲特一生只專注於一件事：資本配置。</li>
-                                    <li><strong>3. 卵巢樂透</strong> 巴菲特承認自己的成功很大程度是因為運氣：生在美國、生在資本主義黃金時代、生為白人男性。這讓他對社會保持感恩與回饋之心。</li>
-                                    <li><strong>4. 能力圈</strong> 你的能力圈有多大不重要，重要的是你知道它的「邊界」在哪裡。絕不要跨出邊界去投資你不懂的東西。</li>
-                                    <li><strong>5. 選擇配偶</strong> 巴菲特認為人生最重要的決定不是投資哪檔股票，而是跟誰結婚。好的伴侶會讓你情緒穩定，支持你的事業。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"Life is like a snowball. The important thing is finding wet snow and a really long hill."</div>
-                                        <div class="quote-source">—— 書名由來</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            這解釋了複利的本質。「濕雪」是指資金和資源（因為濕雪才能黏住更多雪），「長坡」是指時間。你要儘早開始（延長坡道），並確保你的核心資產（濕雪）具有吸附力。
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"Be fearful when others are greedy and greedy when others are fearful."</div>
-                                        <div class="quote-source">—— 關於市場情緒</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            這句話說來簡單做來難。當股市崩盤、新聞全是壞消息時，大部分人的本能是逃跑（恐懼）。巴菲特之所以是股神，是因為他能克服這種生物本能，在別人恐慌拋售時進場撿便宜。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            author: "艾莉絲・施洛德",
+                            concepts: [
+                                { title: "內部計分卡 vs 外部計分卡", desc: "為自己內心的標準而活，而不是為了別人的掌聲而活。" },
+                                { title: "專注 (Focus)", desc: "巴菲特與比爾蓋茲同時寫下成功的關鍵詞，都是「Focus」。" },
+                                { title: "能力圈 (Circle of Competence)", desc: "能力圈多大不重要，重要的是清楚知道它的邊界在哪裡。" },
+                                { title: "選擇配偶", desc: "人生最重要的決定不是買哪檔股票，而是跟誰結婚。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "\"Life is like a snowball. The important thing is finding wet snow and a really long hill.\"",
+                                    source: "書名由來",
+                                    context: "「濕雪」代表資金與資源，「長坡」代表時間。儘早開始並讓複利自然滾動。"
+                                }
+                            ]
                         },
                         {
                             id: 6,
+                            year: 2025,
+                            tag: "財商啟蒙",
+                            color: "bg-gradient-to-br from-fuchsia-700 to-purple-950",
+                            cover: "",
                             title: "富爸爸，窮爸爸",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">富爸爸，窮爸爸</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 6 個核心觀念</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 窮人為錢工作，富人讓錢為他工作</strong> 這是全書最核心的概念。不要只是努力工作（爬梯子），要思考如何擁有那把梯子。</li>
-                                    <li><strong>2. 分清「資產」與「負債」</strong> 很簡單的定義：把錢放進口袋的是資產（股票、出租房、版稅）；把錢從口袋拿走的是負債（自用車、自用豪宅、奢侈品）。</li>
-                                    <li><strong>3. 先支付自己 (Pay Yourself First)</strong> 每月拿到薪水，先撥出一部分投資（給未來的自己），剩下的才拿去繳帳單和消費。這會逼迫你用剩下的錢過活，激發賺錢的創意。</li>
-                                    <li><strong>4. 學校不教財商</strong> 學校教你如何成為好員工，但沒教你如何處理金錢。你必須自我教育：會計、投資、市場行銷、法律。</li>
-                                    <li><strong>5. 學習銷售</strong> 羅勃特清崎去全錄當業務員不是為了薪水，是為了克服「被拒絕的恐懼」。銷售能力是創業和人生的基礎技能。</li>
-                                    <li><strong>6. 克服五大障礙</strong> 即使有財商，人還是無法致富，因為：恐懼、憤世嫉俗、懶惰、壞習慣、傲慢。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"Don't say 'I can't afford it'. Ask 'How can I afford it?'"</div>
-                                        <div class="quote-source">—— 關於思維模式</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            窮爸爸說「我買不起」，這句話讓大腦停止運作。富爸爸說「我該如何才買得起？」，這句話強迫大腦尋找解決方案。語言會形塑現實，要把陳述句變成疑問句。
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"In the real world, the smartest people are people who make mistakes and learn. In school, the smartest people don't make mistakes."</div>
-                                        <div class="quote-source">—— 關於失敗</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            學校教育懲罰錯誤，導致大家害怕犯錯。但現實世界中，所有的進步（騎腳踏車、學走路、投資）都來自於試錯。害怕失敗的人，通常也害怕成功。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            author: "羅勃特・T・清崎",
+                            concepts: [
+                                { title: "窮人為錢工作，富人讓錢為他工作", desc: "跳出「工作→領薪水→消費」的老鼠賽跑，建立被動收入。" },
+                                { title: "分清「資產」與「負債」", desc: "把錢放進口袋的是資產；把錢從口袋拿走的是負債。" },
+                                { title: "先支付自己 (Pay Yourself First)", desc: "拿到薪水先撥一部分去投資，剩下的才拿來繳帳單與消費。" },
+                                { title: "學校不教財商", desc: "必須自我教育：會計、投資、市場行銷與法律。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "\"Don't say 'I can't afford it'. Ask 'How can I afford it?'\"",
+                                    source: "關於思維模式",
+                                    context: "說「我買不起」會讓大腦停止運作；問「我該如何才買得起？」會強迫大腦尋找解決方案。"
+                                }
+                            ]
                         },
                         {
                             id: 7,
+                            year: 2025,
+                            tag: "商業思維",
+                            color: "bg-gradient-to-br from-red-700 to-rose-950",
+                            cover: "",
                             title: "猶太人賺錢術",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">猶太人賺錢術</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 5 個核心觀念</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 78:22 宇宙法則</strong> 空氣中氮氣佔78%氧氣22%，人體水分佔78%其他22%。商業上，要專注服務那擁有 78% 財富的 22% 富人，這才是賺大錢的捷徑。</li>
-                                    <li><strong>2. 瞄準「女人」與「嘴巴」</strong> 男人賺錢，女人花錢。鑽石、珠寶、服飾，賺女人的錢最快。嘴巴是唯一「只進不出」的器官，食品是永遠的剛需。</li>
-                                    <li><strong>3. 契約就是神</strong> 猶太人一旦簽訂合約，就算賠錢也要執行到底。但在簽約前，他們會極度計較每一個字。沒有契約精神，就無法在商業世界立足。</li>
-                                    <li><strong>4. 數字不會騙人</strong> 不要用「大概」、「差不多」這種模糊字眼。猶太商人對數字極度敏感，精確到小數點後幾位。感覺會騙人，數字不會。</li>
-                                    <li><strong>5. 逆風也要張滿帆</strong> 當局勢不好時，也是競爭對手最少時。如果你有把握，在逆境中加碼投入，未來的回報是巨大的。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">「厚利適銷。」</div>
-                                        <div class="quote-source">—— 關於定價策略</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            傳統觀念是「薄利多銷」。但藤田田認為，薄利多銷太累且風險高。猶太商法傾向「厚利適銷」，賣給有錢人高品質、高利潤的商品，服務好少數人，利潤反而更穩定。
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">「把商品賣給富人，因為他們手裡有錢。」</div>
-                                        <div class="quote-source">—— 關於目標客群</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            這聽起來很勢利，卻是商業真理。試圖從窮人口袋賺錢很難，因為他們本來就沒錢。富人不在乎價格，只在乎品質與服務。專注於服務金字塔頂端，是效率最高的做法。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            author: "藤田田",
+                            concepts: [
+                                { title: "78:22 宇宙法則", desc: "世界上 78% 的財富掌握在 22% 的人手中，做生意要瞄準擁有財富的客群。" },
+                                { title: "瞄準「女人」與「嘴巴」", desc: "掌握女性消費力與人類「吃」的剛性需求，是經商的捷徑。" },
+                                { title: "契約就是神", desc: "簽約前極度計較細節，一旦簽約就算賠錢也要執行到底。" },
+                                { title: "數字不會騙人", desc: "對數字極度敏感，不用「大概、差不多」這種模糊字眼。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「厚利適銷。」",
+                                    source: "關於定價策略",
+                                    context: "比起薄利多銷的血海競爭，提供高品質、高利潤的商品服務好金字塔頂端客群，利潤更穩定。"
+                                }
+                            ]
                         },
                         {
                             id: 8,
-                            title: "與成功有約的7個好習慣 (兒童篇)",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">與成功有約的7個好習慣 (兒童篇)</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 7 個好習慣 (適合教導晴晴與菲菲)</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 主動積極</strong> (我做主) 心情不好不是因為別人，是我自己選擇生氣的。我可以選擇快樂。我自己穿鞋、自己收書包。</li>
-                                    <li><strong>2. 以終為始</strong> (有計畫) 做事情前先想結果。想要週末去露營（結果），那現在要先做完功課（計畫）。</li>
-                                    <li><strong>3. 要事第一</strong> (先工作後玩樂) 先把重要的事情（吃蔬菜、寫作業）做完，剩下的時間就可以盡情玩，而且玩得更安心。</li>
-                                    <li><strong>4. 雙贏思維</strong> (大家贏) 搶玩具時，不是我搶到就是你沒有。我們可以輪流玩，或者一起發明新玩法，讓兩個人都開心。</li>
-                                    <li><strong>5. 知彼解己</strong> (先聽人後開口) 你有兩隻耳朵一張嘴，所以要多聽少說。聽懂妹妹為什麼哭，再告訴她你的想法。</li>
-                                    <li><strong>6. 統合綜效</strong> (合作力量大) 一個人收玩具很慢，兩個人一起收很快。1+1 可以大於 2。</li>
-                                    <li><strong>7. 不斷更新</strong> (身心平衡) 休息是為了走更長的路。吃得健康、睡得飽、多運動、看好書，讓自己隨時保持在最佳狀態。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"I am the captain of my own ship."</div>
-                                        <div class="quote-source">—— 關於責任感</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            這是「主動積極」的核心。當孩子說「是他害我生氣的」時候，提醒他：你是你這艘船的船長，沒有人可以強迫你轉彎，是你自己決定要生氣的。把遙控器拿回自己手上。
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"Listen with your eyes and your heart, not just your ears."</div>
-                                        <div class="quote-source">—— 關於傾聽</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            書中提到，有時候嘴巴說的話不是心裡的意思。要教導孩子觀察對方的表情（用眼睛）和感受對方的情緒（用心），這才是真正的溝通。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            year: 2025,
+                            tag: "親子教育",
+                            color: "bg-gradient-to-br from-emerald-500 to-teal-700",
+                            cover: "",
+                            title: "與成功有約的7個好習慣（兒童篇）",
+                            author: "西恩・柯維",
+                            concepts: [
+                                { title: "主動積極（我做主）", desc: "對自己的情緒與行為負責，不隨便怪罪別人。" },
+                                { title: "以終為始（有計畫）", desc: "做事之前先想好目標與結果。" },
+                                { title: "要事第一（先工作後玩樂）", desc: "先把重要的事（功課、家務）做完，再安心盡情玩。" },
+                                { title: "雙贏思維與知彼解己", desc: "學習輪流分享、先傾聽對方再表達自己。" },
+                                { title: "統合綜效與不斷更新", desc: "懂得團隊合作（1+1>2），並照顧好自己的身心健康。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "\"I am the captain of my own ship.\"",
+                                    source: "關於責任感",
+                                    context: "當孩子說「是他害我生氣的」時，提醒他：你是自己這艘船的船長，情緒的遙控器掌握在自己手上。"
+                                }
+                            ]
                         },
                         {
                             id: 9,
+                            year: 2025,
+                            tag: "被動收入",
+                            color: "bg-gradient-to-br from-pink-600 to-rose-900",
+                            cover: "",
                             title: "讓可愛的錢繼續滾進來",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">讓可愛的錢繼續滾進來</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 6 個核心觀念</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 被動收入不是「不勞而獲」</strong> 其實前期需要投入大量的「預付時間」和努力（寫書、存錢買房），後期才能享受維護成本極低的收入。</li>
-                                    <li><strong>2. 收入的四種型態</strong> 投資組合收入（股息）、版稅收入、硬資產租金、投幣式收入。</li>
-                                    <li><strong>3. 永遠不要殺死金鵝</strong> 你的本金（能生蛋的鵝）是神聖的。只花費金蛋（利息），永遠不動用本金。</li>
-                                    <li><strong>4. 解決問題就是商機</strong> 如果你覺得某件事很麻煩，這就是一個潛在的被動收入來源（例如製作報稅教學）。</li>
-                                    <li><strong>5. 委外 (Outsourcing)</strong> 要讓收入「被動化」，關鍵在於你不可以事必躬親。請物業管理公司管房子、請助理回信。雖然會少賺一點，但你買到了自由。</li>
-                                    <li><strong>6. 現在就開始</strong> 完美主義是拖延的藉口。你不需要等到寫出一本完美的小說才出版，先寫一篇短文、先買一股股票。行動 > 計畫。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"Passive income is money you earn while you sleep."</div>
-                                        <div class="quote-source">—— 關於睡後收入</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            只要你必須「出席」才能賺到的錢，都是主動收入。真正的財務自由，是你去海邊度假一個月，回來後帳戶裡的錢比出發前還多。這應該是所有人的終極目標。
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"You don't have to be a genius to build wealth, you just have to be consistent."</div>
-                                        <div class="quote-source">—— 關於持之以恆</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            很多人以為創造被動收入需要絕頂聰明。作者指出，其實大部分的方法（如股息投資）都很無聊且簡單，難的是「持續做」。每個月堅持存錢、每天堅持寫作，時間會獎勵堅持的人。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            author: "瑞秋・李察斯",
+                            concepts: [
+                                { title: "被動收入不是不勞而獲", desc: "前期需要投入大量時間或資金建置，後期才能享受低維護成本的持續收益。" },
+                                { title: "收入的四種型態", desc: "投資組合（股息）、版稅收入（書/課程）、硬資產租金、自動化業務。" },
+                                { title: "永遠不要殺死金鵝", desc: "本金是能生蛋的鵝，只花費利息，永遠不動用本金。" },
+                                { title: "現在就開始", desc: "完美主義是拖延的藉口，先行動再修正。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "\"You don't have to be a genius to build wealth, you just have to be consistent.\"",
+                                    source: "關於持之以恆",
+                                    context: "大部分累積財富的方法其實很簡單且無聊，難的是每個月堅持執行，時間會獎勵堅持的人。"
+                                }
+                            ]
                         },
                         {
                             id: 10,
-                            title: "富爸爸，有錢有理 (現金流象限)",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">富爸爸，有錢有理</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 5 個核心觀念</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 現金流象限 (ESBI)</strong> 這是全書核心。
-                                        <br>E (員工)：追求安全感，為錢工作。
-                                        <br>S (自僱者)：追求控制權，事必躬親。
-                                        <br>B (企業主)：追求系統，讓人為他工作。
-                                        <br>I (投資者)：追求報酬率，讓錢為他工作。
-                                        <br>你的目標是從左邊 (E/S) 移動到右邊 (B/I)。</li>
-                                    <li><strong>2. OPT 與 OPM</strong> 富人致富的兩大槓桿：
-                                        <br>- OPT (Other People's Time)：運用別人的時間（例如僱用員工）。
-                                        <br>- OPM (Other People's Money)：運用別人的錢（例如銀行貸款投資房產）。</li>
-                                    <li><strong>3. 財富的定義</strong> 財富不是你賺多少錢，而是「如果你今天停止工作，你能生存多久？」財富 = 被動收入 > 總支出。</li>
-                                    <li><strong>4. 改變象限就是改變人生</strong> 從 E 轉到 B，不只是換工作，而是要像毛毛蟲變蝴蝶一樣，徹底改變你的「核心價值觀」和「應對恐懼的方式」。</li>
-                                    <li><strong>5. 看到的不是錢，是心智</strong> 用眼睛看，你只會看到房子的磚頭；用腦袋看，你才能看到這棟房子背後的「現金流」與「交易結構」。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"You can't see money with your eyes. You see money with your mind."</div>
-                                        <div class="quote-source">—— 關於財商</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            這解釋了為什麼同樣一筆生意，有人看是大賺，有人看是大賠。金錢實質上是一種「觀念」。訓練你的大腦去看到別人看不到的機會，這就是投資者的工作。
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">"Business owners and investors do not take risks. They manage risks."</div>
-                                        <div class="quote-source">—— 關於風險</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            很多人說投資很危險。富爸爸說：「投資不危險，是你沒受過教育這件事很危險。」學會閱讀財務報表、學會評估市場，風險就是可控的。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            year: 2025,
+                            tag: "現金流",
+                            color: "bg-gradient-to-br from-violet-700 to-indigo-950",
+                            cover: "",
+                            title: "富爸爸，有錢有理",
+                            author: "羅勃特・T・清崎",
+                            concepts: [
+                                { title: "現金流象限 (ESBI)", desc: "目標是從左側的 E（員工）、S（自僱者），逐步跨向右側的 B（企業主）與 I（投資者）。" },
+                                { title: "OPT 與 OPM", desc: "善用別人的時間（OPT）與別人的錢（OPM）來放大資產。" },
+                                { title: "財富的定義", desc: "如果你今天停止工作，你能靠被動收入生存多久？" },
+                                { title: "用腦袋看錢，而不是用眼睛", desc: "訓練自己看到交易背後的現金流與結構，而不是只看表面價格。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "\"Business owners and investors do not take risks. They manage risks.\"",
+                                    source: "關於風險管理",
+                                    context: "投資本身不危險，沒有受過財商教育才危險。學會看懂財報與評估市場，風險就是可控的。"
+                                }
+                            ]
                         },
                         {
                             id: 11,
+                            year: 2025,
+                            tag: "生涯思維",
+                            color: "bg-gradient-to-br from-orange-600 to-red-800",
+                            cover: "",
                             title: "現在起！過自己想要的人生",
-                            content: `
-                                <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 border-b-4 border-teal-500 pb-4">現在起！過自己想要的人生</h1>
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">📖 5 個核心觀念</h3>
-                                <ul class="concept-list">
-                                    <li><strong>1. 安全感的陷阱</strong> 許多人為了追求「穩定」（如公務員、大企業），卻犧牲了「可能性」。真正的安全感不是來自於外界的保障，而是來自於你擁有「隨時可以離開並過得更好」的能力。</li>
-                                    <li><strong>2. 沉沒成本謬誤</strong> 「我都已經排隊排了30分鐘」、「我都已經讀了四年法律系」... 別讓過去的投入綁架你的未來。如果電影不好看，最聰明的做法是馬上離開戲院。</li>
-                                    <li><strong>3. 關於這世界</strong> 世界是不公平的，但世界是「可塑」的。你相信什麼，你就會看見什麼（心智模式）。與其抱怨規則，不如利用規則。</li>
-                                    <li><strong>4. 興趣 vs 能力 vs 價值</strong> 完美的職業是這三者的交集。不要只做「有用的事」（價值），要適度做「無用的事」（興趣），因為那是你靈魂的養分。</li>
-                                    <li><strong>5. 開始就是勝利</strong> 不要等到「準備好」才開始，因為你永遠不會完全準備好。從 IMPOSSIBLE 到 I'M POSSIBLE，差別只在於你是否願意踏出那笨拙的第一步。</li>
-                                </ul>
-
-                                <h3 class="text-2xl font-bold text-gray-800 mt-8 mb-4 flex items-center bg-teal-50 p-3 rounded-lg border-l-8 border-teal-600">💡 智慧金句 (點擊或Hover查看)</h3>
-                                <div class="quote-grid">
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">「船停在港口是最安全的，但那不是造船的目的。」</div>
-                                        <div class="quote-source">—— 關於舒適圈</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            這本書反覆挑戰我們對「安全」的定義。呆在舒適圈（港口）不會受傷，但你將逐漸生鏽、老化，並且錯過大海的風景。人生最大的風險，就是你不冒任何風險。
-                                        </div>
-                                    </div>
-                                    <div class="quote-box group">
-                                        <div class="hover-hint">🖱️ 查看上下文</div>
-                                        <div class="quote-main">「你不是缺少能力，你是缺少勇氣。」</div>
-                                        <div class="quote-source">—— 關於行動</div>
-                                        <div class="quote-context">
-                                            <strong>上下文回顧：</strong><br>
-                                            作者古典指出，很多人遲遲不行動，藉口是「我還不夠好」、「我還沒學完」。其實背後的真相是「恐懼」。治療恐懼最好的藥方，就是直接去做那件讓你害怕的事。
-                                        </div>
-                                    </div>
-                                </div>
-                            `
+                            author: "古典",
+                            concepts: [
+                                { title: "安全感的陷阱", desc: "真正的安全感不是來自外界的穩定保障，而是來自你「隨時可以離開並過得更好」的能力。" },
+                                { title: "沉沒成本謬誤", desc: "別讓過去的投入綁架你的未來，發現走錯路時，最聰明的做法是立刻止損。" },
+                                { title: "興趣、能力與價值的交集", desc: "不要只做「有用的事」，適度保留「無用但熱愛的事」，那是靈魂的養分。" },
+                                { title: "開始就是勝利", desc: "不要等到完全準備好才出發，從踏出笨拙的第一步開始。" }
+                            ],
+                            quotes: [
+                                {
+                                    main: "「船停在港口是最安全的，但那不是造船的目的。」",
+                                    source: "關於舒適圈",
+                                    context: "待在舒適圈裡不會受傷，但你會逐漸生鏽並錯過大海的風景。人生最大的風險，就是不冒任何風險。"
+                                }
+                            ]
                         }
                     ]
                 }
             },
             computed: {
-                currentBook() {
-                    return this.books[this.currentIndex];
+                groupedBooks() {
+                    const filtered = this.selectedYear === '全部'
+                        ? this.books
+                        : this.books.filter(b => b.year === this.selectedYear);
+
+                    const map = {};
+                    filtered.forEach(book => {
+                        if (!map[book.year]) map[book.year] = [];
+                        map[book.year].push(book);
+                    });
+
+                    // 依年份由新到舊排序 (2026 -> 2025)
+                    return Object.keys(map)
+                        .sort((a, b) => b - a)
+                        .map(year => ({ year: Number(year), books: map[year] }));
                 }
             },
             methods: {
-                selectBook(index) {
-                    this.currentIndex = index;
-                    this.mobileShowDetail = true; // 在手機模式下，點選後切換到內容頁
-                    window.scrollTo(0, 0); // 捲動到頂部
+                openBook(book) {
+                    this.selectedBook = book;
+                    this.openQuotes = {};
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
                 },
-                backToList() {
-                    this.mobileShowDetail = false; // 手機模式下，返回列表頁
+                closeBook() {
+                    this.selectedBook = null;
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                },
+                toggleQuote(index) {
+                    this.openQuotes[index] = !this.openQuotes[index];
                 }
             }
         }).mount('#app');

@@ -1,13 +1,25 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- PWA Manifest 與 主畫面圖示設定 -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#111827">
+    <meta name="theme-color" content="#0f172a">
     <title>親子集點帳本</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <!-- Ionicons for icons -->
     <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
@@ -20,6 +32,7 @@
         .slide-enter-from, .slide-leave-to { transform: translateX(-100%); }
         .icon-button { transition: background-color 0.2s; }
         .icon-button:hover { background-color: #e5e7eb; }
+        .dark .icon-button:hover { background-color: #1e293b; }
         .modal-overlay {
             position: fixed;
             top: 0;
@@ -34,7 +47,7 @@
         }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen">
 
     <div id="app" class="max-w-4xl mx-auto p-4">
 
@@ -45,66 +58,72 @@
 
         <!-- Side Menu -->
        <transition name="slide">
-            <div v-if="isMenuOpen" class="fixed top-0 left-0 h-full w-64 bg-white shadow-xl z-50 p-6">
-                <h2 class="text-2xl font-bold mb-6">功能選單</h2>
+            <div v-if="isMenuOpen" class="fixed top-0 left-0 h-full w-64 bg-gray-800 text-gray-200 shadow-2xl z-50 p-6">
+                <h2 class="text-2xl font-bold mb-6 text-white">功能選單</h2>
                 <nav>
                     <ul class="space-y-2">
                         <li>
-                            <a href="index.html" class="flex items-center gap-3 text-lg text-blue-600 font-semibold py-2">
+                            <a href="index.html" class="flex items-center gap-3 text-lg text-emerald-400 font-semibold py-2">
                                 <ion-icon name="star-outline" class="text-2xl"></ion-icon>
                                 親子集點
                             </a>
                         </li>
                         <li>
-                            <a href="investment.html" class="flex items-center gap-3 text-lg text-gray-700 hover:text-blue-600 py-2">
+                            <a href="investment.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
                                 <ion-icon name="analytics-outline" class="text-2xl"></ion-icon>
                                 投資紀錄
                             </a>
                         </li>
                         <li>
-                            <a href="family_assets.html" class="flex items-center gap-3 text-lg text-gray-700 hover:text-blue-600 py-2">
+                            <a href="family_assets.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
                                 <ion-icon name="wallet-outline" class="text-2xl"></ion-icon>
                                 家庭資產
                             </a>
                         </li>
                         <li>
-                            <a href="caregiver.html" class="flex items-center gap-3 text-lg text-gray-700 hover:text-blue-600 py-2">
+                            <a href="caregiver.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
                                 <ion-icon name="heart-outline" class="text-2xl"></ion-icon>
                                 看護薪資
                             </a>
                         </li>
                         <li>
-                            <a href="study_plan.html" class="flex items-center gap-3 text-lg text-gray-700 hover:text-blue-600 py-2">
+                            <a href="study_plan.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
                                 <ion-icon name="school-outline" class="text-2xl"></ion-icon>
                                 段考複習
                             </a>
                         </li>
                         <li>
-                            <a href="weight.html" class="flex items-center gap-3 text-lg text-gray-700 hover:text-blue-600 py-2">
+                            <a href="weight.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
                                 <ion-icon name="body-outline" class="text-2xl"></ion-icon>
                                 體重管理
                             </a>
                         </li>
                         <li>
-                            <a href="fitness.html" class="flex items-center gap-3 text-lg text-gray-700 hover:text-blue-600 py-2">
+                            <a href="fitness.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
                                 <ion-icon name="barbell-outline" class="text-2xl"></ion-icon>
                                 健身紀錄
                             </a>
                         </li>
                         <li>
-                            <a href="currency.html" class="flex items-center gap-3 text-lg text-gray-700 hover:text-blue-600 py-2">
+                            <a href="currency.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
                                 <ion-icon name="cash-outline" class="text-2xl"></ion-icon>
                                 匯率換算
                             </a>
                         </li>
                         <li>
-                            <a href="book_list.html" class="flex items-center gap-3 text-lg text-gray-700 hover:text-blue-600 py-2">
+                            <a href="book_list.html" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
                                 <ion-icon name="book-outline" class="text-2xl"></ion-icon>
                                 閱讀書單
                             </a>
                         </li>
                         <li>
-                            <a href="https://jimmyhuang1983.github.io/Nursing-scheduling-system/" class="flex items-center gap-3 text-lg text-gray-700 hover:text-blue-600 py-2">
+                            <a href="https://jimmyhuang1983.github.io/ai-office/" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
+                                <ion-icon name="sparkles-outline" class="text-2xl"></ion-icon>
+                                AI Office
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://jimmyhuang1983.github.io/Nursing-scheduling-system/" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
                                 <ion-icon name="calendar-outline" class="text-2xl"></ion-icon>
                                 AI 護理排班系統
                             </a>
@@ -119,11 +138,11 @@
         <!-- 登入/註冊畫面 -->
         <transition name="fade">
             <div v-if="!currentUser" class="min-h-screen flex items-center justify-center">
-                <div class="w-full max-w-sm bg-white p-8 rounded-2xl shadow-lg">
-                    <h2 class="text-2xl font-bold text-center text-gray-700 mb-6">{{ isRegistering ? '註冊新家庭帳號' : '家庭帳本登入' }}</h2>
+                <div class="w-full max-w-sm bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-center text-gray-700 dark:text-slate-200 mb-6">{{ isRegistering ? '註冊新家庭帳號' : '家庭帳本登入' }}</h2>
                     <div class="space-y-4">
-                        <input type="email" v-model="email" placeholder="電子郵件 (作為登入帳號)" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
-                        <input type="password" v-model="password" @keyup.enter="isRegistering ? handleRegister() : handleLogin()" placeholder="密碼 (至少6位數)" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <input type="email" v-model="email" placeholder="電子郵件 (作為登入帳號)" class="w-full px-4 py-2 border border-gray-300 dark:border-slate-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:text-slate-100">
+                        <input type="password" v-model="password" @keyup.enter="isRegistering ? handleRegister() : handleLogin()" placeholder="密碼 (至少6位數)" class="w-full px-4 py-2 border border-gray-300 dark:border-slate-700 rounded-lg focus:ring-blue-500 focus:border-blue-500 dark:bg-slate-800 dark:text-slate-100">
                         
                         <button v-if="!isRegistering" @click="handleLogin" :disabled="isLoggingIn" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 disabled:bg-blue-300 transition-colors">
                             {{ isLoggingIn ? '登入中...' : '登入' }}
@@ -134,7 +153,7 @@
                         
                         <p v-if="authError" class="text-red-500 text-sm text-center h-5">{{ authError }}</p>
 
-                        <p class="text-center text-sm text-gray-500">
+                        <p class="text-center text-sm text-gray-500 dark:text-slate-400">
                             {{ isRegistering ? '已經有帳號了？' : '還沒有帳號嗎？' }}
                             <a href="#" @click.prevent="isRegistering = !isRegistering" class="font-medium text-blue-600 hover:underline">{{ isRegistering ? '直接登入' : '註冊一個' }}</a>
                         </p>
@@ -146,13 +165,13 @@
         <!-- 解鎖 Modal -->
         <transition name="fade">
             <div v-if="showUnlockModal" class="modal-overlay">
-                <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-sm">
-                    <h3 class="text-xl font-bold text-center mb-4">解除孩子模式</h3>
-                    <p class="text-center text-gray-500 mb-4">請輸入您的帳號密碼以解鎖</p>
-                    <input type="password" v-model="unlockPassword" @keyup.enter="verifyAndUnlock" placeholder="帳號密碼" class="w-full px-4 py-2 border border-gray-300 rounded-lg mb-4">
+                <div class="bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-lg w-full max-w-sm">
+                    <h3 class="text-xl font-bold text-center mb-4 dark:text-white">解除孩子模式</h3>
+                    <p class="text-center text-gray-500 dark:text-slate-400 mb-4">請輸入您的帳號密碼以解鎖</p>
+                    <input type="password" v-model="unlockPassword" @keyup.enter="verifyAndUnlock" placeholder="帳號密碼" class="w-full px-4 py-2 border border-gray-300 dark:border-slate-700 rounded-lg mb-4 dark:bg-slate-800 dark:text-slate-100">
                     <p v-if="unlockError" class="text-red-500 text-sm text-center h-5 mb-2">{{ unlockError }}</p>
                     <div class="flex gap-4">
-                        <button @click="showUnlockModal = false" class="w-full bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300">取消</button>
+                        <button @click="showUnlockModal = false" class="w-full bg-gray-200 dark:bg-slate-700 text-gray-800 dark:text-slate-200 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 dark:hover:bg-slate-600">取消</button>
                         <button @click="verifyAndUnlock" class="w-full bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700">確認解鎖</button>
                     </div>
                 </div>
@@ -163,23 +182,26 @@
         <!-- 主應用程式畫面 -->
         <transition name="fade">
             <div v-if="currentUser">
-                <header class="bg-white p-4 rounded-xl shadow-md mb-6 flex justify-between items-center">
+                <header class="bg-white dark:bg-slate-900 p-4 rounded-xl shadow-md mb-6 flex justify-between items-center">
                     <div class="flex items-center gap-2">
                          <button @click="toggleMenu" class="p-2 rounded-full icon-button -ml-2">
                              <ion-icon name="menu-outline" class="text-2xl align-middle"></ion-icon>
                          </button>
-                        <h1 class="text-3xl font-bold text-gray-800">親子集點帳本</h1>
-                        <button @click="toggleEditMode" :disabled="isChildMode" class="p-2 rounded-full icon-button" :class="{'bg-blue-100 text-blue-600': editMode, 'text-gray-400': isChildMode}">
+                        <h1 class="text-3xl font-bold text-gray-800 dark:text-white">親子集點帳本</h1>
+                        <button @click="toggleEditMode" :disabled="isChildMode" class="p-2 rounded-full icon-button" :class="{'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300': editMode, 'text-gray-400 dark:text-slate-500': isChildMode}">
                             <ion-icon :name="editMode ? 'close-circle' : 'create-outline'" class="text-2xl align-middle"></ion-icon>
                         </button>
-                        <button @click="toggleChildMode" class="p-2 rounded-full icon-button" :class="{'bg-yellow-100 text-yellow-600': isChildMode}">
+                        <button @click="toggleChildMode" class="p-2 rounded-full icon-button" :class="{'bg-yellow-100 dark:bg-yellow-900/50 text-yellow-600 dark:text-yellow-400': isChildMode}">
                             <ion-icon :name="isChildMode ? 'lock-open-outline' : 'lock-closed-outline'" class="text-2xl align-middle"></ion-icon>
+                        </button>
+                        <button @click="toggleTheme" class="p-2 rounded-full icon-button" title="切換深淺主題">
+                            <ion-icon :name="isDark ? 'sunny-outline' : 'moon-outline'" class="text-2xl align-middle"></ion-icon>
                         </button>
                     </div>
                     <button @click="handleLogout" class="bg-red-500 text-white font-semibold py-2 px-4 rounded-lg hover:bg-red-600 transition-colors">登出</button>
                 </header>
 
-                <div v-if="isChildMode" class="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-800 p-4 mb-4 rounded-lg" role="alert">
+                <div v-if="isChildMode" class="bg-yellow-100 dark:bg-yellow-900/30 border-l-4 border-yellow-500 dark:border-yellow-600 text-yellow-800 dark:text-yellow-200 p-4 mb-4 rounded-lg" role="alert">
                     <p class="font-bold">目前為「孩子模式」</p>
                     <p class="text-sm">所有編輯功能均已鎖定。點擊上方 <ion-icon name="lock-open-outline" class="align-middle"></ion-icon> 按鈕並輸入密碼可解除。</p>
                 </div>
@@ -190,53 +212,53 @@
                     <!-- 左側操作區 -->
                     <div class="space-y-6">
                         <!-- 孩子/PIN碼 編輯 -->
-                        <div class="bg-white p-2 rounded-lg shadow-sm">
+                        <div class="bg-white dark:bg-slate-900 p-2 rounded-lg shadow-sm">
                             <div v-if="editMode" class="p-2">
-                                <h4 class="font-bold text-lg text-gray-700 mb-2">編輯孩子</h4>
+                                <h4 class="font-bold text-lg text-gray-700 dark:text-slate-200 mb-2">編輯孩子</h4>
                                 <div v-for="child in children" :key="child.id" class="flex items-center gap-2 mb-2">
-                                    <input type="text" v-model="child.name" placeholder="孩子名稱" class="flex-grow px-2 py-1 border rounded-md">
+                                    <input type="text" v-model="child.name" placeholder="孩子名稱" class="flex-grow px-2 py-1 border rounded-md dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100">
                                     <button @click="deleteChild(child.id)" class="p-1 text-red-500 hover:text-red-700"><ion-icon name="trash-outline"></ion-icon></button>
                                 </div>
-                                <button @click="addChild" class="w-full mt-2 text-sm bg-blue-100 text-blue-700 font-semibold py-1 rounded-md hover:bg-blue-200">新增孩子</button>
+                                <button @click="addChild" class="w-full mt-2 text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-semibold py-1 rounded-md hover:bg-blue-200 dark:hover:bg-blue-900/70">新增孩子</button>
                                 <button @click="saveChildren" class="w-full mt-2 text-sm bg-green-500 text-white font-semibold py-1 rounded-md hover:bg-green-600">儲存孩子變更</button>
                             </div>
                             <div v-else class="flex">
-                                <button v-for="child in children" :key="child.id" @click="switchChild(child.name)" :class="['w-full py-2 px-4 rounded-md text-center font-semibold transition-colors', selectedChildName === child.name ? 'bg-blue-500 text-white' : 'bg-transparent text-gray-600 hover:bg-blue-100']">
+                                <button v-for="child in children" :key="child.id" @click="switchChild(child.name)" :class="['w-full py-2 px-4 rounded-md text-center font-semibold transition-colors', selectedChildName === child.name ? 'bg-blue-500 text-white' : 'bg-transparent text-gray-600 dark:text-slate-300 hover:bg-blue-100 dark:hover:bg-slate-800']">
                                     {{ child.name }} ({{ child.points }}點)
                                 </button>
                             </div>
                         </div>
 
                         <!-- 獎勵區 -->
-                        <div class="bg-green-50 p-4 rounded-lg">
-                            <h4 class="font-bold text-lg text-green-700 mb-3">表現優良 (加分)</h4>
+                        <div class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg">
+                            <h4 class="font-bold text-lg text-green-700 dark:text-green-400 mb-3">表現優良 (加分)</h4>
                             <div class="space-y-3">
                                <div v-for="item in rewardItems" :key="item.id">
                                     <div v-if="editMode" class="flex items-center gap-2">
-                                        <input v-model="item.name" class="flex-grow px-2 py-1 border rounded-md" placeholder="項目名稱">
-                                        <input v-model.number="item.points" type="number" class="w-20 px-2 py-1 border rounded-md" placeholder="點數">
+                                        <input v-model="item.name" class="flex-grow px-2 py-1 border rounded-md dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" placeholder="項目名稱">
+                                        <input v-model.number="item.points" type="number" class="w-20 px-2 py-1 border rounded-md dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" placeholder="點數">
                                         <button @click="deleteItem('rewards', item.id)" class="p-1 text-red-500 hover:text-red-700"><ion-icon name="trash-outline"></ion-icon></button>
                                     </div>
                                     <div v-else class="flex flex-wrap items-center">
                                         <div class="flex items-center w-full">
-                                            <input type="checkbox" :id="item.id" :value="item" v-model="selectedItems" class="h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500" :disabled="isChildMode">
-                                            <label :for="item.id" class="ml-3 block text-sm text-gray-700 flex-grow">{{ item.name }} (+{{ item.points }})</label>
+                                            <input type="checkbox" :id="item.id" :value="item" v-model="selectedItems" class="h-4 w-4 rounded border-gray-300 dark:border-slate-600 dark:bg-slate-800 text-green-600 focus:ring-green-500" :disabled="isChildMode">
+                                            <label :for="item.id" class="ml-3 block text-sm text-gray-700 dark:text-slate-200 flex-grow">{{ item.name }} (+{{ item.points }})</label>
                                         </div>
                                     </div>
                                </div>
                                <div v-if="editMode" class="mt-2">
-                                    <button @click="addItem('rewards')" class="w-full text-sm bg-blue-100 text-blue-700 font-semibold py-1 rounded-md hover:bg-blue-200">新增加分項目</button>
+                                    <button @click="addItem('rewards')" class="w-full text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-semibold py-1 rounded-md hover:bg-blue-200 dark:hover:bg-blue-900/70">新增加分項目</button>
                                </div>
                                <!-- Quick Add -->
-                               <div v-if="!editMode" class="pt-2 border-t border-green-200">
+                               <div v-if="!editMode" class="pt-2 border-t border-green-200 dark:border-green-800/60">
                                    <div class="flex flex-wrap items-center">
                                        <div class="flex items-center w-full">
-                                           <input type="checkbox" :id="quickAddReward.id" :value="quickAddReward" v-model="selectedItems" class="h-4 w-4 rounded border-gray-300 text-green-600" :disabled="isChildMode">
-                                           <label :for="quickAddReward.id" class="ml-3 block text-sm text-gray-700 flex-grow">其他 (快速新增)</label>
+                                           <input type="checkbox" :id="quickAddReward.id" :value="quickAddReward" v-model="selectedItems" class="h-4 w-4 rounded border-gray-300 dark:border-slate-600 dark:bg-slate-800 text-green-600" :disabled="isChildMode">
+                                           <label :for="quickAddReward.id" class="ml-3 block text-sm text-gray-700 dark:text-slate-200 flex-grow">其他 (快速新增)</label>
                                        </div>
                                        <div v-if="selectedItems.includes(quickAddReward)" class="mt-2 ml-7 flex items-center space-x-2 w-full">
-                                           <input type="text" v-model="quickAddReward.eventInput" placeholder="事件名稱" class="w-full text-sm rounded border-gray-300" :disabled="isChildMode">
-                                           <input type="number" v-model="quickAddReward.pointsInput" placeholder="點數" class="w-24 text-sm rounded border-gray-300" :disabled="isChildMode">
+                                           <input type="text" v-model="quickAddReward.eventInput" placeholder="事件名稱" class="w-full text-sm rounded border-gray-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" :disabled="isChildMode">
+                                           <input type="number" v-model="quickAddReward.pointsInput" placeholder="點數" class="w-24 text-sm rounded border-gray-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" :disabled="isChildMode">
                                        </div>
                                    </div>
                                </div>
@@ -244,35 +266,35 @@
                         </div>
 
                         <!-- 扣分區 -->
-                        <div class="bg-red-50 p-4 rounded-lg">
-                            <h4 class="font-bold text-lg text-red-700 mb-3">待改進/兌換 (扣分)</h4>
+                        <div class="bg-red-50 dark:bg-red-900/20 p-4 rounded-lg">
+                            <h4 class="font-bold text-lg text-red-700 dark:text-red-400 mb-3">待改進/兌換 (扣分)</h4>
                              <div class="space-y-3">
                                <div v-for="item in penaltyItems" :key="item.id">
                                     <div v-if="editMode" class="flex items-center gap-2">
-                                        <input v-model="item.name" class="flex-grow px-2 py-1 border rounded-md" placeholder="項目名稱">
-                                        <input v-model.number="item.points" type="number" class="w-20 px-2 py-1 border rounded-md" placeholder="點數">
+                                        <input v-model="item.name" class="flex-grow px-2 py-1 border rounded-md dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" placeholder="項目名稱">
+                                        <input v-model.number="item.points" type="number" class="w-20 px-2 py-1 border rounded-md dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" placeholder="點數">
                                         <button @click="deleteItem('penalties', item.id)" class="p-1 text-red-500 hover:text-red-700"><ion-icon name="trash-outline"></ion-icon></button>
                                     </div>
                                     <div v-else class="flex flex-wrap items-center">
                                          <div class="flex items-center w-full">
-                                            <input type="checkbox" :id="item.id" :value="item" v-model="selectedItems" class="h-4 w-4 rounded border-gray-300 text-red-600" :disabled="isChildMode">
-                                            <label :for="item.id" class="ml-3 block text-sm text-gray-700 flex-grow">{{ item.name }} (-{{ item.points }})</label>
+                                            <input type="checkbox" :id="item.id" :value="item" v-model="selectedItems" class="h-4 w-4 rounded border-gray-300 dark:border-slate-600 dark:bg-slate-800 text-red-600" :disabled="isChildMode">
+                                            <label :for="item.id" class="ml-3 block text-sm text-gray-700 dark:text-slate-200 flex-grow">{{ item.name }} (-{{ item.points }})</label>
                                         </div>
                                     </div>
                                </div>
                                <div v-if="editMode" class="mt-2">
-                                    <button @click="addItem('penalties')" class="w-full text-sm bg-blue-100 text-blue-700 font-semibold py-1 rounded-md hover:bg-blue-200">新增扣分項目</button>
+                                    <button @click="addItem('penalties')" class="w-full text-sm bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 font-semibold py-1 rounded-md hover:bg-blue-200 dark:hover:bg-blue-900/70">新增扣分項目</button>
                                </div>
                                <!-- Quick Add -->
-                               <div v-if="!editMode" class="pt-2 border-t border-red-200">
+                               <div v-if="!editMode" class="pt-2 border-t border-red-200 dark:border-red-800/60">
                                    <div class="flex flex-wrap items-center">
                                        <div class="flex items-center w-full">
-                                           <input type="checkbox" :id="quickAddPenalty.id" :value="quickAddPenalty" v-model="selectedItems" class="h-4 w-4 rounded border-gray-300 text-red-600" :disabled="isChildMode">
-                                           <label :for="quickAddPenalty.id" class="ml-3 block text-sm text-gray-700 flex-grow">其他 (快速新增)</label>
+                                           <input type="checkbox" :id="quickAddPenalty.id" :value="quickAddPenalty" v-model="selectedItems" class="h-4 w-4 rounded border-gray-300 dark:border-slate-600 dark:bg-slate-800 text-red-600" :disabled="isChildMode">
+                                           <label :for="quickAddPenalty.id" class="ml-3 block text-sm text-gray-700 dark:text-slate-200 flex-grow">其他 (快速新增)</label>
                                        </div>
                                        <div v-if="selectedItems.includes(quickAddPenalty)" class="mt-2 ml-7 flex items-center space-x-2 w-full">
-                                           <input type="text" v-model="quickAddPenalty.eventInput" placeholder="事件名稱" class="w-full text-sm rounded border-gray-300" :disabled="isChildMode">
-                                           <input type="number" v-model="quickAddPenalty.pointsInput" placeholder="點數" class="w-24 text-sm rounded border-gray-300" :disabled="isChildMode">
+                                           <input type="text" v-model="quickAddPenalty.eventInput" placeholder="事件名稱" class="w-full text-sm rounded border-gray-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" :disabled="isChildMode">
+                                           <input type="number" v-model="quickAddPenalty.pointsInput" placeholder="點數" class="w-24 text-sm rounded border-gray-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-100" :disabled="isChildMode">
                                        </div>
                                    </div>
                                </div>
@@ -282,32 +304,32 @@
                     </div>
 
                     <!-- 右側歷史紀錄 -->
-                    <div class="bg-white p-4 rounded-lg shadow-sm">
-                        <h3 class="text-xl font-bold mb-4 border-b pb-2">歷史紀錄</h3>
-                        <div v-if="summary.descriptiveItems.length > 0" class="mb-4 p-3 bg-blue-50 rounded-lg">
-                            <h4 class="font-semibold text-blue-800">本次操作總結：</h4>
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-lg shadow-sm">
+                        <h3 class="text-xl font-bold mb-4 border-b border-slate-200 dark:border-slate-800 pb-2 dark:text-white">歷史紀錄</h3>
+                        <div v-if="summary.descriptiveItems.length > 0" class="mb-4 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                            <h4 class="font-semibold text-blue-800 dark:text-blue-300">本次操作總結：</h4>
                             <ul class="list-disc list-inside text-sm">
-                                <li v-for="item in summary.descriptiveItems" :key="item.id" :class="item.type === 'rewards' ? 'text-green-600' : 'text-red-600'">{{ item.name }}</li>
+                                <li v-for="item in summary.descriptiveItems" :key="item.id" :class="item.type === 'rewards' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'">{{ item.name }}</li>
                             </ul>
-                            <p class="font-bold text-right mt-2 text-lg">總計: <span :class="summary.totalChange >= 0 ? 'text-green-600' : 'text-red-600'">{{ summary.totalChange > 0 ? '+' : '' }}{{ summary.totalChange }}</span> 點</p>
+                            <p class="font-bold text-right mt-2 text-lg">總計: <span :class="summary.totalChange >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'">{{ summary.totalChange > 0 ? '+' : '' }}{{ summary.totalChange }}</span> 點</p>
                             <button @click="saveRecord" :disabled="summary.totalChange === 0 || isSaving || isChildMode" class="mt-2 w-full bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 disabled:bg-gray-400">儲存紀錄</button>
                         </div>
                         <div class="h-[600px] overflow-y-auto pr-2">
-                            <div v-if="history.length === 0" class="text-center text-gray-500 py-10"><p>還沒有任何歷史紀錄</p></div>
-                            <div v-else v-for="record in history" :key="record.id" class="mb-3 p-3 border rounded-lg" :class="record.change >= 0 ? 'border-green-200 bg-green-50' : 'border-red-200 bg-red-50'">
+                            <div v-if="history.length === 0" class="text-center text-gray-500 dark:text-slate-400 py-10"><p>還沒有任何歷史紀錄</p></div>
+                            <div v-else v-for="record in history" :key="record.id" class="mb-3 p-3 border rounded-lg" :class="record.change >= 0 ? 'border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-900/20' : 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20'">
                                  <div class="flex justify-between items-start">
                                     <div>
-                                        <p class="font-semibold text-gray-700">
+                                        <p class="font-semibold text-gray-700 dark:text-slate-200">
                                             {{ record.date }}
-                                            <span v-if="record.timestamp && record.timestamp.toDate" class="text-sm text-gray-500 font-normal">
+                                            <span v-if="record.timestamp && record.timestamp.toDate" class="text-sm text-gray-500 dark:text-slate-400 font-normal">
                                                 {{ record.timestamp.toDate().toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' }) }}
                                             </span>
                                         </p>
-                                        <ul class="list-none text-sm text-gray-600 mt-1 pl-1"><li v-for="(item, index) in record.items" :key="index">- {{ item.name }}</li></ul>
+                                        <ul class="list-none text-sm text-gray-600 dark:text-slate-400 mt-1 pl-1"><li v-for="(item, index) in record.items" :key="index">- {{ item.name }}</li></ul>
                                     </div>
                                     <div class="text-right flex-shrink-0 ml-2">
                                         <p class="font-bold text-lg" :class="record.change >= 0 ? 'text-green-600' : 'text-red-500'">{{ record.change > 0 ? '+' : '' }}{{ record.change }}</p>
-                                        <p v-if="record.balanceAfter !== undefined" class="text-xs text-gray-500 mt-1">結餘: {{ record.balanceAfter }}</p>
+                                        <p v-if="record.balanceAfter !== undefined" class="text-xs text-gray-500 dark:text-slate-400 mt-1">結餘: {{ record.balanceAfter }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -338,6 +360,7 @@
 
                 // --- App State ---
                 const isMenuOpen = ref(false);
+                const isDark = ref(true);
                 const loading = ref(true);
                 const editMode = ref(false);
                 const isChildMode = ref(false);
@@ -455,6 +478,7 @@
 
                 // --- App Logic ---
                 const toggleMenu = () => { isMenuOpen.value = !isMenuOpen.value; };
+                const toggleTheme = () => { isDark.value = !isDark.value; document.documentElement.classList.toggle('dark', isDark.value); };
                 const toggleEditMode = () => { if(!isChildMode.value) editMode.value = !editMode.value; };
                 
                 const toggleChildMode = () => {
@@ -499,7 +523,7 @@
 
                     for (const child of cleanChildren) {
                         const childDocRef = doc(db, `users/${userId}/children`, child.id);
-                        batch.set(childDocRef, { name: child.name }, { merge: true });
+                        batch.set(childDocRef, { name: child.name, points: 0 });
                     }
 
                     await batch.commit();
@@ -611,6 +635,7 @@
                 };
 
                 onMounted(() => {
+                    isDark.value = document.documentElement.classList.contains('dark');
                     const firebaseConfig = {
                       apiKey: "AIzaSyCENfkCWSncwwRxahq4ryCoie4ecVOkG6A",
                       authDomain: "points-collection-cff99.firebaseapp.com",
@@ -652,7 +677,7 @@
                     addChild, deleteChild, saveChildren,
                     addItem, deleteItem, saveItems,
                     quickAddReward, quickAddPenalty,
-                    isMenuOpen, toggleMenu
+                    isMenuOpen, toggleMenu, isDark, toggleTheme
                 };
             }
         });
@@ -660,5 +685,3 @@
     </script>
 </body>
 </html>
-
-

@@ -152,12 +152,6 @@
               閱讀書單
             </a>
           </li>
-          <li>
-            <a href="https://jimmyhuang1983.github.io/Nursing-scheduling-system/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 text-lg text-gray-300 hover:text-white py-2">
-                <ion-icon name="calendar-outline" class="text-2xl"></ion-icon>
-                AI 護理排班系統
-            </a>
-        </li>
         </ul>
       </nav>
     </aside>
@@ -207,7 +201,7 @@
                   <button
                     @click="handleSignOut"
                     class="text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 transition"
-                    title="登出 Google 帳號"
+                    title="登出 Google 帳號並清除本機快取"
                   >
                     登出
                   </button>
@@ -368,13 +362,21 @@
             </div>
           </div>
 
-          <!-- 歷史高（獨立琥珀色）＋ 創高日 ＋ 距前高燈號 -->
+          <!-- 歷史高（獨立琥珀色）＋ 創高日 ＋ 距前高燈號 ＋ 基線設定按鈕 -->
           <div class="flex flex-col sm:items-end gap-1.5 border-t sm:border-t-0 border-slate-100 dark:border-slate-800 pt-2.5 sm:pt-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-xs font-medium text-slate-500 dark:text-slate-400">歷史高</span>
               <span class="text-lg sm:text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">
                 {{ heroAth > 0 ? formatCurrency(heroAth) : '—' }}
               </span>
+              <button
+                @click="openAthModal"
+                class="p-1 rounded-md text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                title="設定歷史最高基線（同步至雲端）"
+                aria-label="設定歷史最高基線"
+              >
+                <ion-icon name="create-outline" class="text-sm block"></ion-icon>
+              </button>
             </div>
             <div class="flex items-center gap-2 flex-wrap text-xs">
               <span v-if="heroAthDate" class="text-slate-500 dark:text-slate-400 tabular-nums">
@@ -392,12 +394,29 @@
           </div>
         </div>
 
-        <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
-          <div class="flex items-center gap-1.5">
-            <span class="w-1.5 h-1.5 rounded-full" :class="heroSourceLabel.includes('即時') ? 'bg-emerald-500' : 'bg-amber-400'"></span>
-            <span>{{ heroSourceLabel }} · {{ lastSyncText }}</span>
+        <div class="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-1.5 h-1.5 rounded-full shrink-0" :class="heroSourceLabel.includes('即時') ? 'bg-emerald-500' : 'bg-amber-400'"></span>
+            <span class="truncate">{{ heroSourceLabel }} · {{ lastSyncText }}</span>
           </div>
-          <span v-if="autoSyncStatusText" class="text-[11px] text-blue-600 dark:text-blue-400">{{ autoSyncStatusText }}</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <span v-if="autoSyncStatusText" class="text-[11px] text-blue-600 dark:text-blue-400">{{ autoSyncStatusText }}</span>
+            <!-- 手機版登入／登出快捷入口 -->
+            <button
+              v-if="user"
+              @click="handleSignOut"
+              class="sm:hidden text-[11px] text-slate-400 hover:text-rose-500 dark:hover:text-rose-400"
+            >
+              登出
+            </button>
+            <button
+              v-else
+              @click="handleSignIn"
+              class="sm:hidden text-[11px] text-blue-600 dark:text-blue-400 font-medium"
+            >
+              登入雲端
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -412,13 +431,22 @@
       >
         <ion-icon name="analytics-outline" class="text-4xl text-slate-400 mb-2"></ion-icon>
         <p class="text-sm font-medium text-slate-700 dark:text-slate-200 mb-1">尚未載入投資組合資料</p>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">請點擊「同步資料」綁定 Google Apps Script 網址，或直接貼上試算表 TSV 內容。</p>
-        <button
-          @click="openSyncModal"
-          class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition"
-        >
-          立即設定同步
-        </button>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">請登入 Google 帳號自動載入雲端設定，或點擊「同步資料」綁定 Google Apps Script 網址。</p>
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <button
+            v-if="!user"
+            @click="handleSignIn"
+            class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition"
+          >
+            登入 Google 帳號
+          </button>
+          <button
+            @click="openSyncModal"
+            class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition"
+          >
+            設定同步資料
+          </button>
+        </div>
       </div>
 
       <!-- ========== 區塊 1：市值損益 (#sec-pnl) ========== -->
@@ -796,7 +824,7 @@
                     type="number"
                     min="0"
                     step="1000"
-                    placeholder="例如 800000"
+                    placeholder="例如 500000"
                     @keyup.enter="saveDividendGoal"
                     class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 text-slate-900 dark:text-white text-sm tabular-nums focus:outline-none focus:border-amber-500"
                   />
@@ -1328,6 +1356,29 @@
 
           <hr class="border-slate-200 dark:border-slate-800" />
 
+          <!-- 歷史最高基線（存於個人 Firestore，不寫死在公開程式碼） -->
+          <div class="flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-700 dark:text-slate-200">歷史最高市值基線（選填）</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums truncate">
+                <template v-if="baselineAth > 0">
+                  已設定：{{ formatCurrency(baselineAth) }}<span v-if="baselineAthDate">（{{ baselineAthDate }}）</span>
+                </template>
+                <template v-else>
+                  尚未設定，預設自動取每日紀錄與即時市值最高值
+                </template>
+              </div>
+            </div>
+            <button
+              @click="syncModalOpen = false; openAthModal();"
+              class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-semibold shrink-0 transition"
+            >
+              {{ baselineAth > 0 ? '修改' : '設定' }}
+            </button>
+          </div>
+
+          <hr class="border-slate-200 dark:border-slate-800" />
+
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <label class="font-semibold text-xs text-slate-600 dark:text-slate-300">手動貼上試算表 TSV</label>
@@ -1485,6 +1536,68 @@
       </div>
     </div>
 
+    <!-- ===================== Modal 4：歷史最高基線設定（寫入 Firestore） ===================== -->
+    <div v-if="athModalOpen" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm" @click="athModalOpen = false"></div>
+      <div class="relative z-10 w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
+        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+          <h3 class="text-base font-bold">設定歷史最高基線</h3>
+          <button @click="athModalOpen = false" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+            <ion-icon name="close-outline" class="text-xl"></ion-icon>
+          </button>
+        </div>
+        <form @submit.prevent="saveBaselineAth" class="p-5 space-y-4 text-sm">
+          <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            可補登建置「每日市值紀錄」前的歷史最高點，資料將存於你個人 Firestore 雲端設定中（僅限自己存取）。日後若每日紀錄或即時市值創下新高，將自動顯示新高與新日期。
+          </p>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">歷史最高總市值（元）</label>
+            <input
+              v-model="athAmountInput"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="例如 10000000"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums focus:outline-none focus:border-amber-500"
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">創高日期</label>
+            <input
+              v-model="athDateInput"
+              type="date"
+              class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 tabular-nums focus:outline-none focus:border-amber-500"
+            />
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2">
+            <button
+              v-if="baselineAth > 0"
+              type="button"
+              @click="clearBaselineAth"
+              class="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold transition"
+            >
+              清除基線
+            </button>
+            <div class="flex items-center gap-2 ml-auto">
+              <button
+                type="button"
+                @click="athModalOpen = false"
+                class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition"
+              >
+                取消
+              </button>
+              <button
+                type="submit"
+                class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition"
+              >
+                儲存至雲端
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
   </div>
 
   <!-- ===================== 單一 Vue 3 + Firebase 11.6.1 應用程式 ===================== -->
@@ -1536,13 +1649,11 @@
       lastSync: 'portfolio_last_sync',
       gasUrl: 'portfolio_gas_url',
       divGoal: 'investment_dividend_goal',
+      baselineAth: 'investment_baseline_ath',
+      baselineAthDate: 'investment_baseline_ath_date',
       cacheVer: 'portfolio_parser_version',
     };
     const PARSER_VERSION = 'v2_20261219';
-
-    // 歷史最高基線（2026-10-06 尚無每日市值紀錄前創高；之後若每日紀錄／即時市值更高將自動覆蓋）
-    const BASELINE_ATH = 14189177;
-    const BASELINE_ATH_DATE = '2026-10-06';
 
     const FIRE_PALETTE = [
       '#10b981', '#3b82f6', '#f59e0b', '#8b5cf6', '#ec4899',
@@ -2081,7 +2192,6 @@
               ctx.shadowBlur = 3;
               ctx.fillText(text, barLeft + 10, bar.y);
             } else {
-              // 淺色模式：無描邊，bar 內白字、超出短 bar 的部分自動轉深色字
               const clipTop = bar.y - 22;
               const clipH = 44;
 
@@ -2108,7 +2218,6 @@
               }
             }
           } else {
-            // 桌面版維持原樣
             if (barWidth >= textW + 18) {
               ctx.fillStyle = '#ffffff';
               ctx.shadowColor = 'rgba(0,0,0,0.42)';
@@ -2160,6 +2269,8 @@
         const lastSyncIso = ref(localStorage.getItem(LS_KEYS.lastSync) || '');
         const skippedAutoDates = ref([]);
         const annualDividendGoal = ref(Number(localStorage.getItem(LS_KEYS.divGoal)) || 0);
+        const baselineAth = ref(Number(localStorage.getItem(LS_KEYS.baselineAth)) || 0);
+        const baselineAthDate = ref(localStorage.getItem(LS_KEYS.baselineAthDate) || '');
 
         const isSyncing = ref(false);
         const autoSyncStatusText = ref('');
@@ -2201,6 +2312,10 @@
 
         const deleteModalOpen = ref(false);
         const deleteTarget = ref(null);
+
+        const athModalOpen = ref(false);
+        const athAmountInput = ref('');
+        const athDateInput = ref('');
 
         // Canvas Refs
         const pnlCanvas = ref(null);
@@ -2382,7 +2497,6 @@
           return d.isValid() ? d.format('YYYY-MM-DD HH:mm') : lastSyncIso.value;
         });
 
-        // 合併 Sheet dailyLogs 與 Firestore 每日紀錄（同一天以 Firestore 為主）
         const mergedDailyTimeline = computed(() => {
           const map = new Map();
           dailyLogs.value.forEach((l) => {
@@ -2404,7 +2518,6 @@
           return [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
         });
 
-        // 抓「日期 < 今天」的最新一筆收盤紀錄
         const prevCloseRecord = computed(() => {
           const todayStr = dayjs().format('YYYY-MM-DD');
           const list = mergedDailyTimeline.value;
@@ -2419,7 +2532,6 @@
           return sortedRecordsAsc.value.find((r) => r.date === todayStr) || null;
         });
 
-        // 今日漲跌：即時總市值 - 前一交易日收盤市值 + 當日買賣額(萬)*10000
         const heroTodayChange = computed(() => {
           const curMV = heroMarketValue.value;
           const prev = prevCloseRecord.value;
@@ -2454,9 +2566,10 @@
           return null;
         });
 
+        // 歷史高：從使用者 Firestore 設定的 baselineAth 起算，並與 dailySummary／dailyLogs／Firestore 每日紀錄／即時市值比較取最高
         const heroAthInfo = computed(() => {
-          let ath = BASELINE_ATH;
-          let athDate = BASELINE_ATH_DATE;
+          let ath = baselineAth.value > 0 ? baselineAth.value : 0;
+          let athDate = baselineAth.value > 0 ? baselineAthDate.value : '';
 
           const s = dailySummary.value || {};
           const summaryAth = cleanNumber(s.allTimeHigh ?? s.ath ?? s.highCap ?? s.maxMarketValue ?? s.historicalHigh);
@@ -2480,7 +2593,7 @@
             }
           });
 
-          if (heroMarketValue.value > ath) {
+          if (heroMarketValue.value > ath && heroMarketValue.value > 0) {
             ath = heroMarketValue.value;
             athDate = dayjs().format('YYYY-MM-DD');
           }
@@ -3208,6 +3321,43 @@
           showToast('已清除年度股利目標');
         }
 
+        // ---- 歷史最高基線設定（寫入 Firestore） ----
+        function openAthModal() {
+          athAmountInput.value = baselineAth.value > 0 ? String(baselineAth.value) : '';
+          athDateInput.value = baselineAthDate.value || '';
+          athModalOpen.value = true;
+        }
+
+        async function saveBaselineAth() {
+          const val = Math.max(0, Math.round(Number(athAmountInput.value) || 0));
+          const dateStr = val > 0 ? normalizeDateStr(athDateInput.value) : '';
+          baselineAth.value = val;
+          baselineAthDate.value = dateStr;
+
+          if (val > 0) {
+            localStorage.setItem(LS_KEYS.baselineAth, String(val));
+            if (dateStr) localStorage.setItem(LS_KEYS.baselineAthDate, dateStr);
+            else localStorage.removeItem(LS_KEYS.baselineAthDate);
+          } else {
+            localStorage.removeItem(LS_KEYS.baselineAth);
+            localStorage.removeItem(LS_KEYS.baselineAthDate);
+          }
+
+          athModalOpen.value = false;
+          await persistPortfolioSettings({ baselineAth: val, baselineAthDate: dateStr });
+          showToast(val > 0 ? '已儲存歷史最高基線至雲端' : '已清除歷史最高基線');
+        }
+
+        async function clearBaselineAth() {
+          baselineAth.value = 0;
+          baselineAthDate.value = '';
+          localStorage.removeItem(LS_KEYS.baselineAth);
+          localStorage.removeItem(LS_KEYS.baselineAthDate);
+          athModalOpen.value = false;
+          await persistPortfolioSettings({ baselineAth: 0, baselineAthDate: '' });
+          showToast('已清除歷史最高基線');
+        }
+
         // ===================== 捲動與視窗寬度監聽 =====================
         let ticking = false;
         function handleScroll() {
@@ -3272,6 +3422,34 @@
           }
         }
 
+        function wipeAllUserLocalData() {
+          Object.values(LS_KEYS).forEach((k) => {
+            if (k !== LS_KEYS.theme && k !== LS_KEYS.hideMoney) {
+              localStorage.removeItem(k);
+            }
+          });
+          holdings.value = [];
+          dividendHistory.value = [];
+          dailySummary.value = {};
+          dailyLogs.value = [];
+          records.value = [];
+          gasUrl.value = '';
+          lastSyncIso.value = '';
+          skippedAutoDates.value = [];
+          annualDividendGoal.value = 0;
+          baselineAth.value = 0;
+          baselineAthDate.value = '';
+          autoSyncStatusText.value = '';
+          recordsLoaded.value = false;
+          settingsLoaded.value = false;
+          autoBackfillTriggered = false;
+          goalEditing.value = false;
+          athModalOpen.value = false;
+          syncModalOpen.value = false;
+          recordModalOpen.value = false;
+          deleteModalOpen.value = false;
+        }
+
         // ===================== Firebase Auth & Firestore =====================
         async function handleSignIn() {
           try {
@@ -3286,12 +3464,9 @@
         async function handleSignOut() {
           try {
             await signOut(auth);
-            records.value = [];
-            skippedAutoDates.value = [];
-            recordsLoaded.value = false;
-            settingsLoaded.value = false;
-            autoBackfillTriggered = false;
-            showToast('已登出 Google 帳號');
+            wipeAllUserLocalData();
+            nextTick(() => renderAllCharts());
+            showToast('已登出並清除本機快取');
           } catch (err) {
             showToast('登出失敗', 'error');
           }
@@ -3324,6 +3499,17 @@
               if (typeof data.annualDividendGoal === 'number' && Number.isFinite(data.annualDividendGoal)) {
                 annualDividendGoal.value = data.annualDividendGoal;
                 localStorage.setItem(LS_KEYS.divGoal, String(data.annualDividendGoal));
+              }
+              if (typeof data.baselineAth === 'number' && Number.isFinite(data.baselineAth)) {
+                baselineAth.value = Math.max(0, Math.round(data.baselineAth));
+                if (baselineAth.value > 0) localStorage.setItem(LS_KEYS.baselineAth, String(baselineAth.value));
+                else localStorage.removeItem(LS_KEYS.baselineAth);
+              }
+              if (typeof data.baselineAthDate === 'string') {
+                const norm = normalizeDateStr(data.baselineAthDate);
+                baselineAthDate.value = norm;
+                if (norm) localStorage.setItem(LS_KEYS.baselineAthDate, norm);
+                else localStorage.removeItem(LS_KEYS.baselineAthDate);
               }
             }
           } catch (err) {
@@ -3553,10 +3739,8 @@
         }
 
         function clearLocalCache() {
-          Object.values(LS_KEYS).forEach((k) => {
-            if (k !== LS_KEYS.theme && k !== LS_KEYS.hideMoney && k !== LS_KEYS.gasUrl) {
-              localStorage.removeItem(k);
-            }
+          [LS_KEYS.stocks, LS_KEYS.divHistory, LS_KEYS.dailySummary, LS_KEYS.lastSync, LS_KEYS.cacheVer].forEach((k) => {
+            localStorage.removeItem(k);
           });
           holdings.value = [];
           dividendHistory.value = [];
@@ -3735,6 +3919,7 @@
           user, holdings, records, gasUrl, lastSyncText, isSyncing, autoSyncStatusText,
           heroMarketValue, heroTodayChange, heroTodayChangePct,
           heroAth, heroAthDate, heroDrawdownPct, heroSourceLabel,
+          baselineAth, baselineAthDate,
           selectedRange, showPnlBars, useCustomDates, customStartDate, customEndDate,
           filteredRecords, rangeStats,
           holdingsTotalMV, allocationAllItems, allocationRightList, otherCategories,
@@ -3749,11 +3934,13 @@
           syncModalOpen, gasUrlInput, tsvMode, tsvInput,
           recordModalOpen, recordModalMode, recordForm, isSavingRecord,
           deleteModalOpen, deleteTarget,
+          athModalOpen, athAmountInput, athDateInput,
           pnlCanvas, allocCanvas, top10Canvas, historyDivCanvas,
           toggleTheme, toggleMoneyHidden, scrollToSection, scrollToTop,
           selectRange, onCustomDateChange, clearCustomDates,
           jumpToCategory, jumpToHoldingSearch, toggleSort, sortArrow,
           openGoalEditor, saveDividendGoal, clearDividendGoal,
+          openAthModal, saveBaselineAth, clearBaselineAth,
           handleSignIn, handleSignOut,
           openSyncModal, saveGasUrl, syncFromGas, importFromTsv, exportHoldingsJson, clearLocalCache,
           openAddRecordModal, openEditRecordModal, submitRecordForm,

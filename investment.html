@@ -1377,7 +1377,7 @@
                   已設定：{{ formatCurrency(baselineAth) }}<span v-if="baselineAthDate">（{{ baselineAthDate }}）</span>
                 </template>
                 <template v-else>
-                  尚未設定，預設自動取每日紀錄與即時市值最高值
+                  尚未設定，預設自動取試算表 Y1、每日紀錄與即時市值最高值
                 </template>
               </div>
             </div>
@@ -1560,7 +1560,7 @@
         </div>
         <form @submit.prevent="saveBaselineAth" class="p-5 space-y-4 text-sm">
           <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            可補登建置「每日市值紀錄」前的歷史最高點，資料將存於你個人 Firestore 雲端設定中（僅限自己存取）。日後若每日紀錄或即時市值創下新高，將自動顯示新高與新日期。
+            可補登建置「每日市值紀錄」前的歷史最高點，資料將存於你個人 Firestore 雲端設定中（僅限自己存取）。日後若試算表 Y1、每日紀錄或即時市值創下新高，將自動顯示新高與新日期。
           </p>
           <div>
             <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">歷史最高總市值（元）</label>
@@ -2544,51 +2544,70 @@
           return sortedRecordsAsc.value.find((r) => r.date === todayStr) || null;
         });
 
+        // 今日漲跌：已對齊 GAS dailySummary.dailyDiff / prevCloseCap，並支援當日手動紀錄與買賣額調整
         const heroTodayChange = computed(() => {
           const curMV = heroMarketValue.value;
           const prev = prevCloseRecord.value;
           const todayRec = todayRecord.value;
+          const s = dailySummary.value || {};
+          const sheetDiff = cleanNumber(s.dailyDiff ?? s.todayChange ?? s.dailyChange ?? s.todayPnl ?? s.profitLoss);
 
-          if (prev && prev.marketValue > 0 && curMV > 0) {
-            if (todayRec && todayRec.manuallyEdited && Math.abs(curMV - todayRec.marketValue) < 100) {
-              return todayRec.profitLoss || 0;
-            }
-            const todayBuySell = Number(todayRec?.buySell) || 0;
-            if (Math.round(curMV) === Math.round(prev.marketValue) && todayBuySell === 0) {
-              return prev.profitLoss || 0;
-            }
+          if (todayRec && todayRec.manuallyEdited && Math.abs(curMV - todayRec.marketValue) < 100) {
+            return todayRec.profitLoss || 0;
+          }
+          const todayBuySell = Number(todayRec?.buySell) || 0;
+          if (todayBuySell !== 0 && prev && prev.marketValue > 0 && curMV > 0) {
             return Math.round(curMV - prev.marketValue + todayBuySell * 10000);
           }
 
-          const s = dailySummary.value || {};
-          const explicit = cleanNumber(s.todayChange ?? s.dailyChange ?? s.todayPnl ?? s.profitLoss);
-          if (Number.isFinite(explicit)) return explicit;
+          if (Number.isFinite(sheetDiff)) return Math.round(sheetDiff);
+
+          if (prev && prev.marketValue > 0 && curMV > 0) {
+            if (Math.round(curMV) === Math.round(prev.marketValue)) {
+              return prev.profitLoss || 0;
+            }
+            return Math.round(curMV - prev.marketValue);
+          }
+
           if (latestRecord.value) return latestRecord.value.profitLoss || 0;
           return 0;
         });
 
         const heroTodayChangePct = computed(() => {
+          const s = dailySummary.value || {};
+          const todayRec = todayRecord.value;
+          const todayBuySell = Number(todayRec?.buySell) || 0;
+
+          if (!(todayRec && (todayRec.manuallyEdited || todayBuySell !== 0))) {
+            const sheetPct = cleanNumber(s.dailyPct ?? s.todayChangePct ?? s.dailyChangePct);
+            if (Number.isFinite(sheetPct)) return sheetPct;
+          }
+
           const prev = prevCloseRecord.value;
-          const todayBuySell = Number(todayRecord.value?.buySell) || 0;
+          const prevCap = cleanNumber(s.prevCloseCap);
           const isSameAsPrevClose = prev && Math.round(heroMarketValue.value) === Math.round(prev.marketValue) && todayBuySell === 0;
-          const baseMV = (prev && prev.marketValue > 0 && !isSameAsPrevClose)
-            ? prev.marketValue
-            : (heroMarketValue.value - heroTodayChange.value);
+          const baseMV = Number.isFinite(prevCap) && prevCap > 0 && !isSameAsPrevClose
+            ? prevCap
+            : (prev && prev.marketValue > 0 && !isSameAsPrevClose)
+              ? prev.marketValue
+              : (heroMarketValue.value - heroTodayChange.value);
           if (baseMV > 0) return (heroTodayChange.value / baseMV) * 100;
           return null;
         });
 
-        // 歷史高：從使用者 Firestore 設定的 baselineAth 起算，並與 dailySummary／dailyLogs／Firestore 每日紀錄／即時市值比較取最高
+        // 歷史高：對齊 GAS dailySummary.allTimeHighCap / allTimeHighDate，並比較 Firestore 基線、dailyLogs、每日紀錄與即時市值取最高
         const heroAthInfo = computed(() => {
           let ath = baselineAth.value > 0 ? baselineAth.value : 0;
           let athDate = baselineAth.value > 0 ? baselineAthDate.value : '';
 
           const s = dailySummary.value || {};
-          const summaryAth = cleanNumber(s.allTimeHigh ?? s.ath ?? s.highCap ?? s.maxMarketValue ?? s.historicalHigh);
+          const summaryAth = cleanNumber(
+            s.allTimeHighCap ?? s.allTimeHigh ?? s.ath ?? s.highCap ?? s.maxMarketValue ?? s.historicalHigh
+          );
           const summaryDate = normalizeDateStr(s.allTimeHighDate ?? s.athDate ?? s.highDate ?? s.maxDate);
           if (Number.isFinite(summaryAth) && summaryAth > ath) {
             ath = summaryAth;
-            if (summaryDate) athDate = summaryDate;
+            athDate = summaryDate || '';
           }
 
           dailyLogs.value.forEach((l) => {

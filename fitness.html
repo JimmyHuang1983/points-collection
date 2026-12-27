@@ -280,7 +280,12 @@
                     <div class="mt-4">
                         <p class="text-sm font-medium text-gray-300 mb-2">最後一組餘力（還能再做幾下）</p>
                         <div class="flex gap-2">
-                            <button v-for="r in [0,1,2,3]" :key="r" @click="reportReserve = r" :class="reportReserve === r ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'" class="flex-1 py-3 rounded-xl font-bold text-lg transition">{{ r === 3 ? '3+' : r }} 下</button>
+                            <button v-for="r in [0,1,2]" :key="r" @click="selectReserve(r)" :class="reportReserve === r && !reserveCustom ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'" class="flex-1 py-3 rounded-xl font-bold text-lg transition">{{ r }} 下</button>
+                            <button @click="selectReserveCustom" :class="reserveCustom ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'" class="flex-1 py-3 rounded-xl font-bold text-lg transition">自訂</button>
+                        </div>
+                        <div v-if="reserveCustom" class="mt-2 flex items-center gap-2">
+                            <input id="reserveCustomInput" v-model="reserveCustomValue" @input="onReserveCustomInput" type="number" min="0" inputmode="numeric" placeholder="輸入還能再做幾下" class="flex-1 min-w-0 bg-gray-700 text-white text-xl font-bold px-4 py-3 rounded-xl outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-400 placeholder:text-base placeholder:font-normal" />
+                            <span class="text-gray-300 font-bold text-lg whitespace-nowrap">下</span>
                         </div>
                     </div>
                     <div class="mt-4">
@@ -295,10 +300,14 @@
                             <button v-for="sec in timerOptions" :key="sec" @click="setTimerDuration(sec)" :class="timerDuration === sec ? 'bg-blue-600 text-white' : 'bg-gray-700 text-gray-300'" class="px-3 py-2 rounded-lg font-bold text-sm transition">{{ sec }} 秒</button>
                         </div>
                         <div class="flex items-center gap-3">
-                            <span class="text-3xl font-extrabold text-white tabular-nums">{{ timerDisplay }}</span>
+                            <span class="text-3xl font-extrabold tabular-nums" :class="timerFinished ? 'text-red-400' : 'text-white'">{{ timerDisplay }}</span>
                             <button @click="startTimer" v-if="!timerRunning" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-2 rounded-lg">開始</button>
                             <button @click="pauseTimer" v-if="timerRunning" class="bg-amber-600 hover:bg-amber-500 text-white font-bold px-4 py-2 rounded-lg">暫停</button>
                             <button @click="resetTimer" class="bg-gray-600 hover:bg-gray-500 text-white font-bold px-4 py-2 rounded-lg">重設</button>
+                        </div>
+                        <div v-if="timerFinished" class="mt-3 flex items-center justify-between gap-2 bg-red-600/20 border border-red-500 rounded-xl px-4 py-3 animate-pulse">
+                            <span class="text-red-300 font-bold text-lg">⏰ 時間到！該做下一組了</span>
+                            <button @click="dismissAlarm" class="bg-red-600 hover:bg-red-500 text-white font-bold px-4 py-2 rounded-lg whitespace-nowrap">停止響鈴</button>
                         </div>
                     </div>
                     <div class="flex gap-3 mt-5">
@@ -412,13 +421,18 @@
                 const reportActual = ref([]);
                 const reportReserve = ref(null);
                 const reportFeeling = ref('');
+                const reserveCustom = ref(false);
+                const reserveCustomValue = ref('');
                 const editingTestId = ref(null);
                 const editTestValue = ref(0);
                 const timerOptions = [60, 90, 120, 180];
                 const timerDuration = ref(60);
                 const timerLeft = ref(60);
                 const timerRunning = ref(false);
+                const timerFinished = ref(false);
                 let timerId = null;
+                let alarmId = null;
+                let audioCtx = null;
                 let unsubscribePullup = null;
 
                 const todayStr = dayjs().format('YYYY-MM-DD');
@@ -515,13 +529,76 @@
                     const s = timerLeft.value % 60;
                     return `${m}:${String(s).padStart(2, '0')}`;
                 });
+                // 餘力：0、1、2 快速選；「自訂」可手輸任意下數
+                function selectReserve(r) {
+                    reserveCustom.value = false;
+                    reportReserve.value = r;
+                }
+                function selectReserveCustom() {
+                    reserveCustom.value = true;
+                    onReserveCustomInput();
+                    nextTick(() => {
+                        const el = document.getElementById('reserveCustomInput');
+                        if (el) el.focus();
+                    });
+                }
+                function onReserveCustomInput() {
+                    const v = parseInt(reserveCustomValue.value, 10);
+                    reportReserve.value = (isNaN(v) || v < 0) ? null : v;
+                }
+
+                // 休息計時器：倒數結束像鬧鐘一樣響鈴＋震動，直到按停止
+                function ensureAudio() {
+                    try {
+                        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                        if (audioCtx.state === 'suspended') audioCtx.resume();
+                    } catch (e) { /* 不支援音訊就只顯示不響鈴 */ }
+                }
+                function playBeepPattern() {
+                    try {
+                        ensureAudio();
+                        if (audioCtx) {
+                            const now = audioCtx.currentTime;
+                            [0, 0.35, 0.7].forEach((dt) => {
+                                const osc = audioCtx.createOscillator();
+                                const gain = audioCtx.createGain();
+                                osc.type = 'sine';
+                                osc.frequency.value = 880;
+                                gain.gain.setValueAtTime(0.0001, now + dt);
+                                gain.gain.exponentialRampToValueAtTime(0.5, now + dt + 0.02);
+                                gain.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.3);
+                                osc.connect(gain).connect(audioCtx.destination);
+                                osc.start(now + dt);
+                                osc.stop(now + dt + 0.32);
+                            });
+                        }
+                    } catch (e) { /* 忽略 */ }
+                    try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 400]); } catch (e) {}
+                }
+                function startAlarm() {
+                    stopAlarm();
+                    timerFinished.value = true;
+                    playBeepPattern();
+                    alarmId = setInterval(playBeepPattern, 2500);
+                }
+                function stopAlarm() {
+                    if (alarmId) { clearInterval(alarmId); alarmId = null; }
+                    timerFinished.value = false;
+                }
+                function dismissAlarm() { stopAlarm(); }
+                function onTimerFinished() {
+                    pauseTimer();
+                    startAlarm();
+                }
                 function startTimer() {
                     if (timerRunning.value) return;
+                    stopAlarm();
+                    ensureAudio();
                     if (timerLeft.value <= 0) timerLeft.value = timerDuration.value;
                     timerRunning.value = true;
                     timerId = setInterval(() => {
                         timerLeft.value -= 1;
-                        if (timerLeft.value <= 0) pauseTimer();
+                        if (timerLeft.value <= 0) onTimerFinished();
                     }, 1000);
                 }
                 function pauseTimer() {
@@ -531,6 +608,7 @@
                 }
                 function resetTimer() {
                     pauseTimer();
+                    stopAlarm();
                     timerLeft.value = timerDuration.value;
                 }
                 function setTimerDuration(sec) {
@@ -543,6 +621,8 @@
                     reportActual.value = plannedFor(nextSession.value).slice();
                     reportReserve.value = null;
                     reportFeeling.value = '';
+                    reserveCustom.value = false;
+                    reserveCustomValue.value = '';
                     resetTimer();
                     showReportForm.value = true;
                 }
@@ -826,11 +906,12 @@
                     nextSession, todayStr, WARMUP_TEXT,
                     bestSingle, progressPct, week4Test, adjustDelta,
                     showReportForm, showFullPlan, reportActual, reportReserve, reportFeeling,
-                    editingTestId, editTestValue, timerOptions, timerDuration, timerLeft, timerRunning, timerDisplay,
+                    reserveCustom, reserveCustomValue, selectReserve, selectReserveCustom, onReserveCustomInput,
+                    editingTestId, editTestValue, timerOptions, timerDuration, timerLeft, timerRunning, timerDisplay, timerFinished,
                     typeLabel, plannedFor, setsLabel, sessionStatus,
                     openReportForm, adjustSet, saveSession, skipSession,
                     deletePullupSession, startEditTest, saveEditTest, decEditTest, incEditTest,
-                    startTimer, pauseTimer, resetTimer, setTimerDuration
+                    startTimer, pauseTimer, resetTimer, setTimerDuration, dismissAlarm
                 };
             }
         });
